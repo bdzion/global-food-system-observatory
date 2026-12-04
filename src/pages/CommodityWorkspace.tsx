@@ -1,5 +1,6 @@
 import { ViewStatus } from "../components/ViewStatus";
 import { useEffect, useState } from "react";
+import { readScenario, writeScenario } from "../lib/scenarioParams";
 import { ShipmentTimeline } from "../components/ShipmentTimeline";
 import { IndicatorGuide } from "../components/ReaderGuide";
 import { CompoundLab } from "../components/CompoundLab";
@@ -41,13 +42,15 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
   const [result, setResult] = useState<Result>({ kind: "loading" });
   const [selected, setSelected] = useState<string>(() => route.query.get("commodity") || readPreference("commodity", "wheat"));
   const [iso, setIso] = useState<string>(() => route.query.get("geo") || readPreference("geo", "global"));
-  const [stop, setStop] = useState(30);
-  const [months, setMonths] = useState(6);
-  const [replacement, setReplacement] = useState(40);
-  const [capacity, setCapacity] = useState(20);
-  const [delay, setDelay] = useState(2);
-  const [supplier, setSupplier] = useState("");
-  const [compound, setCompound] = useState(false);
+  // Seeded from the URL so a shared link opens the scenario it describes.
+  const seed = readScenario(route.query);
+  const [stop, setStop] = useState(seed.stop);
+  const [months, setMonths] = useState(seed.months);
+  const [replacement, setReplacement] = useState(seed.replacement);
+  const [capacity, setCapacity] = useState(seed.capacity);
+  const [delay, setDelay] = useState(seed.delay);
+  const [supplier, setSupplier] = useState(seed.supplier);
+  const [compound, setCompound] = useState(seed.compound);
   const [group, setGroup] = useState("staples");
 
   useEffect(() => {
@@ -71,6 +74,20 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
       setSupplier("");
     }
   }, [route.query]);
+
+  // Mirror the scenario into the query string. replaceState, not pushState:
+  // a slider drag would otherwise bury the reader's previous page under a
+  // hundred history entries. The link updates, the back button still leaves.
+  useEffect(() => {
+    if (mode !== "stress") return;
+    const next = writeScenario(route.query, {
+      stop, months, replacement, capacity, delay, compound, supplier,
+    });
+    const url = href(route.page, route.id, Object.fromEntries(next));
+    if (url !== window.location.hash.replace(/^#/, "") && url !== window.location.hash) {
+      window.history.replaceState(null, "", url);
+    }
+  }, [mode, stop, months, replacement, capacity, delay, compound, supplier]);
 
   function select(product: string, geography: string) {
     setSelected(product); setIso(geography); setSupplier("");
