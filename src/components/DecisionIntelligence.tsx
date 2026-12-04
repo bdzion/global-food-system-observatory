@@ -11,6 +11,7 @@ import { monthWords } from "../lib/format";
 import { href, type Route } from "../lib/router";
 import type { Release,Price } from "../lib/types";
 import { RankedBars,SeriesChart } from "./EvidenceVisuals";
+import {EnsoStatus} from "./EnsoStatus";
 import {ReportStream} from "./ReportStream";
 type ContextIndicator={code:string;label:string;unit:string;limitation:string;source:string;url:string;status:string;records:Record<string,{year:number;value:number}>};
 type Context={schema_version:number;retrieved_at:string;indicators:Record<string,ContextIndicator>};
@@ -65,6 +66,7 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  {mode==="methods"&&<><ValidationEvidence release={release}/><AuthenticatedEvidence release={release} geo={geo}/></>}
  {mode==="watch"&&<ApiEvidence release={release} geo={geo} commodity={selected} compact/>}
  {mode==="watch"&&<ExternalEvidence release={release} commodity={selected} country={country} geo={geo} compact/>}
+ {mode==="watch"&&<EnsoStatus release={release}/>}
  {mode==="watch"&&<ReportStream release={release} limit={8}/>}
  {mode==="watch"&&<section className="visual-panel"><h2>What we still need to know</h2><div className="visual-grid">{[["Crop conditions","GEOGLAM seasonal crop assessment"],["Broader domestic commodity price coverage","GIEWS / HDX beyond the existing pilot"],["Trade disruption","Comtrade, PortWatch"],["Animal disease","WOAH WAHIS"],["Cold chain","Verified logistics and refrigeration evidence"],["Food insecurity","IPC / WFP assessments"]].map(([n,s])=><article className="source-tile" key={n}><h3>{n}</h3><p>Not fully covered by the figures on this site.</p><small>Possible source: {s}</small></article>)}</div><p>Missing observations are unknown, not reassuring. <a href={href("how")}>Data and methods</a></p></section>}
  {mode==="methods"&&<section className="visual-panel"><h2>Which figures are available?</h2><p>Number of countries with each figure, including reported zeros. More records do not necessarily mean more reliable figures.</p><div className="commodity-table" tabIndex={0}><table><caption>Country counts by product and indicator</caption><thead><tr>{["Product","Year","Profiles","Production","Imports","Exports","Suppliers","Aligned suppliers","Stock cover","Latest price reading"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{coverageRows.map(c=><tr key={c.name}><th scope="row">{c.name}</th><td>{c.year??"—"}</td><td>{c.countries}</td><td>{c.production_t}</td><td>{c.imports_t}</td><td>{c.exports_t}</td><td>{c.suppliers}</td><td>{c.aligned_suppliers}</td><td>{c.estimated_cover_months}</td><td>{c.price_period?monthWords(c.price_period):"—"}</td></tr>)}</tbody></table></div><p className="figure-note">Release build: {release.manifest.generated_at_utc}; WDI retrieval: {context?.retrieved_at||"not recorded in this release"}. Provider update dates are shown in the source directory.</p></section>}

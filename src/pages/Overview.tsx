@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { href, type Route } from "../lib/router";
 import { hasFile, readVerified } from "../lib/data";
 import { priceSignals } from "../lib/commodities";
+import { EnsoStatus } from "../components/EnsoStatus";
 import type { Release } from "../lib/types";
 
 /* The front door.
@@ -170,6 +171,8 @@ export function Overview({ release, route }: { release: Release; route: Route })
             </span>
           </article>
         </div>
+        <EnsoStatus release={release} compact/>
+
         <p className="figure-note">
           A price moving unusually is not a shortage, and a country buying from
           one supplier is not in trouble. Both are reasons to look closer, which

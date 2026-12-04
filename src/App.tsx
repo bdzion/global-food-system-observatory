@@ -69,11 +69,11 @@ export function App() {
 
       <header className="masthead">
         <div className="masthead-inner">
-          <div className="brand-row"><a className="wordmark" href={href("home")}>
-            <span>University of Guelph · Research prototype</span>
-            Global Food System Observatory
-            <span>Companion to the Arrell Food Institute Canada Food System Observatory</span>
-          </a><button className="theme-toggle" onClick={()=>setTheme(theme==="auto"?"dark":theme==="dark"?"light":"auto")} aria-label={"Colour mode: "+theme+"; change"}>◐ {theme}</button></div>
+          <div className="brand-row"><div className="wordmark">
+            <span>Arrell Food Institute · University of Guelph · Research prototype</span>
+            <a href={href("home")}>Global Food System Observatory</a>
+            <span>Companion to the <a href="https://bdzion.github.io/canada-food-system-observatory/#/">Canada Food System Observatory</a></span>
+          </div><button className="theme-toggle" onClick={()=>setTheme(theme==="auto"?"dark":theme==="dark"?"light":"auto")} aria-label={"Colour mode: "+theme+"; change"}>◐ {theme}</button></div>
           <nav className="main" aria-label="Main">
             <ul>
               {NAV.map((item) => (
