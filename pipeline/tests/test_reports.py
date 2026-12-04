@@ -84,3 +84,37 @@ def test_malformed_feed_yields_nothing_rather_than_raising():
     index = reports._iso_index()
     assert reports._parse(b"not xml at all", "general", index) == []
     assert reports._parse(b"<rss><no-channel/></rss>", "general", index) == []
+
+
+
+# A feed that answers 200 with nothing in it must not look like a quiet news
+# week. These guard the diagnostics, not the parser.
+
+def _collect(body, monkeypatch):
+    monkeypatch.setattr(reports.core, "fetch", lambda *a, **k: body)
+    return reports.gather()
+
+
+def test_a_block_page_is_recorded_as_a_failure(monkeypatch):
+    page = b"<html><body>Access denied</body></html>"
+    out = _collect(page, monkeypatch)
+    assert out["count"] == 0
+    assert out["available"] is False
+    # one diagnostic per query, each naming what actually came back
+    assert len(out["queries_failed"]) == out["queries_run"]
+    assert "parsed 0 items" in out["queries_failed"][0]
+    assert f"{len(page)} bytes" in out["queries_failed"][0]
+
+
+def test_a_feed_with_items_records_no_failure(monkeypatch):
+    out = _collect(FEED.encode(), monkeypatch)
+    assert out["count"] > 0
+    assert out["available"] is True
+    assert out["queries_failed"] == []
+
+
+def test_a_changed_fetch_contract_is_named_not_swallowed(monkeypatch):
+    from pathlib import Path
+    out = _collect(Path("/tmp/not-bytes"), monkeypatch)
+    assert out["count"] == 0
+    assert "not bytes" in out["queries_failed"][0]

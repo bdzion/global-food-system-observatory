@@ -198,7 +198,16 @@ def gather() -> dict:
         except core.SourceError as e:
             failed.append(core.sanitize(str(e))[:160])
             continue
-        for report in _parse(body if isinstance(body, bytes) else b"", kind, index):
+        raw = body if isinstance(body, bytes) else b""
+        if not isinstance(body, bytes):
+            # fetch() returns a Path only when called with dest=; it is not,
+            # so this means the contract changed under us. Say so rather than
+            # parsing an empty string and reporting an empty news week.
+            failed.append(f"{kind}: fetch returned {type(body).__name__}, not bytes")
+            continue
+        found = 0
+        for report in _parse(raw, kind, index):
+            found += 1
             prior = seen.get(report["url"])
             # An item can arrive under several queries. Keep the most specific
             # label, so an IPC projection is not demoted to a general report.
@@ -208,6 +217,14 @@ def gather() -> dict:
                 report["countries"] = report["countries"] or prior["countries"]
                 report["iso3"] = report["iso3"] or prior["iso3"]
                 seen[report["url"]] = report
+        if found == 0:
+            # HTTP 200 with nothing in it. Usually the feed is being served a
+            # block page or its markup has changed; either way the release
+            # must not present it as a quiet week.
+            failed.append(
+                f"{kind}: fetched {len(raw)} bytes but parsed 0 items "
+                f"({raw.count(b'<item>')} <item> elements present)"
+            )
 
     reports = sorted(
         seen.values(),
