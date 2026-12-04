@@ -605,3 +605,20 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
   .overview-now .overview-strip strong { font-size: 1.35rem; }
   .overview-now h2 { margin-top: 0; }
 }
+
+/* The assumption controls on the avoidable-loss panel. They are given room
+   rather than tucked away: a reader who cannot move these cannot see how much
+   the answer rests on them, and a figure that looks authoritative because its
+   inputs are hidden is worse than no figure at all. */
+.assumption-grid {
+  display: grid;
+  gap: 0.9rem 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin: 1rem 0 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+.assumption-grid label { display: grid; gap: 0.35rem; font-size: 0.92rem; font-weight: 600; }
+.assumption-grid input[type="range"] { width: 100%; }

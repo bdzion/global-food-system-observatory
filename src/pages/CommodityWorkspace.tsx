@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ShipmentTimeline } from "../components/ShipmentTimeline";
 import { IndicatorGuide } from "../components/ReaderGuide";
 import { CompoundLab } from "../components/CompoundLab";
+import { AvoidableLoss } from "../components/AvoidableLoss";
 import { WorldEvidenceMap, RankedBars, PriceTrend, CountryTrends, SupplierNetwork, ExposurePlot } from "../components/EvidenceVisuals";
 import { loadCommodities, shipmentScenario, priceAge, type CommodityRelease, type CommodityProfile } from "../lib/commodities";
 import { href, type Route } from "../lib/router";
@@ -181,6 +182,12 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
         {scenarioRows.map(s=>s.early&&s.late?<RankedBars key={s.id} title={s.name+" — remaining shipment gap"} unit="t" rows={[{id:"none",name:"No action",value:s.early.gross},{id:"early",name:"Early action",value:s.early.residual},{id:"late",name:"Delayed action",value:s.late.residual}]}/>:null)}
         <p className="figure-note">Early action assumes replacement begins immediately; delayed action starts after the selected lead time. Replacement is capped by the assumed alternative supplier capacity and available time; competing buyers and seasonal availability are not modelled. No aggregation or substitution across products is inferred.</p>
         <ShipmentTimeline annualFlow={actualSupplier.quantity_t} stop={stop} months={months} replacement={replacement} delay={delay} capacity={capacity}/>
+        {(() => {
+          const after = (d:number) => { const r = shipmentScenario(actualSupplier.quantity_t, stop, months, replacement, d, capacity); return {replacedT:r.offset, shortT:r.residual}; };
+          return <AvoidableLoss productName={product.name} benchmark={product.price?.latest_value ?? null}
+            unit={product.price?.unit ?? null} early={after(0)} late={after(delay)}
+            tonnesAfter={after} delay={delay} months={months}/>;
+        })()}
         <CompoundLab key={key+":"+geo+":"+actualSupplier.iso3} profile={profile} supplier={actualSupplier}/>
         <h3>What officials and importers should check</h3><div className="commodity-grid"><article className="commodity-panel"><strong>Importers</strong><p>Check how much other suppliers can sell, how to pay for it and when it could arrive.</p></article><article className="commodity-panel"><strong>Government</strong><p>Check which stocks can actually be released, whether families need help buying food, and whether buying elsewhere would leave other countries short.</p></article></div>
       </>}
