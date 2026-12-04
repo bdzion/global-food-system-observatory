@@ -1,3 +1,4 @@
+import { ViewStatus } from "./ViewStatus";
 import { useEffect,useState } from "react";
 import {loadCommodityIndex,coverageFor,type CommodityRelease,priceSignals} from "../lib/commodities";
 import { hasFile, readVerified } from "../lib/data";
@@ -48,7 +49,13 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  {mode==="watch"&&<ThreatGuide route={route}/>}
  {mode==="watch"&&<p className="lede">What follows runs from the signals that give the most warning to the ones that give the least. The Pacific is measured in months, crop conditions and prices in weeks, and what other organisations are reporting is already happening.</p>}
  {mode==="watch"&&<EnsoStatus release={release}/>}
- <div className="commodity-filter"><label>Food product<select aria-label="Commodity" value={selected} onChange={e=>change(e.target.value,geo)}><option value="all">All products</option>{Object.entries(products).map(([id,p])=><option value={id} key={id}>{p.name}</option>)}</select></label><label>Country<select aria-label="Country" value={geo} onChange={e=>change(selected,e.target.value)}><option value="global">Global</option>{Object.entries(names).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label><p className="figure-note">{country} · {selected==="all"?"All commodities":products[selected]?.name} · release {release.manifest.release_id}</p></div>
+ <div className="picker-dock">
+ <div className="commodity-filter"><label>Food product<select aria-label="Commodity" value={selected} onChange={e=>change(e.target.value,geo)}><option value="all">All products</option>{Object.entries(products).map(([id,p])=><option value={id} key={id}>{p.name}</option>)}</select></label><label>Country<select aria-label="Country" value={geo} onChange={e=>change(selected,e.target.value)}><option value="global">Global</option>{Object.entries(names).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label></div>
+ <ViewStatus
+   view={{commodity, geo}}
+   names={{product:selected==="all"?"All products":(products[selected]?.name ?? selected), country}}
+ />
+ </div>
  {error&&<p role="alert">Some detail evidence is unavailable: {error}</p>}
  {mode==="briefs"&&<DecisionDesk release={release} data={data} geo={geo} commodity={selected} country={country} mode={mode}/>}
  {mode==="watch"&&<>

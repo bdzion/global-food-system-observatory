@@ -61,7 +61,7 @@ export function DecisionDesk({release,data,geo,commodity,country,mode}:{release:
   const u=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="gfso-brief-"+geo+"-"+commodity+"-"+release.manifest.release_id+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
  }
  return <section className="visual-panel decision-desk" aria-label="Integrated evidence and decisions">
- <p className="commodity-kicker">Country and food overview</p><h2>{mode==="methods"?"Which data sources are working?":"What we know about the selected country and food"}</h2>
+ <p className="commodity-kicker">Country and food overview</p><h2>{mode==="methods"?"Which data sources are working?":`What we know about ${p?.name ?? "food"} ${geo==="global"?"worldwide":`in ${country}`}`}</h2>
  {mode!=="methods"&&<><p>Read these figures together before deciding whether to investigate or act. They come from different sources and dates; none establishes a crisis on its own.</p>
  {selected?<><div className="decision-grid">{cards.map(c=><article className="source-tile" key={c.title}><h3>{c.title}</h3><strong className="commodity-value">{c.value}</strong><p className="figure-note">{c.date}</p><p>{c.detail}</p><a href={c.url}>{c.source}</a></article>)}</div>
  {skill&&<p className="figure-note"><strong>How well did the price rule work in the past?</strong> {skill.screen.n} historical test months; share of flagged months followed by a rise: {skill.screen.precision==null?"undefined":fmt(skill.screen.precision*100)+"%"}; share of price rises identified: {skill.screen.recall==null?"undefined":fmt(skill.screen.recall*100)+"%"}. Tested on revised past prices, not a reliable forecast.</p>}

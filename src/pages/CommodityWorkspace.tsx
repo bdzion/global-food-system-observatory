@@ -1,3 +1,4 @@
+import { ViewStatus } from "../components/ViewStatus";
 import { useEffect, useState } from "react";
 import { ShipmentTimeline } from "../components/ShipmentTimeline";
 import { IndicatorGuide } from "../components/ReaderGuide";
@@ -117,10 +118,16 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
       <p className="lede">{mode==="stress"?"Choose a country, a food and a supplier. Explore what might happen if shipments were interrupted, and compare acting now with acting later. These are scenarios, not forecasts.":"Find out how food is produced and traded, where countries depend on imports and what may help them cope with a disruption. Annual figures describe existing dependencies, not today’s shortages."}</p>
     </div>
     {mode==="explore"&&<IndicatorGuide/>}
+    <div className="picker-dock">
     <div className="commodity-filter" aria-label="Choose a food and a country">
       <label>Food product<select aria-label="Commodity" value={key} onChange={e => select(e.target.value, geo)}>{Object.entries(products).map(([id,p]) => <option key={id} value={id}>{p.name}</option>)}</select></label>
       <label>Country<select aria-label="Country" value={geo} onChange={e => select(key, e.target.value)}><option value="global">Global</option>{choices.map(([id,n]) => <option key={id} value={id}>{n}</option>)}</select></label>
-      <p className="figure-note" role="status">{product.name} · {geo === "global" ? "Global" : allCountries.get(geo)} · figures for {product.year ?? "an unknown year"}</p>
+    </div>
+    <ViewStatus
+      view={{commodity:key, geo}}
+      names={{product:product.name, country:geo === "global" ? "Global" : (allCountries.get(geo) ?? geo)}}
+      note={`figures for ${product.year ?? "an unknown year"}`}
+    />
     </div>
     {(mode === "overview" || mode === "explore") && <WorldEvidenceMap product={product} selected={geo} onSelect={id=>select(key,id)}/>}
     {(mode === "overview" || mode === "explore") && <>
@@ -171,11 +178,11 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
       {geo === "global" || !profile || !actualSupplier ? <div className="reader-explainer"><h2>Choose a country to begin</h2><p>A shipment interruption only means something for a particular buyer, so this page needs a country before it can work anything out. Pick one above, or start with an example.</p><p><a className="reader-next" href={href("stress",undefined,{commodity:"wheat",geo:"EGY"})}>Try wheat shipments to Egypt →</a></p><p className="figure-note">Egypt buys more wheat than any other country and gets most of it from one supplier, which makes the arithmetic easy to follow. Choosing it here is an illustration, not a judgement about Egypt.</p></div> : <>
         <label>Which supplier stops or reduces shipments?<select value={actualSupplier.iso3} onChange={e=>setSupplier(e.target.value)}>{profile.suppliers.map(s=><option key={s.iso3} value={s.iso3}>{s.name}</option>)}</select></label>
         <div className="commodity-grid commodity-controls">
-          <label>Share of shipments lost: {stop}%<input type="range" min="0" max="100" step="5" value={stop} onChange={e=>setStop(+e.target.value)}/></label>
-          <label>For how long: {months} months<input type="range" min="1" max="12" value={months} onChange={e=>setMonths(+e.target.value)}/></label>
-          <label>Share of lost shipments to replace: {replacement}%<input type="range" min="0" max="100" step="5" value={replacement} onChange={e=>setReplacement(+e.target.value)}/></label>
-          <label>Maximum alternative supply (% of normal shipments from affected supplier): {capacity}%<input type="range" min="0" max="100" step="5" value={capacity} onChange={e=>setCapacity(+e.target.value)}/></label>
-          <label>Months before replacement begins: {delay} months<input type="range" min="0" max="12" value={delay} onChange={e=>setDelay(+e.target.value)}/></label>
+          <label>Share of shipments lost: {stop}%<input type="range" min="0" max="100" step="5" value={stop} aria-valuetext={`${stop} per cent of shipments`} onChange={e=>setStop(+e.target.value)}/></label>
+          <label>For how long: {months} months<input type="range" min="1" max="12" value={months} aria-valuetext={`${months} month${months===1?"":"s"}`} onChange={e=>setMonths(+e.target.value)}/></label>
+          <label>Share of lost shipments to replace: {replacement}%<input type="range" min="0" max="100" step="5" value={replacement} aria-valuetext={`${replacement} per cent replaced`} onChange={e=>setReplacement(+e.target.value)}/></label>
+          <label>Maximum alternative supply (% of normal shipments from affected supplier): {capacity}%<input type="range" min="0" max="100" step="5" value={capacity} aria-valuetext={`${capacity} per cent of normal shipments`} onChange={e=>setCapacity(+e.target.value)}/></label>
+          <label>Months before replacement begins: {delay} months<input type="range" min="0" max="12" value={delay} aria-valuetext={`${delay} month${delay===1?"":"s"} before replacement begins`} onChange={e=>setDelay(+e.target.value)}/></label>
         </div>
         <label className="commodity-check"><input type="checkbox" checked={compound} onChange={e=>setCompound(e.target.checked)}/> Also test the same interruption for other foods. Results are calculated separately and are not added together.</label>
         <div className="commodity-table" tabIndex={0}><table><caption>{nameFor(profile)} · possible unfilled shipments (tonnes); foods shown separately</caption><thead><tr><th>Commodity / year</th><th>Reporting basis</th><th>No action</th><th>Early action</th><th>Delayed action</th></tr></thead><tbody>{scenarioRows.map(s=><tr key={s.id}><th scope="row">{s.name} · {s.year ?? "unknown"}</th><td>{s.flow == null ? "Unknown" : s.basis?.replaceAll("_"," ")}</td><td>{t(s.early?.gross)}</td><td>{t(s.early?.residual)}</td><td>{t(s.late?.residual)}</td></tr>)}</tbody></table></div>

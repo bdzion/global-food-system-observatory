@@ -646,3 +646,62 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
 .enso-chip strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .enso-chip span { font-size: 0.92rem; }
 .reader-headline-small { font-size: 1.1rem; font-weight: 650; margin: 0.2rem 0 0.9rem; max-width: 60ch; }
+
+/* --- the "now showing" bar ------------------------------------------- */
+/* Sticky because these pages are long: a reader who has scrolled to a chart
+   still needs to know which food and country it describes. It sits below the
+   masthead data strip, which is the only other fixed furniture. */
+.view-status {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: 0 0 1rem;
+  padding: 0.55rem 0.85rem;
+  background: var(--panel, #fff);
+  border: 1px solid var(--rule, #d7d2c7);
+  border-radius: 6px;
+  transition: background-color 420ms ease, border-color 420ms ease;
+}
+.view-status-line { margin: 0; font-size: 0.95rem; line-height: 1.4; }
+.view-status-label { color: var(--muted, #5b5648); }
+.view-status-note { color: var(--muted, #5b5648); }
+.view-status-changed {
+  background: var(--flash, #fdf3d8);
+  border-color: var(--flash-rule, #d9c48a);
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-status { transition: none; }
+}
+
+/* The controls and the line confirming what they produced travel together:
+   changing a selection and seeing the result confirmed should not require
+   scrolling between two places. Static on small screens, where a dock this
+   tall would take too much of the viewport. */
+@media (min-width: 760px) {
+  .picker-dock {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg, #f4f1ea);
+    padding-top: 0.4rem;
+    box-shadow: 0 6px 10px -8px rgb(0 0 0 / 0.25);
+  }
+  .picker-dock .view-status { position: static; margin-bottom: 0.6rem; }
+}
+
+/* On a narrow screen the full dock would take too much of the viewport, but
+   the reader still needs to know which food and country the figures belong
+   to, so the one-line confirmation stays pinned on its own. */
+@media (max-width: 759px) {
+  /* The dock is removed from the box tree so the confirmation line's
+     containing block is the page again: a sticky child cannot travel
+     further than its parent, and the dock is only as tall as itself. */
+  .picker-dock { display: contents; }
+  .picker-dock .view-status {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    font-size: 0.86rem;
+    padding: 0.4rem 0.6rem;
+  }
+}

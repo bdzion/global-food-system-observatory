@@ -92,24 +92,24 @@ export function AvoidableLoss({
       <div className="assumption-grid">
         <label>
           Premium buying ahead: {earlyPremium}% over {usd(benchmark)}/t
-          <input type="range" min={0} max={60} value={earlyPremium}
+          <input type="range" min={0} max={60} value={earlyPremium} aria-valuetext={`${earlyPremium} per cent above the benchmark price`}
             onChange={(e) => setEarlyPremium(Number(e.target.value))} />
         </label>
         <label>
           Premium buying late: {latePremium}% over {usd(benchmark)}/t
-          <input type="range" min={0} max={200} value={latePremium}
+          <input type="range" min={0} max={200} value={latePremium} aria-valuetext={`${latePremium} per cent above the benchmark price`}
             onChange={(e) => setLatePremium(Number(e.target.value))} />
         </label>
         <label>
           Cost of a tonne of unmet demand: {usd(missCost)}/t
           <input type="range" min={0} max={Math.round(benchmark * 10)} step={10}
-            value={Math.round(missCost)}
+            value={Math.round(missCost)} aria-valuetext={`${usd(missCost)} per tonne of unmet demand`}
             onChange={(e) => setShortfall(Number(e.target.value))} />
         </label>
         <label>
           Readiness costs: {usd(readiness)}/t of replacement secured
           <input type="range" min={0} max={Math.round(benchmark * 2)} step={5}
-            value={readiness}
+            value={readiness} aria-valuetext={`${usd(readiness)} per tonne of replacement secured`}
             onChange={(e) => setReadiness(Number(e.target.value))} />
         </label>
       </div>
