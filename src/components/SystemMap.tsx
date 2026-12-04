@@ -70,10 +70,10 @@ export function SystemMap() {
         </defs>
 
         <text x={X0} y="26" fontSize="15" fontWeight="650" fill="currentColor">
-          Trouble can start at any link, a long way from the people who feel it
+          A shock can start at any link, a long way from the people who feel it
         </text>
         <text x={X0} y="48" fontSize="11.5" fill="currentColor" opacity="0.72">
-          A schematic of the order things happen in, not a measured flow. The cards below say what we can and cannot watch at each stage.
+          A schematic of the order things happen in, not a measured flow. The cards below say which buffers we can and cannot watch at each stage.
         </text>
 
         {/* Imports join the chain at the trade stage; exports leave from it. */}
@@ -164,9 +164,10 @@ export function SystemMap() {
         </text>
       </svg>
       <figcaption>
-        Whether trouble at one link reaches the next depends on what sits in
-        between: other suppliers to call, food in store, and money to buy with.
-        That is what the rest of this site measures.
+        Whether a shock at one link reaches the next depends on the buffers
+        in between, and those buffers fail in order: the harvest first, then
+        stocks, then the household budget, then the safety net. That order is
+        what the rest of this site measures.
       </figcaption>
     </figure>
   );

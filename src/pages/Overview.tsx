@@ -1,3 +1,5 @@
+import { dateWords } from "../lib/format";
+import { reportWindow } from "../lib/reports";
 import { useEffect, useState } from "react";
 import { href, type Route } from "../lib/router";
 import { hasFile, readVerified } from "../lib/data";
@@ -61,14 +63,12 @@ export function Overview({ release, route }: { release: Release; route: Route })
   const leanOnOne = coverage.foods_most_buyers_lean_on_one;
   const countries = coverage.countries_profiled;
 
-  // "This week" is counted from the reports themselves, not from when the
-  // release was built, so a stalled feed shows as a small number rather than
-  // quietly reporting last month's news as current.
-  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
-  const thisWeek = reports?.reports.filter(r => (r.published ?? "") >= weekAgo).length ?? null;
-  const publishers = reports
-    ? new Set(reports.reports.map(r => r.publisher).filter(Boolean)).size
-    : null;
+  // Anchored to the newest report in the release, never to the reader's
+  // clock: see src/lib/reports.ts. Tested in tests/reports.test.ts.
+  const window = reportWindow(reports?.reports);
+  const newest = window?.newest ?? null;
+  const thisWeek = window?.count ?? null;
+  const publishers = window?.publishers ?? null;
 
   return (
     <section className="reader-guide">
@@ -80,10 +80,15 @@ export function Overview({ release, route }: { release: Release; route: Route })
       <p className="lede">
         Global production has never been higher, and hunger has not fallen with
         it. Growing food and getting it to people are different problems. This
-        site measures the second one: who depends on whom, how thin the cushion
-        is, and what happens when a supplier stops.
+        site measures the second one: who depends on whom, what buffers stand
+        in the way of a shortage, and what happens when a supplier stops.
       </p>
-      <p>Nothing here is an alert and nothing here is a forecast.</p>
+      <p>
+        A buffer is whatever absorbs a shock before it reaches a household:
+        grain in store, another supplier able to sell, money to pay a higher
+        price, a safety net that can move in time. Nothing here is an alert
+        and nothing here is a forecast.
+      </p>
 
       <div className="overview-hero">
         <div className="overview-argument">
@@ -102,18 +107,19 @@ export function Overview({ release, route }: { release: Release; route: Route })
           States. Soybeans are 94 per cent from five.
         </p>
         <p>
-          <strong>Most buyers have no second option.</strong> In{" "}
+          <strong>Most buyers have no second supplier.</strong> In{" "}
           {leanOnOne ?? "\u2014"} of those {foodsAssessed ?? "\u2014"} foods,
           two-thirds or more of countries take at least half their supply from a
-          single partner. A country in that position has nobody else to call.
+          single partner. For those countries one trade route is doing the work
+          of a buffer, and it is the only one they have.
         </p>
         <p>
-          <strong>What stands between a shock and a crisis is a buffer.</strong>{" "}
-          Grain in store. A supplier with spare capacity. Money to pay a higher
-          price. A program that can move in weeks rather than months. Shocks
-          are certain: harvests fail, routes close, governments ban exports.
-          Crises are not certain, and the difference is usually what sat behind
-          the shock.
+          <strong>Shocks are certain. Crises are not.</strong> Harvests fail,
+          routes close, governments ban exports. Whether a shock becomes a
+          crisis depends on the buffers behind it, and those buffers fail in
+          order: the harvest first, then stocks, then the household budget,
+          then the safety net. Each one that gives way puts more weight on
+          the next.
         </p>
         <p>
           The next disruption may not begin with the weather. An export ban is a
@@ -151,7 +157,7 @@ export function Overview({ release, route }: { release: Release; route: Route })
             <span>
               {thisWeek === null
                 ? "reports from other organizations are not in this snapshot."
-                : <>reports filed in the last seven days by {publishers} organizations, including FEWS NET, the IPC, FAO and WFP. <a href={to("watch")}>Read what they published</a></>}
+                : <>reports filed in the week to {dateWords(newest)} by {publishers} organizations, including FEWS NET, the IPC, FAO and WFP. <a href={to("watch")}>Read what they published</a></>}
             </span>
           </article>
           <article>
@@ -175,8 +181,8 @@ export function Overview({ release, route }: { release: Release; route: Route })
 
         <p className="figure-note">
           A price moving unusually is not a shortage, and a country buying from
-          one supplier is not in trouble. Both are reasons to look closer, which
-          is what the rest of this site is for.
+          one supplier is not in trouble. Both say a buffer may be thinner than it
+          looks, which is a reason to examine it, not a finding in itself.
         </p>
         </aside>
       </div>

@@ -110,13 +110,13 @@ export function EnsoStatus({ release, compact = false }: { release: Release; com
           </>
         ) : (
           <>
-            This matters because of its timing rather than its size. Almost
-            everything else on this site gives days or weeks of notice. The
-            Pacific gives months, which is long enough for a buyer to find a
-            second supplier, for a reserve to be positioned, or for a budget
-            line to be approved before anything is short. It is the clearest
-            case the food system has of a warning that arrives while acting
-            early is still cheap.
+            What matters here is lead time, not magnitude. Almost everything
+            else on this site gives days or weeks of warning. The Pacific gives
+            months, which is long enough to rebuild a buffer rather than spend
+            one: to contract a second supplier, position a reserve, or get a
+            contingency budget approved before anything is short. It is the
+            clearest case the food system has of a warning that arrives while
+            anticipatory action is still cheap.
           </>
         )}
       </p>

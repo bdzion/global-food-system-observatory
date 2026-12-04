@@ -13,3 +13,6 @@ public/data/
 
 # TypeScript incremental build state, not source.
 tsconfig.tsbuildinfo
+
+# local verification scratch
+*.cjs

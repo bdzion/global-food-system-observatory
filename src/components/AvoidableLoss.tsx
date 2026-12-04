@@ -83,7 +83,7 @@ export function AvoidableLoss({
     <section className="visual-panel">
       <h3>What waiting costs, and who pays it</h3>
       <p>
-        Everything above is tonnes. Turning it into money needs four numbers.
+        Everything above is tonnes. Pricing the response needs four numbers.
         One is observed: the world {productName.toLowerCase()} price, currently{" "}
         {usd(benchmark)} a tonne. The other three are yours to set, and the
         starting values below are illustrative rather than sourced.
@@ -101,13 +101,13 @@ export function AvoidableLoss({
             onChange={(e) => setLatePremium(Number(e.target.value))} />
         </label>
         <label>
-          A tonne that never arrives costs: {usd(missCost)}/t
+          Cost of a tonne of unmet demand: {usd(missCost)}/t
           <input type="range" min={0} max={Math.round(benchmark * 10)} step={10}
             value={Math.round(missCost)}
             onChange={(e) => setShortfall(Number(e.target.value))} />
         </label>
         <label>
-          Being ready to act early costs: {usd(readiness)}/t secured
+          Readiness costs: {usd(readiness)}/t of replacement secured
           <input type="range" min={0} max={Math.round(benchmark * 2)} step={5}
             value={readiness}
             onChange={(e) => setReadiness(Number(e.target.value))} />
@@ -122,9 +122,9 @@ export function AvoidableLoss({
           <thead>
             <tr>
               <th scope="col">Course</th>
-              <th scope="col">Buying it</th>
-              <th scope="col">Going without</th>
-              <th scope="col">Being ready</th>
+              <th scope="col">Replacement supply</th>
+              <th scope="col">Unmet demand</th>
+              <th scope="col">Readiness</th>
               <th scope="col">Total</th>
             </tr>
           </thead>
@@ -181,17 +181,17 @@ export function AvoidableLoss({
             <tr>
               <th scope="row">The buyer</th>
               <td>{signed(r.byPayer.buyer)}</td>
-              <td>Buys tonnes it would otherwise have gone without, though at a lower premium.</td>
+              <td>Procures tonnes it would otherwise have left unmet, though at a lower premium.</td>
             </tr>
             <tr>
               <th scope="row">Households</th>
               <td>{signed(r.byPayer.households)}</td>
-              <td>Fewer tonnes missing means less of the shortage reaching the shelf.</td>
+              <td>A smaller shortfall means less of the shock passes through to consumers.</td>
             </tr>
             <tr>
               <th scope="row">The public purse</th>
               <td>{signed(r.byPayer.publicPurse)}</td>
-              <td>Carries the cost of being ready, and captures none of the saving.</td>
+              <td>Carries the readiness cost, and captures none of the avoided loss.</td>
             </tr>
           </tbody>
         </table>
