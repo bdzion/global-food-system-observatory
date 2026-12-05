@@ -138,3 +138,10 @@ def test_the_committed_fixture_matches_the_case_config():
     assert on_disk == json.loads(json.dumps(replay.build())), (
         "tests/fixtures/replay.json is stale — regenerate it from pipeline/config/replay"
     )
+
+
+def test_the_payload_carries_the_schema_version():
+    """Every file in a release must, and the build refuses one that does
+    not. Caught in CI the first time rather than here, so it is a test now."""
+    from gfso import SCHEMA_VERSION
+    assert replay.build()["schema_version"] == SCHEMA_VERSION

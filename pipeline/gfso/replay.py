@@ -120,6 +120,8 @@ def _iso(value: object) -> object:
 
 
 def build(directory: Path | None = None) -> dict:
+    from . import SCHEMA_VERSION
+
     cases = load(directory)
     out = []
     for c in cases:
@@ -129,4 +131,4 @@ def build(directory: Path | None = None) -> dict:
             "records": records,
             "interval_days": interval_days(c),
         })
-    return {"cases": out, "count": len(out)}
+    return {"schema_version": SCHEMA_VERSION, "cases": out, "count": len(out)}
