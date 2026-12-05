@@ -12,7 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import SCHEMA_VERSION, build, core, commodities, intelligence, external, api_evidence, spatial, validation, authenticated, release_quality, reports
+from . import SCHEMA_VERSION, build, core, commodities, intelligence, external, api_evidence, spatial, validation, authenticated, release_quality, reports, replay
 
 
 class GateFailed(RuntimeError):
@@ -176,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     release["api-evidence"] = api_evidence.gather()
     release["reports"] = reports.gather()
     release["spatial-evidence"] = spatial.gather(args.cache)
+    release["replay"] = replay.build()
     release["scientific-validation"] = validation.evaluate(data["pink"])
     release["authenticated-evidence"] = authenticated.gather(release["external-evidence"]["psd"].get("records",[]))
 

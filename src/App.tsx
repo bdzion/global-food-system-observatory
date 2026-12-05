@@ -3,6 +3,7 @@ import { lastSeenRelease, loadRelease, rememberRelease, type LoadState } from ".
 import { href, useRoute } from "./lib/router";
 import { dateWords } from "./lib/format";
 import { Home } from "./pages/Home";
+import { Replay } from "./pages/Replay";
 import { Overview } from "./pages/Overview";
 import { ReaderGuide } from "./components/ReaderGuide";
 import { DecisionIntelligence } from "./components/DecisionIntelligence";
@@ -24,6 +25,7 @@ const NAV = [
   { page: "commodities", label: "The indicators" },
   { page: "watch", label: "The threats" },
   { page: "stress", label: "Possible timelines" },
+  { page: "replay", label: "Historical replay" },
   { page: "briefs", label: "Country briefs" },
   { page: "how", label: "Sources & methods" },
 ];
@@ -133,6 +135,7 @@ export function App() {
                 mode={current==="stress" || route.id === "what-if" ? "stress" : "explore"}
               />
             ) : null}
+            {current === "replay" ? <Replay route={route}/> : null}
             {current === "wheat" ? <Home release={state.release} /> : null}
             {current === "commodities" ? <p><a href={href("countries")}>Detailed wheat country figures</a></p> : null}
             {current === "watch" ? <><DecisionIntelligence key="watch" release={state.release} route={route} mode="watch"/><SystemPathways/><p><a href={href("chain")}>Detailed wheat supply-chain analysis</a> · <a href={href("assumptions")}>Assumptions behind the wheat scenario</a></p></> : null}
