@@ -27,7 +27,12 @@ export interface Record {
   source: Source;
 }
 
+export type Outcome = "crisis" | "averted" | "held";
+
 export interface Case {
+  outcome: Outcome;
+  attribution: "observed" | "inferred";
+  interval_measures: string | null;
   case: string;
   title: string;
   geo: string;
@@ -91,3 +96,52 @@ export function clampDate(c: Case, on: string): string {
 export function defaultDate(c: Case): string {
   return publicationDates(c)[0] ?? c.opens;
 }
+
+
+export const OUTCOME_LABEL: globalThis.Record<Outcome, string> = {
+  crisis: "Became a crisis",
+  averted: "Warned and acted on early",
+  held: "Buffers absorbed it",
+};
+
+/**
+ * Intervals grouped by what they measure.
+ *
+ * Warning-to-outcome and warning-to-response are different quantities: one
+ * is how long the evidence sat unused, the other how fast someone moved.
+ * Putting them in one column would invite averaging them, so they are only
+ * ever grouped.
+ */
+export function intervalsByMeaning(cases: Case[]): Map<string, Case[]> {
+  const out = new Map<string, Case[]>();
+  for (const c of cases) {
+    if (c.interval_days === null || !c.interval_measures) continue;
+    const list = out.get(c.interval_measures) ?? [];
+    list.push(c);
+    out.set(c.interval_measures, list);
+  }
+  return out;
+}
+
+/** Counts by outcome, for stating plainly what the set does and does not hold. */
+export function outcomeCounts(cases: Case[]): globalThis.Record<Outcome, number> {
+  const out = { crisis: 0, averted: 0, held: 0 };
+  for (const c of cases) out[c.outcome] += 1;
+  return out;
+}
+
+/**
+ * Why no false-alert rate is reported, in the terms a reader can check.
+ *
+ * A rate needs a denominator: every occasion on which buffers looked thin,
+ * gathered by a rule applied in advance, not a handful of episodes chosen
+ * because they are instructive. These cases were chosen. Selecting them and
+ * then reporting how often they turned into crises would measure the
+ * selection, not the method.
+ */
+export const WHY_NO_RATE =
+  "These cases were chosen, not sampled. A false-alert rate would need every " +
+  "occasion on which buffers looked thin, gathered by a rule set in advance, " +
+  "including the many that passed without incident and left no record worth " +
+  "writing up. Counting how often a hand-picked set became a crisis would " +
+  "measure the choosing.";

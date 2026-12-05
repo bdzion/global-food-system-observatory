@@ -1,6 +1,526 @@
 {
  "cases": [
   {
+   "attribution": "observed",
+   "case": "rice-2007",
+   "caveat": "Stocks were thin, but thin stocks had not produced a spike of this size before. What turned a restriction into a tripling was the sequence of copycat bans and tenders that followed it, which no stock indicator measures. Read this case as showing the condition that allowed the panic, not the cause of it.",
+   "closes": "2008-05-31",
+   "commodity": "rice",
+   "geo": "WLD",
+   "interval": {
+    "from": "india-ban-2007",
+    "measures": "warning to outcome",
+    "to": "price-tripled"
+   },
+   "interval_days": 204,
+   "interval_measures": "warning to outcome",
+   "opens": "2007-10-01",
+   "order": 1,
+   "outcome": "crisis",
+   "question": "No harvest failed. Export restrictions by two large exporters, followed by panic buying, tripled the world rice price in six months. Did the state of stocks tell anyone that a restriction would travel this far?",
+   "records": [
+    {
+     "detail": "India's Cabinet Committee on Economic Affairs banned non-basmati rice exports. India was then the world's second largest rice exporter. The ban was replaced three weeks later by minimum export prices set well above world levels, which had much the same effect.",
+     "evidence": "observed",
+     "headline": "India banned exports of non-basmati rice",
+     "id": "india-ban-2007",
+     "kind": "policy",
+     "occurred": "2007-10-09",
+     "published": "2007-10-09",
+     "published_verified": "exact",
+     "source": {
+      "publisher": "Food and Agriculture Organization of the United Nations",
+      "title": "The Rice Crisis: Markets, Policies and Food Security",
+      "url": "https://www.fao.org/4/an794e/an794e00.pdf"
+     },
+     "track": "shock"
+    },
+    {
+     "detail": "National Food Authority tenders in December 2007 and January 2008 sought large volumes at a time when exporters were withdrawing. Importer behaviour became part of the shock rather than a response to it.",
+     "evidence": "observed",
+     "headline": "The Philippines went to market for large volumes",
+     "id": "ph-tender-dec",
+     "kind": "policy",
+     "occurred": "2007-12-01",
+     "published": "2007-12-01",
+     "published_verified": "by",
+     "source": {
+      "publisher": "Center for Global Development",
+      "title": "Rice Crisis Forensics: How Asian Governments Carelessly Set the World Rice Market on Fire",
+      "url": "https://www.cgdev.org/sites/default/files/1421260_file_Slayton_Rice_Crisis_Forensics_FINAL.pdf"
+     },
+     "track": "response"
+    },
+    {
+     "detail": "After five months of minimum export prices, India reverted to a full ban on non-basmati exports.",
+     "evidence": "observed",
+     "headline": "India returned to an outright ban",
+     "id": "india-ban-again",
+     "kind": "policy",
+     "occurred": "2008-04-01",
+     "published": "2008-04-01",
+     "published_verified": "exact",
+     "source": {
+      "publisher": "Food and Agriculture Organization of the United Nations",
+      "title": "The Rice Crisis: Markets, Policies and Food Security",
+      "url": "https://www.fao.org/4/an794e/an794e00.pdf"
+     },
+     "track": "shock"
+    },
+    {
+     "detail": "By early May 2008 countries enforcing bans or restrictions accounted for between a third and two fifths of global rice exports. The traded market, already thin, was the buffer that failed: most rice is eaten where it is grown, so a small share of world production moves across borders and a restriction on part of it removes a large share of what is available.",
+     "evidence": "estimated",
+     "headline": "A third or more of world rice exports were under restriction",
+     "id": "restriction-share",
+     "kind": "observation",
+     "occurred": "2008-05-01",
+     "published": "2008-05-01",
+     "published_verified": "by",
+     "source": {
+      "publisher": "Center for Global Development",
+      "title": "Rice Crisis Forensics: How Asian Governments Carelessly Set the World Rice Market on Fire",
+      "url": "https://www.cgdev.org/sites/default/files/1421260_file_Slayton_Rice_Crisis_Forensics_FINAL.pdf"
+     },
+     "track": "buffer"
+    },
+    {
+     "detail": "Thai 100% B rice rose from about $335 a tonne in October 2007 to over $1000 by late April 2008, the highest nominal level then recorded.",
+     "evidence": "observed",
+     "headline": "The price tripled, from $335 to over $1000 a tonne",
+     "id": "price-tripled",
+     "kind": "outcome",
+     "occurred": "2008-04-30",
+     "published": "2008-04-30",
+     "published_verified": "by",
+     "source": {
+      "publisher": "Food and Agriculture Organization of the United Nations",
+      "title": "The Rice Crisis: Markets, Policies and Food Security",
+      "url": "https://www.fao.org/4/an794e/an794e00.pdf"
+     },
+     "track": "price"
+    },
+    {
+     "detail": "World Bank estimates for the 2007 to 2008 food price crisis as a whole, of which the rice spike was the sharpest part.",
+     "evidence": "estimated",
+     "headline": "The wider food price crisis pushed over 130 million people into poverty",
+     "id": "poverty-outcome",
+     "kind": "outcome",
+     "occurred": "2008-05-31",
+     "published": "2008-05-31",
+     "published_verified": "by",
+     "source": {
+      "publisher": "World Bank",
+      "title": "Trusting Trade and the Private Sector for Food Security in Southeast Asia",
+      "url": "https://documents1.worldbank.org/curated/en/741701468170978381/txt/659560PUB0EPI105737B0Trusti.txt"
+     },
+     "track": "price"
+    }
+   ],
+   "status": "evaluable",
+   "title": "The world rice price, 2007 to 2008"
+  },
+  {
+   "attribution": "observed",
+   "case": "covid-2020",
+   "caveat": "Stocks were not the only difference. The 2020 restrictions were narrower and shorter than those of 2007, harvests were good, and energy prices were low, so this case cannot isolate the contribution of stocks. It does show that the same class of trigger produced opposite outcomes under different stock conditions, which is the comparison a crisis-only library cannot make.",
+   "closes": "2020-07-31",
+   "commodity": "rice",
+   "geo": "WLD",
+   "interval_days": null,
+   "interval_measures": null,
+   "opens": "2020-03-01",
+   "order": 2,
+   "outcome": "held",
+   "question": "In March 2020 several large exporters restricted staple exports, as they had in 2007. The reporting at the time invoked the 2008 crisis directly. It did not happen again. What was different, and would a buffer indicator have said so at the time?",
+   "records": [
+    {
+     "detail": "The world's largest wheat exporter suspended exports of processed grains amid reports of panic buying in domestic shops.",
+     "evidence": "observed",
+     "headline": "Russia suspended exports of rice and buckwheat for ten days",
+     "id": "russia-suspend",
+     "kind": "policy",
+     "occurred": "2020-03-20",
+     "published": "2020-03-20",
+     "published_verified": "exact",
+     "source": {
+      "publisher": "Peterson Institute for International Economics",
+      "title": "Wrong tools, wrong time: Food export bans in the time of COVID-19",
+      "url": "https://www.piie.com/blogs/realtime-economic-issues-watch/wrong-tools-wrong-time-food-export-bans-time-covid-19"
+     },
+     "track": "shock"
+    },
+    {
+     "detail": "The world's third largest rice exporter placed a moratorium on new export contracts while it reviewed domestic stocks \u2014 the same opening move as 2007.",
+     "evidence": "observed",
+     "headline": "Viet Nam stopped granting new rice export contracts",
+     "id": "vietnam-moratorium",
+     "kind": "policy",
+     "occurred": "2020-03-25",
+     "published": "2020-03-25",
+     "published_verified": "exact",
+     "source": {
+      "publisher": "International Food Policy Research Institute",
+      "title": "COVID-19: Trade restrictions are worst possible response to safeguard food security",
+      "url": "https://www.ifpri.org/blog/covid-19-trade-restrictions-are-worst-possible-response-safeguard-food-security/"
+     },
+     "track": "shock"
+    },
+    {
+     "detail": "Cereal stocks were around 850 million tonnes at the start of the pandemic, against 472 million tonnes at the start of the 2007 crisis. Rice and wheat stock-to-use ratios were at or close to record levels. This is the record that distinguishes this episode from 2007, and it was public while the restrictions were still being announced.",
+     "evidence": "observed",
+     "headline": "World cereal stocks stood near a multi-year high, about twice the 2007 level",
+     "id": "stocks-high",
+     "kind": "observation",
+     "occurred": "2020-03-31",
+     "published": "2020-04-01",
+     "published_verified": "by",
+     "source": {
+      "publisher": "Organisation for Economic Co-operation and Development",
+      "title": "COVID-19 and Food Systems: Short- and Long-Term Impacts",
+      "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2021/07/covid-19-and-food-systems_393169b7/69ed37bd-en.pdf"
+     },
+     "track": "buffer"
+    },
+    {
+     "detail": "Wheat stocks were adequate for about 4.7 months of world consumption and rice for about 4.5 months. Holdings were concentrated \u2014 China held some 45 per cent of the wheat stock \u2014 so world cover overstated what was available to importers, a qualification worth carrying.",
+     "evidence": "estimated",
+     "headline": "Stocks covered roughly four and a half months of world use",
+     "id": "cover-months",
+     "kind": "observation",
+     "occurred": "2020-04-01",
+     "published": "2020-04-01",
+     "published_verified": "by",
+     "source": {
+      "publisher": "Review of Agrarian Studies",
+      "title": "Agriculture and the Covid-19 Pandemic",
+      "url": "https://ras.org.in/agriculture_and_the_covid_19_pandemic"
+     },
+     "track": "buffer"
+    },
+    {
+     "detail": "Both institutions stated that global stocks of wheat and rice were sufficient for the rest of 2020 and argued against restrictions. The buffer evidence was used, in public and at the time, to argue a crisis was not warranted.",
+     "evidence": "observed",
+     "headline": "FAO and IFPRI said publicly that staple stocks were sufficient",
+     "id": "fao-ifpri-statement",
+     "kind": "observation",
+     "occurred": "2020-04-15",
+     "published": "2020-04-15",
+     "published_verified": "by",
+     "source": {
+      "publisher": "The Conversation, reporting FAO and IFPRI positions",
+      "title": "COVID-19 is another wake up call for food security",
+      "url": "https://phys.org/news/2020-04-covid-food.html"
+     },
+     "track": "response"
+    },
+    {
+     "detail": "The restrictions were narrower and far shorter than those of 2007, and most were gone within two months of being imposed.",
+     "evidence": "observed",
+     "headline": "Most export restrictions were removed by May",
+     "id": "restrictions-lifted",
+     "kind": "policy",
+     "occurred": "2020-05-31",
+     "published": "2020-05-31",
+     "published_verified": "by",
+     "source": {
+      "publisher": "Organisation for Economic Co-operation and Development",
+      "title": "COVID-19 and Food Systems: Short- and Long-Term Impacts",
+      "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2021/07/covid-19-and-food-systems_393169b7/69ed37bd-en.pdf"
+     },
+     "track": "response"
+    },
+    {
+     "detail": "Prices through the early phases of the pandemic stayed far below those of the 2007 to 2008 crisis, with stocks and production well above their levels then. The restriction-to-panic sequence of 2007 did not repeat.",
+     "evidence": "observed",
+     "headline": "No price crisis followed",
+     "id": "no-spike",
+     "kind": "outcome",
+     "occurred": "2020-07-31",
+     "published": "2020-07-31",
+     "published_verified": "by",
+     "source": {
+      "publisher": "Organisation for Economic Co-operation and Development",
+      "title": "COVID-19 and Food Systems: Short- and Long-Term Impacts",
+      "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2021/07/covid-19-and-food-systems_393169b7/69ed37bd-en.pdf"
+     },
+     "track": "price"
+    }
+   ],
+   "status": "evaluable",
+   "title": "Export restrictions at the start of the pandemic, 2020"
+  },
+  {
+   "attribution": "observed",
+   "case": "somalia-2011",
+   "caveat": "This case cannot be read as a failure of monitoring. It is a failure of the last line of defence, the institutional one, and it is the reason this site reports what buffers show rather than issuing warnings of its own. More warning would have changed nothing here.",
+   "closes": "2012-02-29",
+   "commodity": "cereals",
+   "geo": "SOM",
+   "interval": {
+    "from": "first-alert",
+    "measures": "warning to outcome",
+    "to": "declaration"
+   },
+   "interval_days": 323,
+   "interval_measures": "warning to outcome",
+   "opens": "2010-08-01",
+   "order": 3,
+   "outcome": "crisis",
+   "question": "Famine was warned of eleven months before it was declared, and the warnings were right. If the information was there and the outcome happened anyway, what is lead time worth?",
+   "records": [
+    {
+     "detail": "FEWS NET released the first warning of likely drought in a special report, eleven months before famine was declared.",
+     "evidence": "estimated",
+     "headline": "First warning that drought was likely",
+     "id": "first-alert",
+     "kind": "projection",
+     "occurred": "2010-08-01",
+     "published": "2010-08-31",
+     "published_verified": "by",
+     "source": {
+      "publisher": "FEWS NET",
+      "title": "When early warning is not enough \u2014 lessons learned from the 2011 Somalia famine",
+      "url": "https://fews.net/sites/default/files/documents/reports/Global_food_security_early_warning.pdf"
+     },
+     "track": "buffer"
+    },
+    {
+     "detail": "Between October 2010 and January 2011 FEWS NET and FSNAU set out the consequences of the failed Deyr season. The year to June 2011 became the driest in the eastern Horn of Africa in sixty years.",
+     "evidence": "observed",
+     "headline": "The Deyr rains failed, and the implications were published",
+     "id": "deyr-failure",
+     "kind": "observation",
+     "occurred": "2011-01-31",
+     "published": "2011-01-31",
+     "published_verified": "by",
+     "source": {
+      "publisher": "FEWS NET",
+      "title": "When early warning is not enough \u2014 lessons learned from the 2011 Somalia famine",
+      "url": "https://fews.net/sites/default/files/documents/reports/Global_food_security_early_warning.pdf"
+     },
+     "track": "shock"
+    },
+    {
+     "detail": "FEWS NET, FSNAU and WFP first raised the possibility of famine in marginal cropping areas of southern Somalia. This was a specific famine warning, not a general deterioration notice.",
+     "evidence": "estimated",
+     "headline": "Famine named as a possibility, four months before it was declared",
+     "id": "famine-warning",
+     "kind": "projection",
+     "occurred": "2011-03-31",
+     "published": "2011-03-31",
+     "published_verified": "by",
+     "source": {
+      "publisher": "FEWS NET and FSNAU, reported in Global Food Security",
+      "title": "Famine in Somalia: evidence for a declaration",
+      "url": "https://fews.net/east-africa/somalia/special-report/september-2012"
+     },
+     "track": "buffer"
+    },
+    {
+     "detail": "The year to June 2011 produced the smallest cereal harvest since 1991 to 1994 and widespread livestock deaths, removing both the food buffer and the asset households would have sold to buy food.",
+     "evidence": "observed",
+     "headline": "The smallest cereal harvest since the civil war, and widespread livestock deaths",
+     "id": "harvest-failure",
+     "kind": "observation",
+     "occurred": "2011-06-30",
+     "published": "2011-06-30",
+     "published_verified": "by",
+     "source": {
+      "publisher": "FAO and FEWS NET",
+      "title": "Study suggests 258,000 Somalis died due to severe food insecurity and famine",
+      "url": "https://www.fao.org/somalia/news/detail-events/en/c/247642/"
+     },
+     "track": "buffer"
+    },
+    {
+     "detail": "The first famine declaration in the region in nearly thirty years, extended to three further areas on 3 August and to Bay region on 5 September 2011.",
+     "evidence": "observed",
+     "headline": "Famine declared in two regions of southern Somalia",
+     "id": "declaration",
+     "kind": "outcome",
+     "occurred": "2011-07-20",
+     "published": "2011-07-20",
+     "published_verified": "exact",
+     "source": {
+      "publisher": "United Nations, on FSNAU and FEWS NET analysis",
+      "title": "Famine in Somalia: evidence for a declaration",
+      "url": "https://fews.net/east-africa/somalia/special-report/september-2012"
+     },
+     "track": "price"
+    },
+    {
+     "detail": "A vigorous response mobilised once famine was declared. Donors and agencies had largely judged the risks of acting to outweigh the risks of not acting until the declaration reversed that calculation.",
+     "evidence": "observed",
+     "headline": "Assistance was scaled up substantially \u2014 after the declaration",
+     "id": "scale-up",
+     "kind": "policy",
+     "occurred": "2011-09-30",
+     "published": "2011-09-30",
+     "published_verified": "by",
+     "source": {
+      "publisher": "Oxford University Press",
+      "title": "Famine in Somalia, 2011-2012",
+      "url": "https://academic.oup.com/book/46670/chapter/410145778"
+     },
+     "track": "response"
+    },
+    {
+     "detail": "A retrospective study covering October 2010 to April 2012 estimated 258,000 excess deaths. The figure was published roughly two years after the first warning.",
+     "evidence": "estimated",
+     "headline": "An estimated 258,000 deaths, about half of them children under five",
+     "id": "mortality",
+     "kind": "outcome",
+     "occurred": "2012-04-30",
+     "published": "2013-05-01",
+     "published_verified": "by",
+     "source": {
+      "publisher": "FAO and FEWS NET",
+      "title": "Study suggests 258,000 Somalis died due to severe food insecurity and famine",
+      "url": "https://www.fao.org/somalia/news/detail-events/en/c/247642/"
+     },
+     "track": "price"
+    },
+    {
+     "detail": "After the scale-up, a sharp fall in local cereal prices and an excellent October to December rainy season, the UN declared the famine ended.",
+     "evidence": "observed",
+     "headline": "The famine was declared over",
+     "id": "famine-over",
+     "kind": "observation",
+     "occurred": "2012-02-03",
+     "published": "2012-02-03",
+     "published_verified": "by",
+     "source": {
+      "publisher": "FAO and FEWS NET",
+      "title": "Study suggests 258,000 Somalis died due to severe food insecurity and famine",
+      "url": "https://www.fao.org/somalia/news/detail-events/en/c/247642/"
+     },
+     "track": "response"
+    }
+   ],
+   "status": "evaluable",
+   "title": "Somalia, 2010 to 2012"
+  },
+  {
+   "attribution": "inferred",
+   "case": "somalia-2017",
+   "caveat": "Famine averted is a counterfactual and cannot be observed. The evaluations judged it reasonable to attribute the absence of famine in part to the speed and scale of the response, while saying plainly that nobody knows whether famine would have occurred had the response been slower. Access was also better than in 2011, and conflict dynamics differed. Treat the attribution as argued, not measured.",
+   "closes": "2017-12-31",
+   "commodity": "cereals",
+   "geo": "SOM",
+   "interval": {
+    "from": "famine-alert-2017",
+    "measures": "warning to response",
+    "to": "operational-plan"
+   },
+   "interval_days": 28,
+   "interval_measures": "warning to response",
+   "opens": "2016-11-01",
+   "order": 4,
+   "outcome": "averted",
+   "question": "The drought was worse and longer than the one before the 2011 famine. The warning came in January and the response followed within weeks instead of months. No famine was declared. What changed between the two episodes was not the weather.",
+   "records": [
+    {
+     "detail": "The same two institutions that warned in 2010 issued a famine alert in January 2017, after consecutive failed rainy seasons.",
+     "evidence": "estimated",
+     "headline": "FSNAU and FEWS NET signalled a famine alert",
+     "id": "famine-alert-2017",
+     "kind": "projection",
+     "occurred": "2017-01-31",
+     "published": "2017-01-31",
+     "published_verified": "by",
+     "source": {
+      "publisher": "UN OCHA, reported by Devex",
+      "title": "Responding to East Africa's food security crisis in 2017",
+      "url": "https://www.devex.com/news/responding-to-east-africa-s-food-security-crisis-in-2017-preparing-for-next-year-91766"
+     },
+     "track": "buffer"
+    },
+    {
+     "detail": "Humanitarian partners published a prevention plan whose premise was stated directly: a drought, even one this severe, does not automatically lead to catastrophe if partners respond early enough.",
+     "evidence": "observed",
+     "headline": "An operational plan for famine prevention, covering January to June",
+     "id": "operational-plan",
+     "kind": "policy",
+     "occurred": "2017-02-28",
+     "published": "2017-02-28",
+     "published_verified": "by",
+     "source": {
+      "publisher": "UN OCHA",
+      "title": "Somalia: Operational Plan for famine prevention (Jan-Jun 2017)",
+      "url": "https://reliefweb.int/report/somalia/somalia-operational-plan-famine-prevention-jan-jun-2017"
+     },
+     "track": "response"
+    },
+    {
+     "detail": "Contemporary reporting noted that the drought exceeded the one preceding the 2011 famine in both severity and duration, while the food insecurity map was less alarming than four years earlier.",
+     "evidence": "observed",
+     "headline": "The drought itself was worse and longer than the one before the 2011 famine",
+     "id": "worse-drought",
+     "kind": "observation",
+     "occurred": "2017-03-31",
+     "published": "2017-03-31",
+     "published_verified": "by",
+     "source": {
+      "publisher": "The New Humanitarian",
+      "title": "We are not the world: inside the perfect storm of famine",
+      "url": "https://www.thenewhumanitarian.org/special-report/2017/03/30/we-are-not-world-inside-perfect-storm-famine"
+     },
+     "track": "shock"
+    },
+    {
+     "detail": "Unlike 2011, agencies did not wait for an official famine declaration before scaling up, and cash transfers were used at scale. By mid-2017 the food security sector was reaching far more people than at the equivalent point in 2011.",
+     "evidence": "observed",
+     "headline": "Agencies scaled up without waiting for a declaration",
+     "id": "no-declaration-wait",
+     "kind": "policy",
+     "occurred": "2017-06-30",
+     "published": "2017-06-30",
+     "published_verified": "by",
+     "source": {
+      "publisher": "Refugees International",
+      "title": "We Were Warned: Unlearned Lessons of Famine in the Horn of Africa",
+      "url": "https://www.refugeesinternational.org/reports-briefs/we-were-warned-unlearned-lessons-of-famine-in-the-horn-of-africa/"
+     },
+     "track": "response"
+    },
+    {
+     "detail": "Assessments concluded famine was averted in 2017, attributing it in part to a large and early scale-up of assistance. The attribution is an argument about a counterfactual, not an observation.",
+     "evidence": "estimated",
+     "headline": "No famine was declared",
+     "id": "averted",
+     "kind": "outcome",
+     "occurred": "2017-12-31",
+     "published": "2018-01-16",
+     "published_verified": "by",
+     "source": {
+      "publisher": "World Bank and Federal Government of Somalia",
+      "title": "Somalia Drought Impact and Needs Assessment, Volume I",
+      "url": "https://www.gfdrr.org/sites/default/files/publication/GSURR_Somalia%20DINA%20Report_Volume%20I_180116_Lowres.pdf"
+     },
+     "track": "price"
+    },
+    {
+     "detail": "A real-time review judged it reasonable to attribute the absence of famine in part to the speed and scale of the response, while stating that it is not known whether famine would have occurred had the response been different, and noting there was less early action than there could have been.",
+     "evidence": "estimated",
+     "headline": "The funder's own review declined to claim certainty",
+     "id": "dfid-review",
+     "kind": "observation",
+     "occurred": "2018-01-31",
+     "published": "2018-01-31",
+     "published_verified": "by",
+     "source": {
+      "publisher": "Humanitarian Outcomes for DFID",
+      "title": "Rapid Real-Time Review, DFID Somalia Drought Response",
+      "url": "https://humanitarianoutcomes.org/sites/default/files/publications/dfid_somalia_2017_irf_real_time_review_final.pdf"
+     },
+     "track": "response"
+    }
+   ],
+   "status": "evaluable",
+   "title": "Somalia, 2016 to 2017"
+  },
+  {
+   "attribution": "observed",
    "case": "ph-rice-2023",
    "caveat": "One case cannot measure warning skill. The April statement warned that the public buffer could not support relief operations and said in the same breath that national supply was adequate. It was not a price warning. Read the interval below as the distance between two publications, not as lead time a forecaster could have claimed.",
    "closes": "2023-10-31",
@@ -8,10 +528,14 @@
    "geo": "PHL",
    "interval": {
     "from": "nfa-outlook-apr",
+    "measures": "warning to outcome",
     "to": "sept-rice-inflation"
    },
    "interval_days": 175,
+   "interval_measures": "warning to outcome",
    "opens": "2023-04-01",
+   "order": 5,
+   "outcome": "crisis",
    "question": "The public rice buffer was reported nearly empty in April. India banned non-basmati white rice exports in July. Rice inflation reached a 14-year high in September. Did the buffer evidence give earlier warning than the price did?",
    "reading": [
     {
@@ -187,6 +711,6 @@
    "title": "Philippine rice, 2023"
   }
  ],
- "count": 1,
+ "count": 5,
  "schema_version": 1
 }

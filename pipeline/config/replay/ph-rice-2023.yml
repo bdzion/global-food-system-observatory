@@ -17,7 +17,10 @@ case: ph-rice-2023
 title: Philippine rice, 2023
 geo: PHL
 commodity: rice
+order: 5
 status: evaluable
+outcome: crisis
+attribution: observed
 opens: 2023-04-01
 closes: 2023-10-31
 question: >-
@@ -206,6 +209,7 @@ records:
 
 # Measured between two publication dates, both of them in the record above.
 interval:
+  measures: warning to outcome
   from: nfa-outlook-apr
   to: sept-rice-inflation
 

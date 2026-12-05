@@ -1,0 +1,135 @@
+# The 2008 rice crisis — a panic with no shortage.
+#
+# The companion to covid-2020. Both begin with export restrictions by major
+# rice exporters. In 2007 world stocks were thin and the price tripled; in
+# 2020 they were near a record and nothing happened. The pair is the closest
+# thing in this set to a controlled comparison, because the trigger is of the
+# same kind and the buffer is what differs.
+case: rice-2007
+title: The world rice price, 2007 to 2008
+geo: WLD
+commodity: rice
+order: 1
+status: evaluable
+outcome: crisis
+attribution: observed
+opens: 2007-10-01
+closes: 2008-05-31
+question: >-
+  No harvest failed. Export restrictions by two large exporters, followed by
+  panic buying, tripled the world rice price in six months. Did the state of
+  stocks tell anyone that a restriction would travel this far?
+caveat: >-
+  Stocks were thin, but thin stocks had not produced a spike of this size
+  before. What turned a restriction into a tripling was the sequence of
+  copycat bans and tenders that followed it, which no stock indicator
+  measures. Read this case as showing the condition that allowed the panic,
+  not the cause of it.
+
+records:
+  - id: india-ban-2007
+    track: shock
+    kind: policy
+    evidence: observed
+    occurred: 2007-10-09
+    published: 2007-10-09
+    published_verified: exact
+    headline: India banned exports of non-basmati rice
+    detail: >-
+      India's Cabinet Committee on Economic Affairs banned non-basmati rice
+      exports. India was then the world's second largest rice exporter. The
+      ban was replaced three weeks later by minimum export prices set well
+      above world levels, which had much the same effect.
+    source:
+      publisher: Food and Agriculture Organization of the United Nations
+      title: "The Rice Crisis: Markets, Policies and Food Security"
+      url: https://www.fao.org/4/an794e/an794e00.pdf
+
+  - id: ph-tender-dec
+    track: response
+    kind: policy
+    evidence: observed
+    occurred: 2007-12-01
+    published: 2007-12-01
+    published_verified: by
+    headline: The Philippines went to market for large volumes
+    detail: >-
+      National Food Authority tenders in December 2007 and January 2008 sought
+      large volumes at a time when exporters were withdrawing. Importer
+      behaviour became part of the shock rather than a response to it.
+    source:
+      publisher: Center for Global Development
+      title: "Rice Crisis Forensics: How Asian Governments Carelessly Set the World Rice Market on Fire"
+      url: https://www.cgdev.org/sites/default/files/1421260_file_Slayton_Rice_Crisis_Forensics_FINAL.pdf
+
+  - id: india-ban-again
+    track: shock
+    kind: policy
+    evidence: observed
+    occurred: 2008-04-01
+    published: 2008-04-01
+    published_verified: exact
+    headline: India returned to an outright ban
+    detail: >-
+      After five months of minimum export prices, India reverted to a full
+      ban on non-basmati exports.
+    source:
+      publisher: Food and Agriculture Organization of the United Nations
+      title: "The Rice Crisis: Markets, Policies and Food Security"
+      url: https://www.fao.org/4/an794e/an794e00.pdf
+
+  - id: restriction-share
+    track: buffer
+    kind: observation
+    evidence: estimated
+    occurred: 2008-05-01
+    published: 2008-05-01
+    published_verified: by
+    headline: A third or more of world rice exports were under restriction
+    detail: >-
+      By early May 2008 countries enforcing bans or restrictions accounted for
+      between a third and two fifths of global rice exports. The traded market,
+      already thin, was the buffer that failed: most rice is eaten where it is
+      grown, so a small share of world production moves across borders and a
+      restriction on part of it removes a large share of what is available.
+    source:
+      publisher: Center for Global Development
+      title: "Rice Crisis Forensics: How Asian Governments Carelessly Set the World Rice Market on Fire"
+      url: https://www.cgdev.org/sites/default/files/1421260_file_Slayton_Rice_Crisis_Forensics_FINAL.pdf
+
+  - id: price-tripled
+    track: price
+    kind: outcome
+    evidence: observed
+    occurred: 2008-04-30
+    published: 2008-04-30
+    published_verified: by
+    headline: The price tripled, from $335 to over $1000 a tonne
+    detail: >-
+      Thai 100% B rice rose from about $335 a tonne in October 2007 to over
+      $1000 by late April 2008, the highest nominal level then recorded.
+    source:
+      publisher: Food and Agriculture Organization of the United Nations
+      title: "The Rice Crisis: Markets, Policies and Food Security"
+      url: https://www.fao.org/4/an794e/an794e00.pdf
+
+  - id: poverty-outcome
+    track: price
+    kind: outcome
+    evidence: estimated
+    occurred: 2008-05-31
+    published: 2008-05-31
+    published_verified: by
+    headline: The wider food price crisis pushed over 130 million people into poverty
+    detail: >-
+      World Bank estimates for the 2007 to 2008 food price crisis as a whole,
+      of which the rice spike was the sharpest part.
+    source:
+      publisher: World Bank
+      title: Trusting Trade and the Private Sector for Food Security in Southeast Asia
+      url: https://documents1.worldbank.org/curated/en/741701468170978381/txt/659560PUB0EPI105737B0Trusti.txt
+
+interval:
+  measures: warning to outcome
+  from: india-ban-2007
+  to: price-tripled

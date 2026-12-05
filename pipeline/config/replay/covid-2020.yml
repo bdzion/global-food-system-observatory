@@ -1,0 +1,155 @@
+# March 2020 — the scare that buffers absorbed.
+#
+# This is the case the set needs most. A library of crises cannot calibrate
+# anything, because thin buffers precede every crisis by definition. Here the
+# trigger was of the same kind as 2007: export restrictions by major rice and
+# wheat exporters, against a background of panic. The difference was that
+# stocks were near a record rather than near a low, and no price crisis
+# followed. A buffer indicator that could not tell these two episodes apart
+# would be of no use to anyone.
+case: covid-2020
+title: Export restrictions at the start of the pandemic, 2020
+geo: WLD
+commodity: rice
+order: 2
+status: evaluable
+outcome: held
+attribution: observed
+opens: 2020-03-01
+closes: 2020-07-31
+question: >-
+  In March 2020 several large exporters restricted staple exports, as they had
+  in 2007. The reporting at the time invoked the 2008 crisis directly. It did
+  not happen again. What was different, and would a buffer indicator have said
+  so at the time?
+caveat: >-
+  Stocks were not the only difference. The 2020 restrictions were narrower and
+  shorter than those of 2007, harvests were good, and energy prices were low,
+  so this case cannot isolate the contribution of stocks. It does show that
+  the same class of trigger produced opposite outcomes under different stock
+  conditions, which is the comparison a crisis-only library cannot make.
+
+records:
+  - id: russia-suspend
+    track: shock
+    kind: policy
+    evidence: observed
+    occurred: 2020-03-20
+    published: 2020-03-20
+    published_verified: exact
+    headline: Russia suspended exports of rice and buckwheat for ten days
+    detail: >-
+      The world's largest wheat exporter suspended exports of processed grains
+      amid reports of panic buying in domestic shops.
+    source:
+      publisher: Peterson Institute for International Economics
+      title: "Wrong tools, wrong time: Food export bans in the time of COVID-19"
+      url: https://www.piie.com/blogs/realtime-economic-issues-watch/wrong-tools-wrong-time-food-export-bans-time-covid-19
+
+  - id: vietnam-moratorium
+    track: shock
+    kind: policy
+    evidence: observed
+    occurred: 2020-03-25
+    published: 2020-03-25
+    published_verified: exact
+    headline: Viet Nam stopped granting new rice export contracts
+    detail: >-
+      The world's third largest rice exporter placed a moratorium on new
+      export contracts while it reviewed domestic stocks — the same opening
+      move as 2007.
+    source:
+      publisher: International Food Policy Research Institute
+      title: "COVID-19: Trade restrictions are worst possible response to safeguard food security"
+      url: https://www.ifpri.org/blog/covid-19-trade-restrictions-are-worst-possible-response-safeguard-food-security/
+
+  - id: stocks-high
+    track: buffer
+    kind: observation
+    evidence: observed
+    occurred: 2020-03-31
+    published: 2020-04-01
+    published_verified: by
+    headline: World cereal stocks stood near a multi-year high, about twice the 2007 level
+    detail: >-
+      Cereal stocks were around 850 million tonnes at the start of the
+      pandemic, against 472 million tonnes at the start of the 2007 crisis.
+      Rice and wheat stock-to-use ratios were at or close to record levels.
+      This is the record that distinguishes this episode from 2007, and it was
+      public while the restrictions were still being announced.
+    source:
+      publisher: Organisation for Economic Co-operation and Development
+      title: "COVID-19 and Food Systems: Short- and Long-Term Impacts"
+      url: https://www.oecd.org/content/dam/oecd/en/publications/reports/2021/07/covid-19-and-food-systems_393169b7/69ed37bd-en.pdf
+
+  - id: cover-months
+    track: buffer
+    kind: observation
+    evidence: estimated
+    occurred: 2020-04-01
+    published: 2020-04-01
+    published_verified: by
+    headline: Stocks covered roughly four and a half months of world use
+    detail: >-
+      Wheat stocks were adequate for about 4.7 months of world consumption and
+      rice for about 4.5 months. Holdings were concentrated — China held some
+      45 per cent of the wheat stock — so world cover overstated what was
+      available to importers, a qualification worth carrying.
+    source:
+      publisher: Review of Agrarian Studies
+      title: Agriculture and the Covid-19 Pandemic
+      url: https://ras.org.in/agriculture_and_the_covid_19_pandemic
+
+  - id: fao-ifpri-statement
+    track: response
+    kind: observation
+    evidence: observed
+    occurred: 2020-04-15
+    published: 2020-04-15
+    published_verified: by
+    headline: FAO and IFPRI said publicly that staple stocks were sufficient
+    detail: >-
+      Both institutions stated that global stocks of wheat and rice were
+      sufficient for the rest of 2020 and argued against restrictions. The
+      buffer evidence was used, in public and at the time, to argue a crisis
+      was not warranted.
+    source:
+      publisher: The Conversation, reporting FAO and IFPRI positions
+      title: COVID-19 is another wake up call for food security
+      url: https://phys.org/news/2020-04-covid-food.html
+
+  - id: restrictions-lifted
+    track: response
+    kind: policy
+    evidence: observed
+    occurred: 2020-05-31
+    published: 2020-05-31
+    published_verified: by
+    headline: Most export restrictions were removed by May
+    detail: >-
+      The restrictions were narrower and far shorter than those of 2007, and
+      most were gone within two months of being imposed.
+    source:
+      publisher: Organisation for Economic Co-operation and Development
+      title: "COVID-19 and Food Systems: Short- and Long-Term Impacts"
+      url: https://www.oecd.org/content/dam/oecd/en/publications/reports/2021/07/covid-19-and-food-systems_393169b7/69ed37bd-en.pdf
+
+  - id: no-spike
+    track: price
+    kind: outcome
+    evidence: observed
+    occurred: 2020-07-31
+    published: 2020-07-31
+    published_verified: by
+    headline: No price crisis followed
+    detail: >-
+      Prices through the early phases of the pandemic stayed far below those
+      of the 2007 to 2008 crisis, with stocks and production well above their
+      levels then. The restriction-to-panic sequence of 2007 did not repeat.
+    source:
+      publisher: Organisation for Economic Co-operation and Development
+      title: "COVID-19 and Food Systems: Short- and Long-Term Impacts"
+      url: https://www.oecd.org/content/dam/oecd/en/publications/reports/2021/07/covid-19-and-food-systems_393169b7/69ed37bd-en.pdf
+
+# No interval: there is no outcome to measure a distance to. That absence is
+# the point of the case, not a gap in it.

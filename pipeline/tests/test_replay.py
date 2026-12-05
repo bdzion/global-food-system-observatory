@@ -14,8 +14,10 @@ from gfso import replay
 CASE = replay.CONFIG / "ph-rice-2023.yml"
 
 
-def load_one():
-    return replay.load()[0]
+def load_one(case_id: str = "ph-rice-2023"):
+    """By id, never by position: adding a case must not silently repoint
+    every assertion at a different one."""
+    return next(c for c in replay.load() if c["case"] == case_id)
 
 
 def test_the_shipped_case_validates():
@@ -145,3 +147,70 @@ def test_the_payload_carries_the_schema_version():
     not. Caught in CI the first time rather than here, so it is a test now."""
     from gfso import SCHEMA_VERSION
     assert replay.build()["schema_version"] == SCHEMA_VERSION
+
+
+# --- what makes the set a calibration set rather than a scrapbook ----------
+
+def test_the_set_contains_more_than_crises():
+    """A library of crises cannot calibrate anything.
+
+    Thin buffers precede every crisis by construction, so a set containing
+    only crises would confirm the method no matter how bad the method was.
+    The set has to carry episodes that did not become crises, or the page
+    built on it is selecting on the outcome.
+    """
+    outcomes = {c["outcome"] for c in replay.load()}
+    assert "held" in outcomes, "no episode where buffers absorbed a shock"
+    assert "averted" in outcomes, "no episode where early action changed the outcome"
+
+
+def test_an_averted_outcome_is_never_claimed_as_observed():
+    """Nobody observes the famine that did not happen."""
+    for c in replay.load():
+        if c["outcome"] == "averted":
+            assert c["attribution"] == "inferred"
+
+
+def test_every_case_says_what_its_interval_measures():
+    """Warning-to-outcome and warning-to-response are different quantities.
+    An unlabelled column of days would invite averaging them."""
+    for c in replay.load():
+        if c.get("interval"):
+            assert c["interval"]["measures"] in replay.MEASURES
+
+
+def test_intervals_are_only_compared_within_one_meaning():
+    """The grouping the cross-case view depends on."""
+    cases = replay.load()
+    by_meaning: dict[str, list[int]] = {}
+    for c in cases:
+        m = replay.interval_measures(c)
+        if m:
+            by_meaning.setdefault(m, []).append(replay.interval_days(c))
+    assert set(by_meaning) <= set(replay.MEASURES)
+    # Every reported interval belongs to exactly one meaning.
+    assert sum(len(v) for v in by_meaning.values()) == sum(
+        1 for c in cases if replay.interval_days(c) is not None)
+
+
+def test_a_case_with_no_outcome_to_measure_reports_no_interval():
+    """The held case has no crisis to measure a distance to, and must not
+    be given one to fill the column."""
+    held = [c for c in replay.load() if c["outcome"] == "held"]
+    assert held
+    for c in held:
+        assert replay.interval_days(c) is None
+
+
+def test_an_unlabelled_interval_is_refused():
+    case = yaml.safe_load(CASE.read_text(encoding="utf-8"))
+    case["interval"].pop("measures")
+    with pytest.raises(replay.CaseError, match="interval.measures"):
+        replay.validate(case)
+
+
+def test_every_shipped_case_validates_and_is_sourced():
+    for c in replay.load():
+        assert c["records"], f"{c['case']} has no records"
+        for r in c["records"]:
+            assert r["source"]["url"].startswith("http"), f"{r['id']} has no link"

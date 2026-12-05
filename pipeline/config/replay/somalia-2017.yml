@@ -1,0 +1,138 @@
+# Somalia 2017 — the same country, a worse drought, no famine.
+#
+# The pair to somalia-2011, and the most useful case in this set. The shock
+# was larger and the outcome smaller, which is the comparison that separates
+# the trigger from the context. It is also the case that most needs its
+# attribution qualified: nobody observes the famine that did not happen.
+case: somalia-2017
+title: Somalia, 2016 to 2017
+geo: SOM
+commodity: cereals
+order: 4
+status: evaluable
+outcome: averted
+attribution: inferred
+opens: 2016-11-01
+closes: 2017-12-31
+question: >-
+  The drought was worse and longer than the one before the 2011 famine. The
+  warning came in January and the response followed within weeks instead of
+  months. No famine was declared. What changed between the two episodes was
+  not the weather.
+caveat: >-
+  Famine averted is a counterfactual and cannot be observed. The evaluations
+  judged it reasonable to attribute the absence of famine in part to the speed
+  and scale of the response, while saying plainly that nobody knows whether
+  famine would have occurred had the response been slower. Access was also
+  better than in 2011, and conflict dynamics differed. Treat the attribution
+  as argued, not measured.
+
+records:
+  - id: famine-alert-2017
+    track: buffer
+    kind: projection
+    evidence: estimated
+    occurred: 2017-01-31
+    published: 2017-01-31
+    published_verified: by
+    headline: FSNAU and FEWS NET signalled a famine alert
+    detail: >-
+      The same two institutions that warned in 2010 issued a famine alert in
+      January 2017, after consecutive failed rainy seasons.
+    source:
+      publisher: UN OCHA, reported by Devex
+      title: Responding to East Africa's food security crisis in 2017
+      url: https://www.devex.com/news/responding-to-east-africa-s-food-security-crisis-in-2017-preparing-for-next-year-91766
+
+  - id: operational-plan
+    track: response
+    kind: policy
+    evidence: observed
+    occurred: 2017-02-28
+    published: 2017-02-28
+    published_verified: by
+    headline: An operational plan for famine prevention, covering January to June
+    detail: >-
+      Humanitarian partners published a prevention plan whose premise was
+      stated directly: a drought, even one this severe, does not automatically
+      lead to catastrophe if partners respond early enough.
+    source:
+      publisher: UN OCHA
+      title: "Somalia: Operational Plan for famine prevention (Jan-Jun 2017)"
+      url: https://reliefweb.int/report/somalia/somalia-operational-plan-famine-prevention-jan-jun-2017
+
+  - id: worse-drought
+    track: shock
+    kind: observation
+    evidence: observed
+    occurred: 2017-03-31
+    published: 2017-03-31
+    published_verified: by
+    headline: The drought itself was worse and longer than the one before the 2011 famine
+    detail: >-
+      Contemporary reporting noted that the drought exceeded the one preceding
+      the 2011 famine in both severity and duration, while the food insecurity
+      map was less alarming than four years earlier.
+    source:
+      publisher: The New Humanitarian
+      title: "We are not the world: inside the perfect storm of famine"
+      url: https://www.thenewhumanitarian.org/special-report/2017/03/30/we-are-not-world-inside-perfect-storm-famine
+
+  - id: no-declaration-wait
+    track: response
+    kind: policy
+    evidence: observed
+    occurred: 2017-06-30
+    published: 2017-06-30
+    published_verified: by
+    headline: Agencies scaled up without waiting for a declaration
+    detail: >-
+      Unlike 2011, agencies did not wait for an official famine declaration
+      before scaling up, and cash transfers were used at scale. By mid-2017
+      the food security sector was reaching far more people than at the
+      equivalent point in 2011.
+    source:
+      publisher: Refugees International
+      title: "We Were Warned: Unlearned Lessons of Famine in the Horn of Africa"
+      url: https://www.refugeesinternational.org/reports-briefs/we-were-warned-unlearned-lessons-of-famine-in-the-horn-of-africa/
+
+  - id: averted
+    track: price
+    kind: outcome
+    evidence: estimated
+    occurred: 2017-12-31
+    published: 2018-01-16
+    published_verified: by
+    headline: No famine was declared
+    detail: >-
+      Assessments concluded famine was averted in 2017, attributing it in part
+      to a large and early scale-up of assistance. The attribution is an
+      argument about a counterfactual, not an observation.
+    source:
+      publisher: World Bank and Federal Government of Somalia
+      title: Somalia Drought Impact and Needs Assessment, Volume I
+      url: https://www.gfdrr.org/sites/default/files/publication/GSURR_Somalia%20DINA%20Report_Volume%20I_180116_Lowres.pdf
+
+  - id: dfid-review
+    track: response
+    kind: observation
+    evidence: estimated
+    occurred: 2018-01-31
+    published: 2018-01-31
+    published_verified: by
+    headline: The funder's own review declined to claim certainty
+    detail: >-
+      A real-time review judged it reasonable to attribute the absence of
+      famine in part to the speed and scale of the response, while stating
+      that it is not known whether famine would have occurred had the response
+      been different, and noting there was less early action than there could
+      have been.
+    source:
+      publisher: Humanitarian Outcomes for DFID
+      title: Rapid Real-Time Review, DFID Somalia Drought Response
+      url: https://humanitarianoutcomes.org/sites/default/files/publications/dfid_somalia_2017_irf_real_time_review_final.pdf
+
+interval:
+  measures: warning to response
+  from: famine-alert-2017
+  to: operational-plan

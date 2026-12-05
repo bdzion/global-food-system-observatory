@@ -1,0 +1,165 @@
+# Somalia 2011 — warning was not the thing that failed.
+#
+# The canonical case for anticipatory action, and the one that shows lead
+# time alone proves nothing. Warning ran for eleven months and was correct.
+# The buffer that failed was institutional: the capacity and willingness to
+# act on a warning before the evidence became undeniable.
+case: somalia-2011
+title: Somalia, 2010 to 2012
+geo: SOM
+commodity: cereals
+order: 3
+status: evaluable
+outcome: crisis
+attribution: observed
+opens: 2010-08-01
+closes: 2012-02-29
+question: >-
+  Famine was warned of eleven months before it was declared, and the warnings
+  were right. If the information was there and the outcome happened anyway,
+  what is lead time worth?
+caveat: >-
+  This case cannot be read as a failure of monitoring. It is a failure of the
+  last line of defence, the institutional one, and it is the reason this site
+  reports what buffers show rather than issuing warnings of its own. More
+  warning would have changed nothing here.
+
+records:
+  - id: first-alert
+    track: buffer
+    kind: projection
+    evidence: estimated
+    occurred: 2010-08-01
+    published: 2010-08-31
+    published_verified: by
+    headline: First warning that drought was likely
+    detail: >-
+      FEWS NET released the first warning of likely drought in a special
+      report, eleven months before famine was declared.
+    source:
+      publisher: FEWS NET
+      title: When early warning is not enough — lessons learned from the 2011 Somalia famine
+      url: https://fews.net/sites/default/files/documents/reports/Global_food_security_early_warning.pdf
+
+  - id: deyr-failure
+    track: shock
+    kind: observation
+    evidence: observed
+    occurred: 2011-01-31
+    published: 2011-01-31
+    published_verified: by
+    headline: The Deyr rains failed, and the implications were published
+    detail: >-
+      Between October 2010 and January 2011 FEWS NET and FSNAU set out the
+      consequences of the failed Deyr season. The year to June 2011 became the
+      driest in the eastern Horn of Africa in sixty years.
+    source:
+      publisher: FEWS NET
+      title: When early warning is not enough — lessons learned from the 2011 Somalia famine
+      url: https://fews.net/sites/default/files/documents/reports/Global_food_security_early_warning.pdf
+
+  - id: famine-warning
+    track: buffer
+    kind: projection
+    evidence: estimated
+    occurred: 2011-03-31
+    published: 2011-03-31
+    published_verified: by
+    headline: Famine named as a possibility, four months before it was declared
+    detail: >-
+      FEWS NET, FSNAU and WFP first raised the possibility of famine in
+      marginal cropping areas of southern Somalia. This was a specific famine
+      warning, not a general deterioration notice.
+    source:
+      publisher: FEWS NET and FSNAU, reported in Global Food Security
+      title: "Famine in Somalia: evidence for a declaration"
+      url: https://fews.net/east-africa/somalia/special-report/september-2012
+
+  - id: harvest-failure
+    track: buffer
+    kind: observation
+    evidence: observed
+    occurred: 2011-06-30
+    published: 2011-06-30
+    published_verified: by
+    headline: The smallest cereal harvest since the civil war, and widespread livestock deaths
+    detail: >-
+      The year to June 2011 produced the smallest cereal harvest since 1991 to
+      1994 and widespread livestock deaths, removing both the food buffer and
+      the asset households would have sold to buy food.
+    source:
+      publisher: FAO and FEWS NET
+      title: Study suggests 258,000 Somalis died due to severe food insecurity and famine
+      url: https://www.fao.org/somalia/news/detail-events/en/c/247642/
+
+  - id: declaration
+    track: price
+    kind: outcome
+    evidence: observed
+    occurred: 2011-07-20
+    published: 2011-07-20
+    published_verified: exact
+    headline: Famine declared in two regions of southern Somalia
+    detail: >-
+      The first famine declaration in the region in nearly thirty years,
+      extended to three further areas on 3 August and to Bay region on
+      5 September 2011.
+    source:
+      publisher: United Nations, on FSNAU and FEWS NET analysis
+      title: "Famine in Somalia: evidence for a declaration"
+      url: https://fews.net/east-africa/somalia/special-report/september-2012
+
+  - id: scale-up
+    track: response
+    kind: policy
+    evidence: observed
+    occurred: 2011-09-30
+    published: 2011-09-30
+    published_verified: by
+    headline: Assistance was scaled up substantially — after the declaration
+    detail: >-
+      A vigorous response mobilised once famine was declared. Donors and
+      agencies had largely judged the risks of acting to outweigh the risks of
+      not acting until the declaration reversed that calculation.
+    source:
+      publisher: Oxford University Press
+      title: "Famine in Somalia, 2011-2012"
+      url: https://academic.oup.com/book/46670/chapter/410145778
+
+  - id: mortality
+    track: price
+    kind: outcome
+    evidence: estimated
+    occurred: 2012-04-30
+    published: 2013-05-01
+    published_verified: by
+    headline: An estimated 258,000 deaths, about half of them children under five
+    detail: >-
+      A retrospective study covering October 2010 to April 2012 estimated
+      258,000 excess deaths. The figure was published roughly two years after
+      the first warning.
+    source:
+      publisher: FAO and FEWS NET
+      title: Study suggests 258,000 Somalis died due to severe food insecurity and famine
+      url: https://www.fao.org/somalia/news/detail-events/en/c/247642/
+
+  - id: famine-over
+    track: response
+    kind: observation
+    evidence: observed
+    occurred: 2012-02-03
+    published: 2012-02-03
+    published_verified: by
+    headline: The famine was declared over
+    detail: >-
+      After the scale-up, a sharp fall in local cereal prices and an excellent
+      October to December rainy season, the UN declared the famine ended.
+    source:
+      publisher: FAO and FEWS NET
+      title: Study suggests 258,000 Somalis died due to severe food insecurity and famine
+      url: https://www.fao.org/somalia/news/detail-events/en/c/247642/
+
+interval:
+  measures: warning to outcome
+  from: first-alert
+  to: declaration

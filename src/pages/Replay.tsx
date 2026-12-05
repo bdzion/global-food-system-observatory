@@ -3,6 +3,7 @@ import type { Route } from "../lib/router";
 import { href } from "../lib/router";
 import {
   visibleOn, hiddenOn, nextRelease, clampDate, publicationDates, defaultDate,
+  outcomeCounts, OUTCOME_LABEL, WHY_NO_RATE,
   TRACKS, TRACK_LABEL, type Case, type Record as Rec,
 } from "../lib/replay";
 
@@ -46,6 +47,95 @@ function Card({ r }: { r: Rec }) {
         {" — "}{r.source.publisher}
       </p>
     </li>
+  );
+}
+
+
+/**
+ * What the set as a whole shows. This is the part that has to resist being
+ * read as validation, so the limits are stated in it rather than under it.
+ */
+function Across({ cases, current, onPick }: {
+  cases: Case[]; current: string; onPick: (id: string) => void;
+}) {
+  const counts = outcomeCounts(cases);
+  return (
+    <section className="commodity-panel">
+      <h2>What these {cases.length} cases show together</h2>
+      <p>
+        Three of them became crises, one was a scare that buffers absorbed,
+        and one was warned of and acted on early. The comparison that carries
+        the most weight is between cases of the same kind: the same trigger
+        under different buffers, or the same country under different
+        responses.
+      </p>
+      <div className="table-wrap" tabIndex={0}>
+        <table className="commodity-table">
+          <caption className="sr-only">Each case, its buffers before the shock, and what followed</caption>
+          <thead>
+            <tr>
+              <th scope="col">Case</th>
+              <th scope="col">What happened</th>
+              <th scope="col">How we know</th>
+              <th scope="col">Interval</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cases.map(c => (
+              <tr key={c.case}>
+                <th scope="row">
+                  <button type="button" className="linklike"
+                    aria-current={c.case === current ? "true" : undefined}
+                    onClick={() => onPick(c.case)}>{c.title}</button>
+                </th>
+                <td>{OUTCOME_LABEL[c.outcome]}</td>
+                <td>{c.attribution === "inferred" ? "Argued, not observed" : "Observed"}</td>
+                <td>
+                  {c.interval_days === null
+                    ? <span className="figure-note">No outcome to measure to</span>
+                    : <>{c.interval_days} days <span className="figure-note">({c.interval_measures})</span></>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h3>The two comparisons worth making</h3>
+      <p>
+        <strong>Same trigger, different buffers.</strong> In October 2007 and
+        again in March 2020, large exporters restricted staple exports. In
+        2007 world cereal stocks were about 472 million tonnes and the rice
+        price tripled within six months. In 2020 they were about 850 million
+        tonnes, the restrictions were lifted within two months, and no price
+        crisis followed. The stock figure was public while the 2020
+        restrictions were still being announced.
+      </p>
+      <p>
+        <strong>Same country, different response.</strong> Somalia was warned
+        of famine in both 2010 and 2017. In 2011 the response came after the
+        declaration and a famine followed. In 2017, against a drought that was
+        worse and longer, agencies scaled up without waiting for one and no
+        famine was declared. Warning was not what differed.
+      </p>
+
+      <h3>What this does not establish</h3>
+      <p>{WHY_NO_RATE}</p>
+      <p>
+        Two of these intervals measure the gap between a warning and an
+        outcome; one measures the gap between a warning and a response. They
+        are not the same quantity and are not averaged here. Somalia 2011
+        shows why a long interval is not in itself a good sign: the warning
+        ran for {cases.find(c => c.case === "somalia-2011")?.interval_days ?? 0}{" "}
+        days and was correct throughout, and the outcome happened anyway.
+      </p>
+      <p className="figure-note">
+        Counts: {counts.crisis} became crises, {counts.averted} averted,
+        {" "}{counts.held} absorbed. One case of each of the latter two is too
+        few to generalise from and is here to make the comparison possible at
+        all.
+      </p>
+    </section>
   );
 }
 
@@ -102,6 +192,13 @@ export function Replay({ route }: { route: Route }) {
       <p className="commodity-kicker">Historical replay</p>
       <h1>{c.title}</h1>
       <p className="lede">{c.question}</p>
+
+      <Across cases={cases!} current={c.case} onPick={id => {
+        const q = new URLSearchParams(route.query);
+        q.set("case", id); q.delete("on");
+        window.history.replaceState(null, "", href("replay", undefined, Object.fromEntries(q)));
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+      }} />
 
       <div className="picker-dock">
         <div className="commodity-filter">

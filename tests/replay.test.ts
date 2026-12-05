@@ -86,3 +86,70 @@ function eachDay(from: string, to: string): string[] {
   }
   return out;
 }
+
+// --- the set as a whole ----------------------------------------------------
+
+import { outcomeCounts, intervalsByMeaning, WHY_NO_RATE } from "../src/lib/replay";
+
+const all = built.cases;
+
+describe("the case set", () => {
+  it("is not a library of crises", () => {
+    // The point of the set. Thin buffers precede every crisis by
+    // construction, so crises alone would confirm the method whatever it was.
+    const counts = outcomeCounts(all);
+    expect(counts.held).toBeGreaterThan(0);
+    expect(counts.averted).toBeGreaterThan(0);
+  });
+
+  it("never reports an averted outcome as observed", () => {
+    for (const c of all) {
+      if (c.outcome === "averted") expect(c.attribution).toBe("inferred");
+    }
+  });
+
+  it("keeps the two kinds of interval apart", () => {
+    const groups = intervalsByMeaning(all);
+    expect(groups.size).toBeGreaterThan(1);
+    for (const [meaning, cases] of groups) {
+      for (const c of cases) expect(c.interval_measures).toBe(meaning);
+    }
+  });
+
+  it("gives the held case no interval to fill a column with", () => {
+    const held = all.filter(c => c.outcome === "held");
+    expect(held.length).toBeGreaterThan(0);
+    for (const c of held) expect(c.interval_days).toBeNull();
+  });
+
+  it("carries the paired comparisons the argument rests on", () => {
+    const ids = all.map(c => c.case);
+    expect(ids).toContain("rice-2007");    // same trigger, thin buffers
+    expect(ids).toContain("covid-2020");   // same trigger, thick buffers
+    expect(ids).toContain("somalia-2011"); // same country, late response
+    expect(ids).toContain("somalia-2017"); // same country, early response
+  });
+
+  it("lands the reader on a deliberately chosen case", () => {
+    expect(all[0].case).toBe("rice-2007");
+  });
+
+  it("says why no false-alert rate is given", () => {
+    expect(WHY_NO_RATE).toMatch(/chosen, not sampled/);
+  });
+
+  it("sources every record in every case", () => {
+    for (const c of all) {
+      expect(c.records.length).toBeGreaterThan(0);
+      for (const r of c.records) expect(r.source.url).toMatch(/^https?:\/\//);
+    }
+  });
+
+  it("applies the point-in-time rule to every case, not just the first", () => {
+    for (const c of all) {
+      for (const d of [c.opens, c.closes]) {
+        for (const r of visibleOn(c, d)) expect(r.published <= d).toBe(true);
+      }
+    }
+  });
+});
