@@ -833,3 +833,27 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
 @media (max-width: 759px) {
   .tl-strip, .tl-entry { scroll-margin-top: 4rem; }
 }
+
+/* --- El Niño panel ---------------------------------------------------- */
+.enso-outlook {
+  margin: 1rem 0; padding: 0.8rem 1rem;
+  border: 1px solid var(--rule, #d7d2c7); border-left: 4px solid #8a6a24;
+  border-radius: 6px; background: var(--panel, #fff);
+}
+.enso-outlook-head { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0 0 0.5rem; }
+.enso-badge {
+  font-size: 0.76rem; font-weight: 700; letter-spacing: 0.03em;
+  text-transform: uppercase; background: #8a6a24; color: #fff;
+  border-radius: 3px; padding: 0.12rem 0.45rem;
+}
+.enso-outlook blockquote { margin: 0 0 0.5rem; padding-left: 0.8rem; border-left: 2px solid var(--rule, #d7d2c7); }
+.enso-outlook blockquote p { margin: 0; font-size: 1.02rem; }
+.enso-traj { margin: 1rem 0; max-width: var(--measure); }
+.enso-traj svg { width: 100%; height: auto; display: block; }
+.enso-line { fill: none; stroke: #9c3b2e; stroke-width: 2.5; stroke-linejoin: round; }
+.enso-dot { fill: #9c3b2e; }
+.enso-thr { stroke: var(--rule, #d7d2c7); stroke-width: 1; stroke-dasharray: 4 3; }
+.enso-zero { stroke: var(--muted, #a9a295); stroke-width: 1; }
+.enso-food { margin: 1.2rem 0 0; }
+.enso-food h3 { margin: 0 0 0.5rem; }
+.enso-axis { font-size: 9px; fill: var(--muted, #5b5648); }

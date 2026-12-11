@@ -27,10 +27,57 @@ interface Payload {
     cadence: string;
     limitation: string;
     series: Reading[];
+    outlook?: { status: string; synopsis: string; issued: string } | null;
+    outlook_source?: { name: string; url: string } | null;
   };
 }
 
 const FILE = "api-evidence.json";
+
+
+/**
+ * The last two years of readings.
+ *
+ * One number says where the Pacific is; the shape says how fast it got there
+ * and whether it is still moving, which is what decides how much warning a
+ * buyer actually has. Drawn from the same readings as the figures beside it.
+ */
+function Trajectory({ series }: { series: Reading[] }) {
+  const pts = series.slice(-24).filter(r => Number.isFinite(r.value));
+  if (pts.length < 6) return null;
+  const W = 520, H = 104, PAD = 6, GUT = 36;   // GUT fits a label like "+2.15"
+  const lo = Math.min(-1, ...pts.map(p => p.value));
+  const hi = Math.max(1, ...pts.map(p => p.value));
+  const x = (i: number) => GUT + (i / (pts.length - 1)) * (W - GUT - PAD);
+  const y = (v: number) => PAD + (1 - (v - lo) / (hi - lo)) * (H - 2 * PAD);
+  const d = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join("");
+  const last = pts[pts.length - 1];
+  return (
+    <figure className="enso-traj">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img"
+        aria-label={`Relative Oceanic Niño Index over the last ${pts.length} readings, from ${pts[0].value.toFixed(2)} to ${last.value.toFixed(2)} degrees.`}>
+        {/* The thresholds NOAA uses, labelled: an unlabelled dashed line
+            cannot tell the reader where the current value sits. */}
+        {[hi, 0.5, 0, -0.5].filter((v, i, a) => a.indexOf(v) === i && v >= lo && v <= hi).map(v => (
+          <g key={v}>
+            <line x1={GUT} x2={W - PAD} y1={y(v)} y2={y(v)}
+              className={v === 0 ? "enso-zero" : "enso-thr"} />
+            <text x={GUT - 4} y={y(v) + 3.5} className="enso-axis" textAnchor="end">
+              {v > 0 ? `+${v}` : v}
+            </text>
+          </g>
+        ))}
+        <path d={d} className="enso-line" />
+        <circle cx={x(pts.length - 1)} cy={y(last.value)} r="4" className="enso-dot" />
+      </svg>
+      <figcaption className="figure-note">
+        Index over the last {pts.length} overlapping three-month periods, to{" "}
+        {last.season} {String(last.period).slice(0, 4)}. The lines mark the
+        ±0.5 °C thresholds NOAA uses and the zero line between them.
+      </figcaption>
+    </figure>
+  );
+}
 
 export function EnsoStatus({ release, compact = false }: { release: Release; compact?: boolean }) {
   const [data, setData] = useState<Payload | null>(null);
@@ -101,6 +148,29 @@ export function EnsoStatus({ release, compact = false }: { release: Release; com
         </article>
       </div>
 
+      {enso.outlook ? (
+        <div className="enso-outlook">
+          <p className="enso-outlook-head">
+            <span className="enso-badge">{enso.outlook.status}</span>
+            <span>NOAA's own outlook, issued {enso.outlook.issued}</span>
+          </p>
+          <blockquote><p>{enso.outlook.synopsis}</p></blockquote>
+          <p className="figure-note">
+            This is the lead time. The index says where the Pacific is now;
+            the outlook says how long it is expected to stay there, which is
+            the part a buyer or a ministry can act on.{" "}
+            {enso.outlook_source ? (
+              <a href={enso.outlook_source.url} target="_blank" rel="noopener noreferrer">
+                {enso.outlook_source.name}
+              </a>
+            ) : null}
+          </p>
+        </div>
+      ) : null}
+
+      <Trajectory series={enso.series} />
+
+
       <p>
         {s.phase === "neutral" ? (
           <>
@@ -121,16 +191,55 @@ export function EnsoStatus({ release, compact = false }: { release: Release; com
         )}
       </p>
 
-      <p className="figure-note">
-        What it is not: a forecast of any country's harvest. A warm or cool
-        Pacific shifts the odds of wetter and drier conditions in particular
-        regions, but which regions and by how much is not something this site
-        measures, and no production loss is inferred here from a single
-        observation. For the regional picture, the Group on Earth Observations
-        crop monitor reports how crops currently look in each growing region;
-        it is linked from{" "}
-        <a href="#/watch">the threats page</a>.
-      </p>
+      <div className="enso-food">
+        <h3>What a strong El Niño does to food, and what it does not</h3>
+        <p>
+          <strong>The global effect is small and mixed. The regional effect
+          is not.</strong> Across the four crops that supply most of the
+          world's calories, a global assessment found El Niño raises mean
+          soybean yields by 2.1 to 5.4 per cent while moving maize, rice and
+          wheat between −4.3 and +0.8 per cent. Yields fall across roughly a
+          quarter of harvested area and hold or rise across much of the rest.
+          A strong event is not a world shortage, and reading it as one puts
+          the concern in the wrong place.
+        </p>
+        <p>
+          <strong>The last strong event is the clearest guide.</strong> In
+          2015 and 2016 world cereal markets stayed calm and the largest
+          exporters were barely touched, while southern Africa and Ethiopia
+          had the worst drought in three decades. Maize production fell by
+          about 30 per cent in Malawi and 35 per cent in Zimbabwe, and tens of
+          millions of people needed food assistance. The damage landed where
+          the buffers were thin, not where the shock was largest.
+        </p>
+        <p>
+          <strong>So the question is not whether the Pacific is warm.</strong>{" "}
+          It is which importers are leaning on a single supplier, how much is
+          held in store, and whether a safety net can move before a harvest
+          fails. Those are the figures on{" "}
+          <a href="#/commodities">the indicators page</a>, and a Pacific
+          warning is worth acting on through them.
+        </p>
+        <p className="figure-note">
+          This site does not forecast any country's harvest. A warm Pacific
+          shifts the odds of wetter and drier conditions in particular
+          regions; which regions, and by how much, is not measured here, and
+          no production loss is inferred from the index. For how crops
+          currently look in each growing region, the Group on Earth
+          Observations crop monitor is linked from{" "}
+          <a href="#/watch">the threats page</a>.
+        </p>
+        <p className="figure-note">
+          Global yield effects: Iizumi and others, “Impacts of El Niño
+          Southern Oscillation on the global yields of major crops”,{" "}
+          <em>Nature Communications</em> 5, 3712 (2014),{" "}
+          <a href="https://doi.org/10.1038/ncomms4712" target="_blank" rel="noopener noreferrer">
+            doi:10.1038/ncomms4712
+          </a>. The 2015–16 figures are from FAO's El Niño preparedness and
+          response reporting for that season and from assessments by the
+          Southern African Development Community.
+        </p>
+      </div>
 
       <p className="figure-note">
         {enso.name}. {enso.cadence}. {enso.limitation} NOAA adopted this index

@@ -7,6 +7,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+import html
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -46,11 +47,73 @@ def parse_roni(raw):
     if len(out)<60:raise ValueError("Insufficient NOAA index coverage")
     return [out[k] for k in sorted(out)[-120:]]
 
+DISCUSSION = "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
+
+# NOAA's own words about where this is heading. The index alone says where
+# the Pacific is now; the outlook says how long it is expected to last, and
+# the whole value of this indicator to a food-system reader is lead time.
+# Matched against the values CPC actually issues rather than "text up to the
+# next gap": _plain collapses whitespace, so a gap-based terminator matched
+# only where a non-breaking space happened to survive, which would have
+# failed silently the first time the page changed. This both finds the status
+# and validates it.
+_STATUS = re.compile(
+    r"ENSO Alert System Status:\s*"
+    r"((?:Final\s+)?(?:El Ni[n\u00f1]o|La Ni[n\u00f1]a)\s+(?:Watch|Advisory)|Not Active)",
+    re.I)
+# CPC's synopsis is one sentence, and the body follows it without a break,
+# so it is bounded by the first full stop that starts a new sentence rather
+# than by whitespace.
+_SYNOPSIS = re.compile(r"Synopsis:\s*(.{40,400}?\.)(?=\s+[A-Z])", re.S)
+_ISSUED = re.compile(r"issued by\s+CLIMATE PREDICTION CENTER/NCEP/NWS\s+(\d{1,2}\s+\w+\s+\d{4})", re.I | re.S)
+
+
+def _plain(markup: str) -> str:
+    """CPC publishes this as a page, not a feed. Strip it to text once so the
+    patterns below are matched against words rather than tags."""
+    text = re.sub(r"<script.*?</script>", " ", markup, flags=re.S | re.I)
+    text = re.sub(r"<[^>]+>", "  ", text)
+    text = html.unescape(text)
+    return re.sub(r"[ \t\r\n]+", " ", text.replace("\n", "  "))
+
+
+def parse_discussion(markup: str) -> dict:
+    """Status, synopsis and issue date, or nothing.
+
+    A partial read is worse than none here: a stale synopsis beside a current
+    index would read as a current forecast. If any field is missing the whole
+    outlook is dropped and the panel simply omits it.
+    """
+    text = _plain(markup)
+    status = _STATUS.search(text)
+    synopsis = _SYNOPSIS.search(text)
+    issued = _ISSUED.search(text)
+    if not (status and synopsis and issued):
+        raise ValueError("CPC discussion layout changed")
+    words = " ".join(synopsis.group(1).split())
+    # An abbreviation would end the match early and leave a fragment.
+    if words.endswith(("Dr.", "U.S.", "Fig.", "Jan.", "Feb.", "Mar.", "Apr.",
+                       "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec.")):
+        raise ValueError("CPC synopsis ended on an abbreviation")
+    return {
+        "status": status.group(1).strip(),
+        "synopsis": words,
+        "issued": issued.group(1).strip(),
+    }
+
+
 def enso():
     base={"name":"NOAA CPC Relative Oceanic Niño Index (RONI)","url":"https://cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/","endpoint":RONI,"unit":"°C","licence":"US government public data; credit NOAA CPC","cadence":"Monthly; latest estimates may be revised","limitation":"Three-month relative sea-surface temperature anomaly (ERSSTv6); period is the central month of the season. Not a country-specific rainfall or yield forecast."}
     try:
         data=parse_roni(core.fetch(RONI,timeout=30,attempts=1).decode("ascii"))
-        return {**base,"status":"available","retrieved_at":core.iso(core.utc_now()),"series":data}
+        outlook=None
+        try:
+            outlook=parse_discussion(core.fetch(DISCUSSION,timeout=30,attempts=1).decode("utf-8","replace"))
+        except (core.SourceError,ValueError,UnicodeError):
+            outlook=None   # the index still publishes without it
+        return {**base,"status":"available","retrieved_at":core.iso(core.utc_now()),
+                "series":data,"outlook":outlook,
+                "outlook_source":{"name":"NOAA CPC ENSO Diagnostic Discussion","url":DISCUSSION}}
     except (core.SourceError,ValueError,UnicodeError):
         return {**base,"status":"unavailable","series":[]}
 
