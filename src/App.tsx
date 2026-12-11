@@ -4,6 +4,8 @@ import { href, useRoute } from "./lib/router";
 import { dateWords } from "./lib/format";
 import { Home } from "./pages/Home";
 import { Replay } from "./pages/Replay";
+import { stageOf } from "./lib/journey";
+import { NextStage } from "./components/NextStage";
 import { Overview } from "./pages/Overview";
 import { ReaderGuide } from "./components/ReaderGuide";
 import { DecisionIntelligence } from "./components/DecisionIntelligence";
@@ -84,7 +86,8 @@ export function App() {
                     href={href(item.page,undefined,(()=>{try{const saved=JSON.parse(localStorage.getItem("gfso.commodity-context.v1")||"{}");return {commodity:route.query.get("commodity")||saved.commodity||"all",geo:route.query.get("geo")||saved.geo||"global"}}catch{return {} as Record<string,string>}})())}
                     aria-current={active === item.page ? "page" : undefined}
                   >
-                    {item.label}
+                    {(() => { const st = stageOf(item.page);
+                      return st ? <><span className="nav-n" aria-hidden="true">{st.n}</span>{item.label}</> : item.label; })()}
                   </a>
                 </li>
               ))}
@@ -166,6 +169,7 @@ export function App() {
             ) : null}
           </>
         ) : null}
+            <NextStage page={current} query={route.query} />
       </main>
 
       <footer>

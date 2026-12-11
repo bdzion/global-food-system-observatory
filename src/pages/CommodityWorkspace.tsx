@@ -38,6 +38,16 @@ const sourceWords = (note: string | undefined) => {
   return words.length ? words.join("; ") : note;
 };
 
+/** Says whether what follows answers to the picker or is the same for everyone. */
+function Scope({ children, sub }: { children: React.ReactNode; sub: string }) {
+  return (
+    <p className="scope">
+      <span className="scope-tag">{children}</span>
+      <span className="scope-sub">{sub}</span>
+    </p>
+  );
+}
+
 export function CommodityWorkspace({ release, route, mode }: { release: Release; route: Route; mode: Mode }) {
   const [result, setResult] = useState<Result>({ kind: "loading" });
   const [selected, setSelected] = useState<string>(() => route.query.get("commodity") || readPreference("commodity", "wheat"));
@@ -148,6 +158,7 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
     </div>
     {(mode === "overview" || mode === "explore") && <WorldEvidenceMap product={product} selected={geo} onSelect={id=>select(key,id)}/>}
     {(mode === "overview" || mode === "explore") && <>
+      <Scope sub="The food catalogue and the shared input prices; the same whatever you pick.">Worldwide</Scope>
       <h2>Foods covered</h2>
       <p className="figure-note">We have country figures for {publishedCount} food products. Select a group or food to explore it.</p>
       <div className="product-groups" aria-label="Filter product catalogue">{groups.map(([id,label])=><button key={id} className="visual-button" aria-pressed={group===id} onClick={()=>setGroup(id)}>{label}</button>)}</div>
@@ -158,6 +169,7 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
         <a href={href("commodities", undefined, {commodity:id, geo})}>Explore {p.name.toLowerCase()}</a>
       </article>)}</div>
       <h2>Shared pressures: energy and fertilizer</h2><div className="commodity-grid">{Object.values(release.world.prices).filter(p => ["urea_price","dap_price","potash_price","oil_price","gas_price"].includes(p.id)).map(p => <article className="commodity-panel" key={p.id}><h3>{p.plain_name}</h3><strong>{number(p.latest_value,1)} {p.unit}</strong><p>{monthWords(p.latest_period)} · {percent(p.change_over_year_pct)} different from a year earlier</p></article>)}</div>
+      <Scope sub="From here on the figures follow the food chosen above, and the country where one is chosen.">For your selection</Scope>
       <p className="figure-note">These are international reference prices, not the price a particular farmer paid. The size and timing of any effect on harvests depend on local costs and planting decisions.</p>
     </>}
     {(mode === "overview" || mode === "explore") && <>

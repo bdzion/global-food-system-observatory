@@ -43,21 +43,24 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  const link=(page:string,p=selected,g=geo)=>href(page,undefined,{commodity:p==="all"&&["commodities","stress"].includes(page)?"wheat":p,geo:g});
  const titles={overview:"Latest figures",watch:"The threats",briefs:"Country briefs",methods:"Sources and methods"};
  const leads={watch:"Four things can interrupt a country\u2019s food supply: a poor harvest, costlier inputs, a blocked trade route, or disease and infrastructure failure. Below is what each looks like, and what the latest published figures say. A price that has moved is a reason to ask a question, not evidence that food is short.",briefs:"Everything the site holds for one country and one food, on one page, with the date of every figure. Choose them above, then download a short summary for colleagues.",methods:"Where every figure comes from, how recent it is, how it is worked out, and what it cannot tell you.",overview:"Latest figures."};
+ const Scope=({children,sub}:{children:React.ReactNode;sub:string})=>
+   <p className="scope"><span className="scope-tag">{children}</span><span className="scope-sub">{sub}</span></p>;
  return <section className="intelligence">
  {mode === "methods"
    ? <h2>{titles[mode]}</h2>
    : <><p className="commodity-kicker">Global food supply · published figures</p><h1>{titles[mode]}</h1></>}
  <p className="lede">{leads[mode]}</p>
+ {mode!=="watch"&&<div className="picker-dock">
+  <div className="commodity-filter"><label>Food product<select aria-label="Commodity" value={selected} onChange={e=>change(e.target.value,geo)}><option value="all">All products</option>{Object.entries(products).map(([id,p])=><option value={id} key={id}>{p.name}</option>)}</select></label><label>Country<select aria-label="Country" value={geo} onChange={e=>change(selected,e.target.value)}><option value="global">Global</option>{Object.entries(names).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label></div>
+  <ViewStatus
+    view={{commodity, geo}}
+    names={{product:selected==="all"?"All products":(products[selected]?.name ?? selected), country}}
+  />
+  </div>}
+ {mode==="watch"&&<Scope sub="The same for every reader; the choice below does not change these.">Worldwide</Scope>}
  {mode==="watch"&&<ThreatGuide route={route}/>}
  {mode==="watch"&&<p className="lede">What follows runs from the signals that give the most warning to the ones that give the least. The Pacific is measured in months, crop conditions and prices in weeks, and what other organisations are reporting is already happening.</p>}
  {mode==="watch"&&<EnsoStatus release={release}/>}
- <div className="picker-dock">
- <div className="commodity-filter"><label>Food product<select aria-label="Commodity" value={selected} onChange={e=>change(e.target.value,geo)}><option value="all">All products</option>{Object.entries(products).map(([id,p])=><option value={id} key={id}>{p.name}</option>)}</select></label><label>Country<select aria-label="Country" value={geo} onChange={e=>change(selected,e.target.value)}><option value="global">Global</option>{Object.entries(names).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label></div>
- <ViewStatus
-   view={{commodity, geo}}
-   names={{product:selected==="all"?"All products":(products[selected]?.name ?? selected), country}}
- />
- </div>
  {error&&<p role="alert">Some detail evidence is unavailable: {error}</p>}
  {mode==="briefs"&&<DecisionDesk release={release} data={data} geo={geo} commodity={selected} country={country} mode={mode}/>}
  {mode==="watch"&&<>
@@ -69,6 +72,15 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
    return <article className="visual-panel" key={p.id}><p className="commodity-kicker">{rising?"Rising unusually fast":"Falling unusually fast"}</p><h3>{p.plain_name}</h3><strong className="commodity-value">{fmt(p.latest_value)} {p.unit}</strong><p>{monthWords(p.latest_period)} · {p.change_over_year_pct==null?"change over a year not available":(p.change_over_year_pct>0?"up ":"down ")+fmt(Math.abs(p.change_over_year_pct))+"% on a year earlier"}</p><p><strong>Why it matters:</strong> {input?"Farm and transport costs may rise. How much and how soon depends on local prices and contracts.":"This may put pressure on buyers but does not show what families pay or how much food is available."}</p><p><strong>What to check:</strong> {input?"Check input costs, when contracts expire and whether other suppliers are available before planting.":"Check local prices, reliance on affected suppliers and usable stocks before changing purchasing or food assistance."}</p><p className="figure-note">These figures do not establish a deadline for action. <a href="https://www.worldbank.org/en/research/commodity-markets">World Bank benchmark source</a> · <a href={link("commodities")}>Check import reliance</a> · <a href={link("stress")}>Try a possible interruption</a></p></article>;
  })}</div>}
  {<details className="visual-panel"><summary>Older prices not used to assess recent changes ({excluded.length})</summary><ul>{excluded.map(p=><li key={p.id}>{p.plain_name}: last reading {monthWords(p.latest_period)}</li>)}</ul></details>}
+ </>}
+ {mode==="watch"&&<><Scope sub="Everything below answers to the food and country chosen here.">For your selection</Scope>
+ <div className="picker-dock">
+ <div className="commodity-filter"><label>Food product<select aria-label="Commodity" value={selected} onChange={e=>change(e.target.value,geo)}><option value="all">All products</option>{Object.entries(products).map(([id,p])=><option value={id} key={id}>{p.name}</option>)}</select></label><label>Country<select aria-label="Country" value={geo} onChange={e=>change(selected,e.target.value)}><option value="global">Global</option>{Object.entries(names).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label></div>
+ <ViewStatus
+   view={{commodity, geo}}
+   names={{product:selected==="all"?"All products":(products[selected]?.name ?? selected), country}}
+ />
+ </div>
  {eligible.length>0&&<SeriesChart title="How each price has moved since its own earliest reading" unit="100 = that price at the start of the series" series={eligible.slice(0,4).map(p=>{const base=p.history.find(v=>v.value>0)?.value;return {name:p.plain_name,points:p.history.map(v=>({period:v.period,value:base?v.value/base*100:null}))}})}/>}
  </>}
  {geo!=="global"&&mode!=="methods"&&<section className="visual-panel"><h2>{country}: reliance on imports and stocks</h2><p>Each food is shown separately, and dates can differ. Import share may exceed 100% when food is sold on to other countries.</p><label>Compare indicator<select value={metric} onChange={e=>setMetric(e.target.value as typeof metric)}><option value="gross_import_share_pct">Imports as share of available supply (%)</option><option value="supplier_hhi">Reliance on a few suppliers (HHI)</option><option value="imports_t">Imports (t)</option></select></label><RankedBars title="Selected country across products" unit={metric==="imports_t"?"t":metric==="supplier_hhi"?"":"%"} rows={countryRows.filter(x=>x.r[metric]!=null).sort((a,b)=>b.r[metric]!-a.r[metric]!).slice(0,12).map(x=>({id:x.id,name:x.name+" · "+x.year,value:x.r[metric]!}))} onSelect={id=>change(id,geo)}/><div className="commodity-table" tabIndex={0}><table><caption>Country-product evidence, not a risk ranking</caption><thead><tr><th>Product</th><th>Year</th><th>Imports (t)</th><th>Gross share (%)</th><th>Supplier concentration (0–1)</th><th>Stock cover (months)</th></tr></thead><tbody>{countryRows.map(x=><tr key={x.id}><th scope="row"><a href={link("commodities",x.id)}>{x.name}</a></th><td>{x.year}</td><td>{fmt(x.r.imports_t)}</td><td>{fmt(x.r.gross_import_share_pct)}</td><td>{fmt(x.r.supplier_hhi)}</td><td>{fmt(x.r.estimated_cover_months)}</td></tr>)}</tbody></table></div></section>}

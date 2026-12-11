@@ -1,3 +1,4 @@
+import { JourneyBoard } from "../components/JourneyBoard";
 import { dateWords } from "../lib/format";
 import { reportWindow } from "../lib/reports";
 import { useEffect, useState } from "react";
@@ -208,36 +209,7 @@ export function Overview({ release, route }: { release: Release; route: Route })
         </a>
       </p>
 
-      <h2>What you can do here</h2>
-      <div className="reader-steps">
-        {[
-          ["01", "The system", "system",
-            "How food moves from inputs to households, and which links nobody is watching.",
-            "Five stages"],
-          ["02", "The indicators", "commodities",
-            "Where a country gets its food, how much comes from one supplier, and what it holds in store.",
-            `${foods ?? "—"} foods · ${countries ?? "—"} countries`],
-          ["03", "The threats", "watch",
-            "What has changed recently in prices, weather and hazards, and what other organizations are reporting.",
-            `${moving.length} prices moving · ${reports?.count ?? "—"} reports`],
-          ["04", "Possible timelines", "stress",
-            "If a supplier stopped, how long the stocks would last and what acting early would be worth.",
-            `Any of ${countries ?? "—"} countries`],
-        ].map(([n, title, page, desc, meta]) => (
-          <article className="source-tile" key={page}>
-            <span className="step-number">{n}</span>
-            <h3><a href={to(page)}>{title}</a></h3>
-            <p>{desc}</p>
-            <p className="figure-note">{meta}</p>
-          </article>
-        ))}
-      </div>
-      <p className="figure-note">
-        Two more pages sit behind these: <a href={to("briefs")}>country briefs</a>,
-        which pull everything about one country and food onto a page you can
-        share, and <a href={href("how")}>sources and methods</a>, which says
-        where every figure comes from and what it cannot tell you.
-      </p>
+      <JourneyBoard query={route.query} foods={foods} countries={countries} />
 
       <h2>Start with an example</h2>
       <p>
