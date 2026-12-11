@@ -29,7 +29,6 @@ const NAV = [
   { page: "stress", label: "Possible timelines" },
   { page: "replay", label: "Historical replay" },
   { page: "briefs", label: "Country briefs" },
-  { page: "how", label: "Sources & methods" },
 ];
 
 export function App() {
@@ -81,7 +80,7 @@ export function App() {
           <nav className="main" aria-label="Main">
             <ul>
               {NAV.map((item) => (
-                <li key={item.page} className={["briefs","how"].includes(item.page)?"nav-secondary":"nav-primary"}>
+                <li key={item.page} className="nav-primary">
                   <a
                     href={href(item.page,undefined,(()=>{try{const saved=JSON.parse(localStorage.getItem("gfso.commodity-context.v1")||"{}");return {commodity:route.query.get("commodity")||saved.commodity||"all",geo:route.query.get("geo")||saved.geo||"global"}}catch{return {} as Record<string,string>}})())}
                     aria-current={active === item.page ? "page" : undefined}
