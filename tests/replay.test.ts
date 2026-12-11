@@ -153,3 +153,33 @@ describe("the case set", () => {
     }
   });
 });
+
+// --- the timeline layout ---------------------------------------------------
+
+import { chronological, positionOf, daysBetween } from "../src/lib/replay";
+
+describe("timeline ordering", () => {
+  it("orders by publication, not by track", () => {
+    const seq = chronological(ph.records).map(r => r.published);
+    expect([...seq].sort()).toEqual(seq);
+  });
+
+  it("keeps every record when reordering", () => {
+    expect(chronological(ph.records).length).toBe(ph.records.length);
+  });
+
+  it("places the opening and closing dates at the ends of the strip", () => {
+    expect(positionOf(ph, ph.opens)).toBe(0);
+    expect(positionOf(ph, ph.closes)).toBe(1);
+  });
+
+  it("holds a date outside the window inside the strip", () => {
+    expect(positionOf(ph, "1999-01-01")).toBe(0);
+    expect(positionOf(ph, "2099-01-01")).toBe(1);
+  });
+
+  it("measures the gap between entries", () => {
+    expect(daysBetween("2023-07-20", "2023-07-27")).toBe(7);
+    expect(daysBetween("2023-07-20", "2023-07-20")).toBe(0);
+  });
+});

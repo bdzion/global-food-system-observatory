@@ -92,7 +92,7 @@ export function Home({ release }: { release: Release }) {
           note={`Buy over 2 million tonnes a year and get at least half of it from abroad (${countries.year}).`}
         />
         <Figure
-          label="Assumptions behind our what-if test"
+          label="Assumptions behind Possible timelines"
           value={`${ledger.broken_count} of ${ledger.assumptions.length} broken`}
           note={<a href={href("assumptions")}>See which, and what broke them</a>}
         />

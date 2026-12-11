@@ -92,7 +92,7 @@ export function Overview({ release, route }: { release: Release; route: Route })
 
       <div className="overview-hero">
         <div className="overview-argument">
-        <h2>Why this is fragile</h2>
+        <h2>Why the food system is fragile</h2>
         <p>
           <strong>Enough food is grown.</strong> The world produces more than
           enough to feed everyone, and has for decades. Hunger persists because

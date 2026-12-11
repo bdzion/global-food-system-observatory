@@ -56,13 +56,15 @@ export function HowItWorks({ release }: { release: Release }) {
 
   return (
     <>
-      <h2>What this site does, in one paragraph</h2>
+      <p className="commodity-kicker">Global food supply · published figures</p>
+      <h1>Sources and methods</h1>
+      <h2>What this site does</h2>
       <p>
         Four times a day a program downloads the published figures listed below,
         checks them, and works out a small set of indicators: how much of its
         wheat each country buys from abroad, who it buys from, how much it holds
         in store, and how food prices are moving against prices in general. It
-        then checks four assumptions behind the what-if test against the latest
+        then checks four assumptions behind Possible timelines against the latest
         prices. If any check fails, nothing is published and the previous
         version of the site stays up. Nobody reviews the result before it goes
         out, and the site says so wherever that matters.
@@ -79,7 +81,7 @@ export function HowItWorks({ release }: { release: Release }) {
       <h2>What this site does not do</h2>
       <ul>
         <li>
-          <strong>It does not forecast.</strong> The what-if test is arithmetic
+          <strong>It does not forecast.</strong> Possible timelines is arithmetic
           on assumptions you set. It says nothing about what will happen.
         </li>
         <li>
@@ -181,17 +183,10 @@ export function HowItWorks({ release }: { release: Release }) {
       </p>
       <p>
         Corrections are welcome and will be recorded with their date:{" "}
-        <a href="mailto:mbodrudd@uoguelph.ca">mbodrudd@uoguelph.ca</a>. The code
-        and the data releases are public at{" "}
-        <a
-          href="https://github.com/bdzion/global-food-system-observatory"
-          target="_blank"
-          rel="noreferrer"
-        >
-          github.com/bdzion/global-food-system-observatory
-        </a>
-        , so anyone can reproduce any figure on this site from the release files
-        and the published method.
+        <a href="mailto:mbodrudd@uoguelph.ca">mbodrudd@uoguelph.ca</a>. Every
+        figure on this site can be traced to the source listed beside it and
+        to the method described on this page, and each release is identified
+        by the version shown at the top of every page.
       </p>
       <Source
         name="FAO and World Bank data, used under Creative Commons Attribution 4.0"

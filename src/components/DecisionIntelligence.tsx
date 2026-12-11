@@ -44,7 +44,9 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  const titles={overview:"Latest figures",watch:"The threats",briefs:"Country briefs",methods:"Sources and methods"};
  const leads={watch:"Four things can interrupt a country\u2019s food supply: a poor harvest, costlier inputs, a blocked trade route, or disease and infrastructure failure. Below is what each looks like, and what the latest published figures say. A price that has moved is a reason to ask a question, not evidence that food is short.",briefs:"Everything the site holds for one country and one food, on one page, with the date of every figure. Choose them above, then download a short summary for colleagues.",methods:"Where every figure comes from, how recent it is, how it is worked out, and what it cannot tell you.",overview:"Latest figures."};
  return <section className="intelligence">
- <p className="commodity-kicker">Global food supply · published figures</p><h1>{titles[mode]}</h1>
+ {mode === "methods"
+   ? <h2>{titles[mode]}</h2>
+   : <><p className="commodity-kicker">Global food supply · published figures</p><h1>{titles[mode]}</h1></>}
  <p className="lede">{leads[mode]}</p>
  {mode==="watch"&&<ThreatGuide route={route}/>}
  {mode==="watch"&&<p className="lede">What follows runs from the signals that give the most warning to the ones that give the least. The Pacific is measured in months, crop conditions and prices in weeks, and what other organisations are reporting is already happening.</p>}

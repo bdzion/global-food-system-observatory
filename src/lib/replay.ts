@@ -145,3 +145,26 @@ export const WHY_NO_RATE =
   "including the many that passed without incident and left no record worth " +
   "writing up. Counting how often a hand-picked set became a crisis would " +
   "measure the choosing.";
+
+
+/** Where a date sits in the case window, 0 to 1, for the overview strip. */
+export function positionOf(c: Case, iso: string): number {
+  const a = Date.parse(c.opens), b = Date.parse(c.closes), t = Date.parse(iso);
+  if (!(b > a)) return 0;
+  return Math.min(1, Math.max(0, (t - a) / (b - a)));
+}
+
+/**
+ * Records in the order they became public, which is the order a reader lived
+ * through them. Grouping by track instead scatters the sequence across four
+ * columns of unequal length and loses the one thing a replay is for.
+ */
+export function chronological(records: Record[]): Record[] {
+  return [...records].sort(
+    (a, b) => a.published.localeCompare(b.published) || a.id.localeCompare(b.id));
+}
+
+/** Days from one ISO date to the next, for the gaps between entries. */
+export function daysBetween(a: string, b: string): number {
+  return Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+}

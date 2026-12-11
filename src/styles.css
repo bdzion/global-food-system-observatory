@@ -708,25 +708,12 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
 
 /* --- historical replay ------------------------------------------------ */
 .replay-controls { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 0 0 1rem; }
-.replay-tracks { display: grid; gap: 1.2rem; }
-@media (min-width: 1100px) { .replay-tracks { grid-template-columns: 1fr 1fr; } }
-.replay-track h2 { margin-bottom: 0.5rem; }
-.replay-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
-.replay-card {
-  border: 1px solid var(--rule, #d7d2c7);
-  border-left-width: 4px;
-  border-radius: 6px;
-  padding: 0.7rem 0.9rem;
-  background: var(--panel, #fff);
-}
 /* Track is carried by position and heading; the left edge is a second,
    redundant cue, never the only one. */
 .replay-shock { border-left-color: #9c3b2e; }
 .replay-buffer { border-left-color: #3f6b4a; }
 .replay-response { border-left-color: #4a5a86; }
 .replay-price { border-left-color: #8a6a24; }
-.replay-card h3 { margin: 0.25rem 0 0.4rem; font-size: 1rem; }
-.replay-card p { margin: 0 0 0.4rem; }
 .replay-when { font-size: 0.86rem; color: var(--muted, #5b5648); }
 .replay-flag, .replay-tag { color: var(--muted, #5b5648); }
 .replay-lag { font-size: 0.86rem; font-style: italic; color: var(--muted, #5b5648); }
@@ -741,3 +728,108 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
   text-decoration: underline; cursor: pointer; text-align: left;
 }
 .linklike[aria-current="true"] { font-weight: 700; text-decoration: none; color: inherit; }
+
+/* --- replay timeline --------------------------------------------------
+   One spine in publication order. The previous layout grouped records into
+   four track columns, which split a single sequence across lists of unequal
+   length, left large gaps beside the short ones, and hid the chronology that
+   is the whole point of a replay. Track is now a label, not a column. */
+
+.tl-strip { margin: 0 0 1.6rem; padding: 0 0.5rem; max-width: var(--measure); }
+.tl-strip-line {
+  position: relative; height: 26px; margin: 0 0 0.3rem;
+  border-bottom: 2px solid var(--rule, #d7d2c7);
+}
+.tl-tick {
+  position: absolute; bottom: -7px; transform: translateX(-50%);
+  width: 12px; height: 12px; padding: 0; border-radius: 50%;
+  border: 2px solid var(--panel, #fff);
+  background: var(--muted, #a9a295); cursor: pointer;
+}
+.tl-tick:hover { transform: translateX(-50%) scale(1.3); }
+.tl-tick-seen.tl-shock { background: #9c3b2e; }
+.tl-tick-seen.tl-buffer { background: #3f6b4a; }
+.tl-tick-seen.tl-response { background: #4a5a86; }
+.tl-tick-seen.tl-price { background: #8a6a24; }
+/* Where the reader is standing. */
+.tl-strip-now {
+  position: absolute; top: -4px; bottom: -4px; width: 2px;
+  background: var(--ink, #1f1b16); transform: translateX(-50%);
+}
+.tl-strip-now::after {
+  content: ""; position: absolute; top: -4px; left: 50%;
+  transform: translateX(-50%);
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-top: 6px solid var(--ink, #1f1b16);
+}
+.tl-strip-ends {
+  display: flex; justify-content: space-between;
+  /* The global paragraph measure would hold these labels to 78ch while the
+     line beside them runs full width, so the closing date would sit in the
+     middle of the strip instead of at its end. */
+  max-width: none;
+  margin: 0; font-size: 0.78rem; color: var(--muted, #5b5648);
+}
+
+.tl-spine { list-style: none; margin: 0; padding: 0 0 0 1.5rem; position: relative; }
+/* The line the entries hang from. */
+.tl-spine::before {
+  content: ""; position: absolute; left: 5px; top: 0.4rem; bottom: 0.4rem;
+  width: 2px; background: var(--rule, #d7d2c7);
+}
+.tl-entry { position: relative; margin: 0 0 1.1rem; }
+.tl-marker {
+  position: absolute; left: -1.5rem; top: 0.45rem;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--muted, #a9a295);
+  border: 2px solid var(--bg, #f4f1ea);
+}
+.tl-shock .tl-marker { background: #9c3b2e; }
+.tl-buffer .tl-marker { background: #3f6b4a; }
+.tl-response .tl-marker { background: #4a5a86; }
+.tl-price .tl-marker { background: #8a6a24; }
+.tl-body {
+  max-width: var(--measure);
+  border: 1px solid var(--rule, #d7d2c7);
+  border-left-width: 4px; border-radius: 6px;
+  padding: 0.7rem 0.95rem; background: var(--panel, #fff);
+}
+/* Bookends: the shock that starts it and the outcome that ends it are the
+   two entries a reader should find without reading. */
+.tl-shock .tl-body { border-left-color: #9c3b2e; background: #fdf4f2; }
+.tl-buffer .tl-body { border-left-color: #3f6b4a; }
+.tl-response .tl-body { border-left-color: #4a5a86; }
+.tl-price .tl-body { border-left-color: #8a6a24; background: #fdfaf2; }
+.tl-body h3 { margin: 0.3rem 0 0.4rem; font-size: 1.02rem; }
+.tl-body p { margin: 0 0 0.45rem; }
+.tl-body p:last-child { margin-bottom: 0; }
+.tl-when {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline;
+  font-size: 0.86rem; color: var(--muted, #5b5648);
+}
+.tl-track {
+  font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em;
+  border: 1px solid var(--rule, #d7d2c7); border-radius: 3px;
+  padding: 0.05rem 0.35rem; color: var(--muted, #5b5648);
+}
+/* The interval between entries, which is often the finding. */
+.tl-gap {
+  margin: 0 0 0.45rem; font-size: 0.78rem; font-style: italic;
+  color: var(--muted, #5b5648);
+}
+.tl-spine-ahead { margin-top: 0.8rem; }
+.tl-ahead .tl-body { opacity: 0.72; background: transparent; border-style: dashed; }
+
+@media (max-width: 759px) {
+  .tl-spine { padding-left: 1.2rem; }
+  .tl-marker { left: -1.2rem; }
+}
+
+/* The dock is sticky, so anything scrolled to lands underneath it. Keep a
+   dock's height of clearance above the elements a jump can target. */
+@media (min-width: 760px) {
+  .tl-strip, .tl-entry { scroll-margin-top: 10.5rem; }
+}
+@media (max-width: 759px) {
+  .tl-strip, .tl-entry { scroll-margin-top: 4rem; }
+}

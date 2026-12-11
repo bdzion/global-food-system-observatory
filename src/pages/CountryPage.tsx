@@ -217,9 +217,9 @@ export function CountryPage({ release, iso }: { release: Release; iso: string })
 
       {brokenFor.length > 0 ? (
         <>
-          <h2>Where our what-if test does not hold here</h2>
+          <h2>Where Possible timelines does not hold here</h2>
           <p>
-            The what-if test rests on assumptions. For {country.name}, the
+            Possible timelines rests on assumptions. For {country.name}, the
             published figures contradict{" "}
             {brokenFor.length === 1 ? "one of them" : `${brokenFor.length} of them`}.
           </p>
@@ -241,7 +241,7 @@ export function CountryPage({ release, iso }: { release: Release; iso: string })
       <hr className="rule" />
       <p>
         <a href={href("what-if", undefined, { country: iso })}>
-          Run the what-if test for {country.name} →
+          Open Possible timelines for {country.name} →
         </a>
       </p>
     </>

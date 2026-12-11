@@ -3,8 +3,8 @@ import type { Route } from "../lib/router";
 import { href } from "../lib/router";
 import {
   visibleOn, hiddenOn, nextRelease, clampDate, publicationDates, defaultDate,
-  outcomeCounts, OUTCOME_LABEL, WHY_NO_RATE,
-  TRACKS, TRACK_LABEL, type Case, type Record as Rec,
+  outcomeCounts, OUTCOME_LABEL, WHY_NO_RATE, chronological, positionOf,
+  daysBetween, TRACK_LABEL, type Case, type Record as Rec,
 } from "../lib/replay";
 
 const EVIDENCE_LABEL: globalThis.Record<string, string> = {
@@ -12,41 +12,89 @@ const EVIDENCE_LABEL: globalThis.Record<string, string> = {
   assumed: "Assumed", unknown: "Unknown",
 };
 
+/** "1 day", "90 days" — a count that reads as English. */
+function days(n: number): string {
+  return `${n} day${n === 1 ? "" : "s"}`;
+}
+
 function words(iso: string): string {
   const d = new Date(iso + "T00:00:00Z");
   return d.toLocaleDateString("en-CA", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 /**
- * One record. The publication date leads, because in a replay the date a
- * thing became public is the fact that decides whether it is here at all.
+ * One entry on the spine.
+ *
+ * The date leads, because in a replay the day a thing became public is what
+ * decides whether it is on the page at all. The track is a small label rather
+ * than a column, so the sequence stays unbroken: grouping by track scattered
+ * one episode across four lists of unequal length and lost the chronology,
+ * which is the only thing a replay has to offer.
  */
-function Card({ r }: { r: Rec }) {
+function Entry({ r, gap, ahead }: { r: Rec; gap: number | null; ahead?: boolean }) {
   const late = r.published !== r.occurred;
   return (
-    <li className={"replay-card replay-" + r.track}>
-      <p className="replay-when">
-        <strong>{words(r.published)}</strong>
-        {r.published_verified === "by" ? (
-          <span className="replay-flag" title="Confirmed public by this date; the release may have been earlier. The replay uses the later date so it never credits a reader with knowledge they may not have had.">
-            {" "}· public by
-          </span>
-        ) : null}
-        <span className="replay-tag"> · {EVIDENCE_LABEL[r.evidence]}</span>
-      </p>
-      <h3>{r.headline}</h3>
-      {late ? (
-        <p className="replay-lag">
-          Describes {words(r.occurred)} — published{" "}
-          {Math.round((Date.parse(r.published) - Date.parse(r.occurred)) / 864e5)} days later.
-        </p>
+    <li className={"tl-entry tl-" + r.track + (ahead ? " tl-ahead" : "")}>
+      {gap !== null && gap > 0 ? (
+        <p className="tl-gap" aria-hidden="true">{days(gap)} later</p>
       ) : null}
-      <p>{r.detail}</p>
-      <p className="figure-note">
-        <a href={r.source.url} target="_blank" rel="noopener noreferrer">{r.source.title}</a>
-        {" — "}{r.source.publisher}
-      </p>
+      <div className="tl-marker" aria-hidden="true" />
+      <div className="tl-body">
+        <p className="tl-when">
+          <strong>{words(r.published)}</strong>
+          <span className="tl-track">{TRACK_LABEL[r.track]}</span>
+          {r.published_verified === "by" ? (
+            <span className="replay-flag" title="Confirmed public by this date; the release may have been earlier. The replay uses the later date so it never credits a reader with knowledge they may not have had.">
+              public by
+            </span>
+          ) : null}
+          <span className="replay-tag">{EVIDENCE_LABEL[r.evidence]}</span>
+        </p>
+        <h3>{r.headline}</h3>
+        {late ? (
+          <p className="replay-lag">
+            Describes {words(r.occurred)}, published{" "}
+            {days(daysBetween(r.occurred, r.published))} later.
+          </p>
+        ) : null}
+        <p>{r.detail}</p>
+        <p className="figure-note">
+          <a href={r.source.url} target="_blank" rel="noopener noreferrer">{r.source.title}</a>
+          {" — "}{r.source.publisher}
+        </p>
+      </div>
     </li>
+  );
+}
+
+/**
+ * The whole case at a glance: one tick per publication, coloured by track,
+ * with a marker for where the reader is standing. It answers "how far in am
+ * I, and what is left" without scrolling, which the stacked columns could not.
+ */
+function Strip({ c, on, onPick }: { c: Case; on: string; onPick: (d: string) => void }) {
+  const seen = new Set(visibleOn(c, on).map(r => r.id));
+  return (
+    <div className="tl-strip">
+      <div className="tl-strip-line" role="group" aria-label={`Jump to a publication date between ${words(c.opens)} and ${words(c.closes)}`}>
+        <span className="tl-strip-now" aria-hidden="true" style={{ left: `${positionOf(c, on) * 100}%` }} />
+        {chronological(c.records).map(r => (
+          <button
+            key={r.id}
+            type="button"
+            className={"tl-tick tl-" + r.track + (seen.has(r.id) ? " tl-tick-seen" : "")}
+            style={{ left: `${positionOf(c, r.published) * 100}%` }}
+            title={`${words(r.published)} — ${r.headline}`}
+            onClick={() => onPick(r.published)}
+          >
+            <span className="sr-only">{words(r.published)}: {r.headline}</span>
+          </button>
+        ))}
+      </div>
+      <p className="tl-strip-ends" aria-hidden="true">
+        <span>{words(c.opens)}</span><span>{words(c.closes)}</span>
+      </p>
+    </div>
   );
 }
 
@@ -185,7 +233,6 @@ export function Replay({ route }: { route: Route }) {
   const toCome = hiddenOn(c, on);
   const next = nextRelease(c, on);
   const dates = publicationDates(c);
-  const byTrack = (t: string) => shown.filter(r => r.track === t);
 
   return (
     <section className="replay">
@@ -251,16 +298,14 @@ export function Replay({ route }: { route: Route }) {
           : "This is the end of the case."}
       </p>
 
-      <div className="replay-tracks">
-        {TRACKS.map(t => (
-          <section key={t} className="replay-track">
-            <h2>{TRACK_LABEL[t]}</h2>
-            {byTrack(t).length === 0
-              ? <p className="figure-note">Nothing public on this track yet.</p>
-              : <ul className="replay-list">{byTrack(t).map(r => <Card key={r.id} r={r} />)}</ul>}
-          </section>
+      <Strip c={c} on={on} onPick={d => setOn(clampDate(c, d))} />
+
+      <ol className="tl-spine">
+        {chronological(shown).map((r, i, arr) => (
+          <Entry key={r.id} r={r}
+            gap={i === 0 ? null : daysBetween(arr[i - 1].published, r.published)} />
         ))}
-      </div>
+      </ol>
 
       {c.interval_days !== null ? (
         <section className="commodity-panel">
@@ -279,7 +324,13 @@ export function Replay({ route }: { route: Route }) {
           <p className="figure-note">
             Opening this shows information that was not public on {words(on)}.
           </p>
-          <ul className="replay-list">{toCome.map(r => <Card key={r.id} r={r} />)}</ul>
+          <ol className="tl-spine tl-spine-ahead">
+            {chronological(toCome).map((r, i, arr) => (
+              <Entry key={r.id} r={r} ahead
+                gap={i === 0 ? daysBetween(on, r.published)
+                             : daysBetween(arr[i - 1].published, r.published)} />
+            ))}
+          </ol>
         </details>
       ) : null}
 

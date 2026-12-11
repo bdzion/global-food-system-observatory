@@ -26,7 +26,7 @@ export function Assumptions({ release }: { release: Release }) {
     <>
       <h1>Our assumptions, and whether they still hold</h1>
       <p className="lede">
-        The what-if test on this site rests on four assumptions. Each one is tied
+        Possible timelines rests on four assumptions. Each one is tied
         to a published figure and a number. When the figure crosses the number,
         the assumption is marked here, with the date and the reading that did it.
         Nothing is quietly recalculated behind the scenes.

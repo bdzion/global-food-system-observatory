@@ -179,10 +179,7 @@ export function App() {
             Uses published figures from FAO, the World Bank and other providers. Each source has its own licence and limitations. Providers are not responsible for conclusions on this site.
           </p>
           <p>
-            <a href={href("how")}>Sources and methods</a> ·{" "}
-            <a href="https://github.com/bdzion/global-food-system-observatory">
-              Code and data
-            </a>{" "}
+            <a href={href("how")}>Sources and methods</a>{" "}
             · <a href="mailto:mbodrudd@uoguelph.ca">Report an error or send feedback</a>
           </p>
         </div>
