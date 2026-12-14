@@ -163,6 +163,30 @@ sources:
       assessments; nothing here is computed by this site, and no item is
       treated as a signal.
 
+  - id: USDA-FOODSHARE
+    provider: USDA Economic Research Service, via Our World in Data
+    dataset: Share of consumer expenditure spent on food
+    documentation_url: https://ourworldindata.org/grapher/share-of-consumer-expenditure-spent-on-food
+    endpoint: https://ourworldindata.org/grapher/share-of-consumer-expenditure-spent-on-food.csv
+    access_type: csv
+    # Two layers. The figures are USDA ERS's, a United States federal agency,
+    # so they are public domain; Our World in Data's processing and the
+    # machine-readable route to them are CC BY, which asks for attribution.
+    # Both are credited wherever the figure appears.
+    licence: USDA ERS figures (US public domain); compilation CC BY 4.0 (Our World in Data)
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    redistribution: attribution_only
+    evidence_class: observation
+    expected_frequency: annual
+    stale_after_days: 800
+    plain_name: Share of household spending that goes on food
+    caveat: >-
+      Food bought to eat at home only, as a share of all household consumption
+      spending. It excludes meals out, alcohol and tobacco, and it is a
+      national average, so it says nothing about the spread within a country,
+      where poorer households spend a larger share than the average.
+    status: active
+
 not_used:
   - id: UN-COMTRADE
     provider: United Nations Statistics Division

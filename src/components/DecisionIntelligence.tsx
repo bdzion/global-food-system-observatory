@@ -1,3 +1,4 @@
+import { HouseholdBuffer } from "./HouseholdBuffer";
 import { ViewStatus } from "./ViewStatus";
 import { useEffect,useState } from "react";
 import {loadCommodityIndex,coverageFor,type CommodityRelease,priceSignals} from "../lib/commodities";
@@ -62,6 +63,7 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  {mode==="watch"&&<p className="lede">What follows runs from the signals that give the most warning to the ones that give the least. The Pacific is measured in months, crop conditions and prices in weeks, and what other organisations are reporting is already happening.</p>}
  {mode==="watch"&&<EnsoStatus release={release}/>}
  {error&&<p role="alert">Some detail evidence is unavailable: {error}</p>}
+ {mode==="briefs"&&<HouseholdBuffer geo={geo}/>}
  {mode==="briefs"&&<DecisionDesk release={release} data={data} geo={geo} commodity={selected} country={country} mode={mode}/>}
  {mode==="watch"&&<>
  <h2>What has changed?</h2>
