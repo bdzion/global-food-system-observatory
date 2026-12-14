@@ -13,6 +13,11 @@
  * windows, and because the content is prose rather than a dashboard. */
 
 :root {
+  /* One appearance. Native controls -- dropdowns, the date picker,
+     scrollbars -- follow color-scheme, so without this a reader whose
+     system is set to dark gets dark controls on a light page. */
+  color-scheme: light;
+
   --ink: #1c2430;
   --ink-soft: #4a5768;
   --ink-faint: #5c6776; /* 5.0:1 or better on every background it sits on */
@@ -33,24 +38,7 @@
   --gap: 1.25rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #e9e7e2;
-    --ink-soft: #b6bcc6;
-    --ink-faint: #949ca8;
-    --paper: #14181d;
-    --card: #1b2026;
-    --line: #333a43;
-    --line-soft: #262c33;
-    --accent: #6fc0c6;
-    --accent-soft: #15302f;
-    --attention: #e0a94e;
-    --attention-soft: #33281a;
-    --unknown: #9aa0a8;
-    --unknown-soft: #23272c;
-    --focus: #6fc0c6;
-  }
-}
+
 
 * { box-sizing: border-box; }
 
@@ -436,9 +424,9 @@ select, input[type="search"] {
    warm paper, explicit evidence states and accessible charts. No logo or
    external font dependency. */
 :root { --paper:#f4f2ed; --card:#ffffff; --ink:#18233a; --ink-soft:#586174; --ink-faint:#586174; --line:#dcd7cc; --accent:#1f5c9e; --focus:#2a6fb8; --accent-soft:#e8f0f8; --attention:#8a4704; --attention-soft:#fff3e1; }
-@media(prefers-color-scheme:dark){:root:not([data-gfso-theme="light"]){--paper:#12161f;--card:#1a2030;--ink:#e9ecf2;--ink-soft:#b9c3d1;--ink-faint:#b9c3d1;--line:#384457;--accent:#8fc0f0;--focus:#8fc0f0;--accent-soft:#22344b;--attention:#f5b878;--attention-soft:#33281a;}}
-:root[data-gfso-theme="dark"]{--paper:#12161f;--card:#1a2030;--ink:#e9ecf2;--ink-soft:#b9c3d1;--ink-faint:#b9c3d1;--line:#384457;--accent:#8fc0f0;--focus:#8fc0f0;--accent-soft:#22344b;--attention:#f5b878;--attention-soft:#33281a;}
-:root[data-gfso-theme="light"]{--paper:#f4f2ed;--card:#ffffff;--ink:#18233a;--ink-soft:#586174;--ink-faint:#586174;--line:#dcd7cc;--accent:#1f5c9e;--focus:#2a6fb8;--accent-soft:#e8f0f8;--attention:#8a4704;--attention-soft:#fff3e1;}
+
+
+
 body{font-family:"Public Sans","Segoe UI",system-ui,sans-serif;}
 h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;letter-spacing:-.02em;}
 h1{font-size:clamp(2rem,4vw,3rem)}
@@ -449,7 +437,7 @@ h1{font-size:clamp(2rem,4vw,3rem)}
 .wordmark span{font-family:"Segoe UI",system-ui,sans-serif;color:#d9e2ee;font-size:.78rem;letter-spacing:.015em;}
 nav.main a{color:#f4f2ed;padding:.45rem .65rem;border-radius:6px;border:0}
 nav.main a[aria-current="page"],nav.main a:hover{background:#ffffff24;color:white}
-.theme-toggle{background:transparent;color:inherit;border:1px solid #ffffff80;border-radius:8px;padding:.45rem .7rem;font:inherit;cursor:pointer}
+
 .data-strip{background:var(--card);border-bottom:1px solid var(--line);font-size:.79rem;color:var(--ink-soft)}
 .data-strip>div{max-width:1280px;margin:auto;padding:.55rem 1.25rem;display:flex;flex-wrap:wrap;gap:.35rem 1.25rem}
 main{max-width:1280px}

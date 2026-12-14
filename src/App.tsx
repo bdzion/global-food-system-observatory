@@ -61,8 +61,6 @@ export function App() {
   // reader can see where they are rather than losing the highlight entirely.
   const current = route.page === "country" ? "countries" : route.page;
   const active = ["countries","country"].includes(current) ? "commodities" : ["chain","assumptions"].includes(current) ? "watch" : current === "what-if" || (current==="commodities"&&route.id==="what-if") ? "stress" : current === "wheat" ? "system" : current;
-  const [theme,setTheme]=useState(()=>{try{return localStorage.getItem("gfso.theme")||"auto"}catch{return "auto"}});
-  useEffect(()=>{if(theme==="auto")delete document.documentElement.dataset.gfsoTheme;else document.documentElement.dataset.gfsoTheme=theme;try{localStorage.setItem("gfso.theme",theme)}catch{/* optional */}},[theme]);
 
   return (
     <>
@@ -76,7 +74,7 @@ export function App() {
             <span>Arrell Food Institute · University of Guelph · Research prototype</span>
             <a href={href("home")}>Global Food System Observatory</a>
             <span>Companion to the <a href="https://bdzion.github.io/canada-food-system-observatory/#/">Canada Food System Observatory</a></span>
-          </div><button className="theme-toggle" onClick={()=>setTheme(theme==="auto"?"dark":theme==="dark"?"light":"auto")} aria-label={"Colour mode: "+theme+"; change"}>◐ {theme}</button></div>
+          </div></div>
           <nav className="main" aria-label="Main">
             <ul>
               {NAV.map((item) => (
