@@ -29,6 +29,8 @@ Two deliberate limits:
 from __future__ import annotations
 
 import re
+import os
+import httpx
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlencode
@@ -144,7 +146,7 @@ def _parse(xml: bytes, kind: str, index: dict[str, str]) -> list[dict]:
     for item in channel.findall("item"):
         link = _text(item, "link")
         title = _text(item, "title")
-        if not link or not title:
+        if not link.startswith("https://reliefweb.int/report/") or not title:
             continue
 
         description = item.findtext("description") or ""
@@ -180,6 +182,43 @@ def _parse(xml: bytes, kind: str, index: dict[str, str]) -> list[dict]:
     return out
 
 
+def api_pointers(payload):
+    """Retain only the bibliographic fields licensed for display."""
+    rows = []
+    for item in payload["data"]:
+        f = item["fields"]
+        url = f.get("url", "")
+        title = f.get("title", "").strip()
+        if not url.startswith("https://reliefweb.int/report/") or not title:
+            continue
+        stamp = f.get("date", {})
+        day = core.parse_date((stamp.get("original") or stamp.get("created") or "")[:10])
+        if day is None or day > core.utc_now().date():
+            continue
+        countries = f.get("country", [])
+        sources = [o.get("name") for o in f.get("source", []) if o.get("name")]
+        rows.append({"title":title, "url":url, "published":day.isoformat(),
+                     "publisher":sources[0] if sources else None,
+                     "countries":[c["name"] for c in countries if c.get("name")][:4],
+                     "iso3":list(dict.fromkeys(c["iso3"].upper() for c in countries
+                         if re.fullmatch("[a-zA-Z]{3}", c.get("iso3") or "")))[:4],
+                     "themes":[t["name"] for t in f.get("theme", []) if t.get("name")][:3],
+                     "kind":"early_warning" if FORWARD.search(title) else "general",
+                     "forward_looking":bool(FORWARD.search(title))})
+    return rows
+
+
+def via_api(name):
+    query = {"limit":100, "sort":["date.created:desc"],
+             "filter":{"field":"theme.name","value":["Food and Nutrition","Agriculture"],"operator":"OR"},
+             "fields":{"include":["title","url","source.name","country.iso3","country.name",
+                                  "date.original","date.created","theme.name"]}}
+    r = httpx.post("https://api.reliefweb.int/v2/reports",params={"appname":name},
+                   json=query,timeout=35,follow_redirects=False)
+    r.raise_for_status()
+    return api_pointers(r.json())
+
+
 def gather() -> dict:
     """Fetch every query, merge, and return a payload that is safe to publish.
 
@@ -191,7 +230,16 @@ def gather() -> dict:
     seen: dict[str, dict] = {}
     failed: list[str] = []
 
-    for kind, query in QUERIES:
+    app = os.environ.get("RELIEFWEB_APPNAME", "").strip()
+    if app:
+        try:
+            seen = {r["url"]:r for r in via_api(app)}
+        except (httpx.HTTPError, ValueError, AttributeError, TypeError, KeyError):
+            pass
+        if not seen:
+            failed.append("API returned no verified pointers. Tried the RSS searches.")
+    queries = [] if seen else QUERIES
+    for kind, query in queries:
         url = f"{FEED}?{urlencode({'search': query})}"
         try:
             body = core.fetch(url, attempts=2, timeout=45.0)
@@ -255,7 +303,8 @@ def gather() -> dict:
                 "publishing organization for the content itself."
             ),
         },
-        "queries_run": len(QUERIES),
+        "queries_run": len(queries) + int(bool(app)),
+        "access": "api" if not queries else "rss_fallback" if app else "rss",
         "queries_failed": failed,
         "count": len(reports),
         "countries_covered": len(by_country),

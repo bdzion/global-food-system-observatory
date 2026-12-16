@@ -1,5 +1,14 @@
 from gfso import reports
 
+
+def test_v2_titles_dates_and_no_full_text():
+    f = {"title":"Harvest outlook", "url":"https://reliefweb.int/report/kenya/a",
+         "date":{"original":"2020-01-05T12:00:00Z"}, "country":[{"name":"Kenya","iso3":"ken"}],
+         "body":"Not licensed", "source":[{"name":"FAO"}]}
+    item, = reports.api_pointers({"data":[{"fields":f},{"fields":{**f,"url":"https://invalid.example"}}]})
+    assert item["iso3"]==["KEN"] and item["published"]=="2020-01-05"
+    assert item["kind"]=="early_warning" and "body" not in item
+
 FEED = """<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0"><channel>
   <title>ReliefWeb - Updates</title>

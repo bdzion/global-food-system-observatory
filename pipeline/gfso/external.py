@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from . import SCHEMA_VERSION, core
 
-FPI_URL="https://www.fao.org/media/docs/worldfoodsituationlibraries/wfs-library/food_price_indices_data.csv?download=true&sfvrsn=523ebd2a_85"
+FPI_URL="https://www.fao.org/media/docs/worldfoodsituationlibraries/wfs-library/food_price_indices_data.csv?download=true"
 FPI_DOC="https://www.fao.org/worldfoodsituation/foodpricesindex/en/"
 PSD_URL="https://apps.fas.usda.gov/psdonline/downloads/psd_alldata_csv.zip"
 PSD_DOC="https://fas.usda.gov/psdonline"
@@ -38,7 +38,11 @@ def numeric(value):
         return None
 
 def parse_fpi(text):
-    reader=csv.DictReader(io.StringIO(text.lstrip("\ufeff")))
+    # FAO prepends a title and base period to its CSV.
+    lines=text.lstrip("\ufeff").splitlines()
+    start=next((i for i,row in enumerate(lines[:8]) if norm(row.split(",")[0]) in
+                {"date","period","monthyear","year"}),0)
+    reader=csv.DictReader(lines[start:])
     aliases={"foodpriceindex":"Food Price Index","food":"Food Price Index","ffpi":"Food Price Index",
              "meat":"Meat","meatpriceindex":"Meat","dairy":"Dairy","dairypriceindex":"Dairy",
              "cereals":"Cereals","cerealpriceindex":"Cereals","cerealspriceindex":"Cereals",

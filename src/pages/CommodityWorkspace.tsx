@@ -1,3 +1,4 @@
+import { LeadTime } from "../components/LeadTime";
 import { FoodComparison } from "../components/FoodComparison";
 import { countryOptions } from "../lib/comparison";
 import { ViewStatus } from "../components/ViewStatus";
@@ -266,6 +267,7 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
           </div>
         </div>
         <label className="commodity-check"><input type="checkbox" checked={compound} onChange={e=>changeScenario({compound:e.target.checked})}/> Also test the same interruption for other foods. Results are calculated separately and are not added together.</label>
+        <LeadTime key={key+geo+actualSupplier.iso3+resetId} food={key} profile={profile} supplier={actualSupplier} settings={settings} setDelay={delay=>changeScenario({delay})}/>
         <details className="fold" open={compound}><summary>Shipment estimates and reporting basis</summary>
         <div className="commodity-table" tabIndex={0}><table><caption>{nameFor(profile)} · possible unfilled shipments (tonnes); foods shown separately</caption><thead><tr><th>Commodity / year</th><th>Reporting basis</th><th>No action</th><th>Early action</th><th>Delayed action</th></tr></thead><tbody>{scenarioRows.map(s=><tr key={s.id}><th scope="row">{s.name} · {s.year ?? "unknown"}</th><td>{s.flow == null ? "Unknown" : s.basis?.replaceAll("_"," ")}</td><td>{t(s.early?.gross)}</td><td>{t(s.early?.residual)}</td><td>{t(s.late?.residual)}</td></tr>)}</tbody></table></div>
         </details>

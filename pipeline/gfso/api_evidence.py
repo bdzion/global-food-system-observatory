@@ -244,6 +244,8 @@ def gather():
 if __name__=="__main__":
     from . import monitor
     monitor.smoke()
+    # Exercise a bounded sample in CI. The scheduled refresh checks the full panel.
+    MARKETS = {k:MARKETS[k] for k in ("BGD","KEN","ETH")}
     data=gather()
     for key in ("enso","climate","domestic"):
         section=data[key]

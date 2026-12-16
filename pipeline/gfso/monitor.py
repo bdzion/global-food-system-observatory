@@ -13,43 +13,60 @@ ASIS="https://eo.apps.fao.org/"
 IPC="https://data.humdata.org/api/3/action/package_show?id=global-acute-food-insecurity-country-data"
 FEWS="https://fdw.fews.net/api/marketpricefacts.csv"
 WTO="https://qr.wto.org/en/"
+import csv,io
+from collections import Counter
+from . import api_evidence
+ASI_IMG="https://asis-esri.fao.org/image/rest/services/ASI_D/ImageServer"
 CHECKS={
-    "Canada":GRAIN+"csv/exports.csv",
-    "BIS":BIS+"?format=csv&startPeriod=2025-01",
-    "IMF":PORT+"?where=1%3D1&outFields=date,portname,n_dry_bulk,portid&orderByFields=date%20DESC&resultRecordCount=3&f=json",
-    "JRC":JRC+"download.php",
-    "OWS":JRC+"public/ows?service=WFS&request=GetCapabilities&version=2.0.0",
-    "FAO":ASIS+"access.jsp",
-    "FAO-map":ASIS+"asis/index_1.jsp?lang=en",
-    "IPC":IPC,
-    "FEWS":FEWS+"?country_code=KE&start_date=2026-01-01&limit=5",
-    "WTO":WTO+"notifications",
-    "FAOSTAT":faostat.CATALOGUE,
-    "FPI":"https://www.fao.org/media/docs/worldfoodsituationlibraries/wfs-library/food_price_indices_data.csv?download=true",
-    "GDACS":"https://www.gdacs.org/xml/rss.xml",
-    "FAO-Arc":"https://www.arcgis.com/sharing/rest/search?q=title%3A%22Agricultural%20Stress%20Index%22%20AND%20FAO&f=json&num=30"
+ "RFM":faostat.CATALOGUE, "Canada":GRAIN+"csv/exports.csv",
+ "FEWS":FEWS+"?country_code=KE&country_code=SO&start_date=2026-07-01",
+ "IPC":IPC,"ASIS":ASI_IMG+"/query?where=1%3D1&outFields=*&returnGeometry=false&orderByFields=OBJECTID%20DESC&resultRecordCount=3&f=json",
+ "FAO-map":ASIS+"asis/index_1.jsp?lang=en",
+ "WTO":WTO+"qrs","WO":WTO+"notifications","JRC":JRC+"download.php",
+ "WFS":JRC+"public/ows?service=WFS&request=GetFeature&typeNames=asap:warning_crop&outputFormat=application/json&count=1",
+ "IMF":PORT+"?where=1%3D1&outFields=date,portname,n_dry_bulk,portid&orderByFields=date%20DESC&resultRecordCount=3&f=json",
+ "IPCS":"https://data.humdata.org/api/3/action/package_search?q=title%3A%22Acute%20Food%20Insecurity%22&rows=6",
+ "ASISM":ASI_IMG+"?f=json",
+ "GDACS":"https://www.gdacs.org/xml/rss.xml",
+ "RW":"https://reliefweb.int/updates/rss.xml?search=theme.name%3A%22Food+and+Nutrition%22",
+ "RELIEF":"https://reliefweb.int/updates/rss.xml",
+ "JRC-info":"https://data.jrc.ec.europa.eu/api/1.0/datasets/jrc-10112-10001",
+ "FAS":"https://www.fas.usda.gov/data",
 }
-
 def inspect_source(item):
     name,url=item
     try:
-        r=httpx.get(url,timeout=45,follow_redirects=True)
+        if name=="RFM":
+            it=faostat.rows(name)
+            row=next(it)
+            return name,row,list({(r.get('Element'),r.get('Item'),r.get('Unit')) for _,r in zip(range(35000),it)})[:60]
+        with core.client(32) as c:r=c.get(url)
         s=r.text
-        sample=s[:620]
+        sample=s[:1350]
         if name=="IPC" and r.is_success:
-            p=r.json()["result"]
-            sample=[p["organization"]["name"],p["license_id"],p["license_url"],[(a["name"],a["format"],a["id"]) for a in p["resources"][:12]]]
-        if name=="FAOSTAT":
-            sample=[(e["DatasetCode"],e["FileLocation"]) for e in r.json()["Datasets"]["Dataset"] if "fertili" in str(e["FileLocation"]).lower()]
-        if name=="FAO-Arc":
-            sample=[(e["title"],e["owner"],e.get("url")) for e in r.json()["results"] if e.get("url")][:10]
-        if name in ("FAO","FAO-map","WTO","JRC","OWS"):
-            sample=[line.strip()[:225] for line in s.splitlines() if re.search(r"(warnings_|ows:Name|<Name>|ASI_|open_WMS|\.js[\x22\x27]|\.csv|\.zip|download\.|[Hh]ref=.*/notif|wfs_|dataset_id=ASI|arcgis|geoserver)",line,re.I)][:36]
-        return name,r.status_code,len(r.content),str(sample)[:4300]
+            p=r.json()['result']
+            sample=[(p.get('organization') or {}).get("name"),p.get("license_id"),p.get("license_url"),p.get("metadata_modified"),[(a.get("name"),a.get("format"),a.get("id"),a.get("url")) for a in p.get("resources",[])[:9]]]
+            for a in p.get("resources",[])[:3]:
+                if a.get("format","").lower()=="csv" and a["url"].startswith("https://data.humdata.org/"):
+                    with httpx.stream("GET",a["url"],follow_redirects=True,timeout=30) as v: sample.append(next(v.iter_bytes())[:980])
+        if name=="IPCS" and r.is_success:
+            sample=[(d["name"],d.get("license_id")) for d in r.json()["result"]["results"]]
+        if name in ("Canada","FEWS"):
+            lines=list(csv.DictReader(io.StringIO(s)))
+            if name=="FEWS":
+                sample=[Counter(x["source_organization"] for x in lines).most_common(9),Counter(x["product"] for x in lines).most_common(20),[{k:v for k,v in x.items() if k in ("period_date","value","unit","country_code","market","product","source_organization","collection_status","status","price_type","currency","cpcv2")} for x in lines if "FEWS" in x["source_organization"]][:2]]
+            else:sample=[set(x["Grain"] for x in lines),lines[-1],sorted(set(x["Destination"] for x in lines if x["Year"]=="2026"))]
+        if name in ("WTO","WO"):
+            sample=[line.strip()[:290] for line in s.splitlines() if re.search(r'browse|href=.*(qrs|notifications)|ajax|action=|\.xlsx|[Dd]ownload|[A-Za-z]+\s*:\s*https:|livewire|api/|[Dd]atatable|fetch\(|<script src=',line)][:30]
+        if name=="FAO-map":
+            sample=[line.strip()[:240] for line in s.splitlines() if re.search(r'nrt_dekad|data/nrt/ASI/ot|<option.*2026.*selected',line)][:16]
+        if name=="ASISM":sample=[r.json().get("timeInfo"),[f["name"] for f in r.json().get("fields",[])]]
+        if name=="GDACS":sample=re.findall(r"<gdacs:[^>]+>[^<]*",s)[:21]
+        return name,r.status_code,len(r.content),str(sample)[:3800]
     except Exception as e:
-        return name,type(e).__name__
+        return name,type(e).__name__,str(e)[:120]
 
 def smoke():
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=5) as pool:
         for result in pool.map(inspect_source,CHECKS.items()):
             print("Source check",repr(result),flush=True)

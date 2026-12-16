@@ -1,3 +1,4 @@
+import {PriceCheck} from "../components/PriceCheck";
 import type { Manifest } from "../lib/types";
 import { readVerified } from "../lib/data";
 import { useEffect, useMemo, useState } from "react";
@@ -316,6 +317,7 @@ export function Replay({ route, manifest }: { route: Route; manifest: Manifest }
         <summary>Compare the outcomes of all {cases!.length} cases</summary>
         <Across cases={cases!} current={c.case} onPick={pick}/>
       </details>
+      {manifest.files.some(f=>f.name==="scientific-validation.json") && <PriceCheck manifest={manifest}/>}
       <details className="fold" key={"reading" + c.case}>
         <summary>Publication dates and further reading</summary>
         <p>

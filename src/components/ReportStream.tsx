@@ -30,6 +30,7 @@ interface Report {
 
 interface Payload {
   available: boolean;
+  access?: string;
   fetched_at: string;
   newest_published: string | null;
   age_days: number | null;
@@ -79,7 +80,7 @@ export function ReportStream({
   const link = giewsLink(geo);
   const direct = <nav className="source-options" aria-label="External assessments">
     <a href={link.url}>{link.country ? "FAO country brief for "+(countryName||geo) : "FAO country briefs"} ↗</a>
-    <a href="https://reliefweb.int/updates">ReliefWeb updates ↗</a>
+    <a href={"https://reliefweb.int/updates?search="+encodeURIComponent((forCountry?"country.iso3:"+geo+" AND ":"")+'theme.name:("Food and Nutrition" OR "Agriculture")')}>ReliefWeb food reports{forCountry?" for "+countryName:""} ↗</a>
     <a href="https://fews.net/">FEWS NET outlooks ↗</a>
     <a href="https://www.ipcinfo.org/ipc-country-analysis/en/">IPC country analyses ↗</a>
   </nav>;
@@ -113,7 +114,7 @@ export function ReportStream({
         We cannot tell from this search whether any reports were published{forCountry ? " for "+countryName : ""}.</p>
         : <p role="status">No matching reports in this selection of {data.reports.length} items retrieved on {dateWords(data.fetched_at)}.
           {data.queries_failed.length>0 && " Some searches failed."} Other reports may exist.</p>}
-      <p className="figure-note">Check the original sources for current assessments. Dates and coverage vary by publisher.</p>
+      <p className="figure-note">{data.access==="rss" && state==="outage" && "The scheduled search used RSS. The approved API connection is not configured. "}Check the original sources for current assessments.</p>
       {direct}
     </section>
   );
