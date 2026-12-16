@@ -34,4 +34,36 @@ def checks(release):
     for key in ("usda","hapi"):
         d=a.get(key,{})
         if d.get("status")!="available" and d.get("records"):errors.append("Unapproved authenticated records: "+key)
+    if "monitor" in release:
+        from .monitor import SOURCES
+        feeds=release["monitor"]["sources"]
+        if set(feeds)!=set(SOURCES):errors.append("Missing provider status")
+        for key,f in feeds.items():
+            rows=f["rows"]
+            if (f.get("status") in {"available","retained"})!=bool(rows) or not f.get("terms") or not f.get("credit"):
+                errors.append("Invalid evidence status or attribution: "+key)
+            if rows and (not f.get("retrieved") or f["latest"]!=max(r["period"] for r in rows)):
+                errors.append("Evidence dates inconsistent: "+key)
+            for r in rows:
+                if key=="ipc" and not (0<=r["value"]<=r["assessed"] and r["assessed"]>0 and r["start"]<=r["end"]):
+                    errors.append("Invalid IPC coverage")
+                if key in {"grain","ports","fews","rates"}:
+                    series=r["series"]
+                    if (not series or max(series)!=r["period"] or
+                            any(not finite(v) or v<0 or (key!="ports" and not v) for v in series.values())):
+                        errors.append("Invalid series: "+key)
+                    if key=="ports":
+                        from datetime import date
+                        days=sorted(series)
+                        if (len(days)!=28 or (date.fromisoformat(days[-1])-date.fromisoformat(days[0])).days!=27
+                            or sum(series[d] for d in days[:14])!=r["previous"] or sum(series[d] for d in days[14:])!=r["value"]):
+                            errors.append("PortWatch window mismatch")
+                if key=="fertilizer":
+                    shares=[x["share"] for x in r["suppliers"]]
+                    if not shares or min(shares)<0 or sum(shares)>100.03 or r["partners"]<len(shares) or r["value"]<=0:
+                        errors.append("Invalid nutrient shares")
+                if key=="asis" and "image" in r and not r["image"].startswith("https://eo.apps.fao.org/asis/data/nrt/ASI/"):
+                    errors.append("Unrecognised map source")
+                if key=="policy" and not r["url"].startswith("https://qr.wto.org/en/qrs/"):
+                    errors.append("Unrecognised notification link")
     return errors

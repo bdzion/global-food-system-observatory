@@ -189,7 +189,12 @@ def exports(rows):
 
 
 def canada():
-    return exports(csv_rows(core.fetch(GRAIN+"csv/exports.csv",timeout=55,attempts=2)))
+    body=core.fetch(GRAIN+"csv/exports.csv",timeout=40,attempts=2)
+    try:
+        text=body.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text=body.decode("cp1252")
+    return exports(csv.DictReader(io.StringIO(text)))
 
 
 
@@ -337,6 +342,17 @@ def asis():
         "outFields":"Name,Year,Year_Dekad,Season,Land_Type,Dekad,OBJECTID",
         "returnGeometry":"false","f":"json"})
     layers=cropland(payload["features"])
+    for season in (1,2):
+        item=next((r for r in layers if r["label"]==f"Season {season}"),None)
+        if not item:continue
+        filename=f'ot{item["period"][2:4]}{item["index"]:02}h_aC1_s{season}_g2.png'
+        url=ASIS+"asis/data/nrt/ASI/"+filename
+        try:
+            image=raw(url)
+            if len(image)>10000 and image.startswith(b"\x89PNG\r\n\x1a\n"):
+                item["image"]=url
+        except core.SourceError:
+            pass
     return layers
 
 def asap():
@@ -455,36 +471,9 @@ def smoke():
     with ThreadPoolExecutor(max_workers=5) as pool:
         for key,feed in zip(SOURCES,pool.map(lambda k:source(k,SOURCES[k],{}),SOURCES)):
             print("Source check",key,feed["status"],len(feed["rows"]),feed.get("failed",[]),
-                  feed.get("latest"),repr(feed["rows"][:1])[:350],flush=True)
+                  feed.get("latest"),sum("image" in r for r in feed["rows"]),"verified images",flush=True)
+            if key=="grain":
+                print("Wheat destinations",sum(r["food"]=="wheat" for r in feed["rows"]),
+                      "Bangladesh",[(r["period"],r["series"][r["period"]]) for r in feed["rows"]
+                                    if r["iso"]=="BGD" and r["food"]=="wheat"],flush=True)
 
-    # Inspect the public map catalogue and provider availability.
-    import httpx
-    def quick(item):
-        name,url=item
-        try:
-            res=httpx.get(url,timeout=24,follow_redirects=True)
-            info=str(res.status_code)
-            if name=="CA" and res.is_success:
-                r=list(csv_rows(res.content))
-                info=(set(x["Grain"] for x in r),r[-1],sum(x["Destination"]=="Bangladesh" for x in r))
-            if name=="ASI":
-                info=[l.strip()[:130] for l in res.text.splitlines() if re.search(r'(land==|land\s?=|a[1cC]1_s1|dekad_y_s1.*value=)',l)][:9]
-            if name=="ASIg":
-                info=[(t.get("value"),t.get_text(strip=True)[:17]) for t in BeautifulSoup(res.content,"html.parser").select("#dekad_y_s1 option,#dekad_d_s1 option")][:2]
-            if name=="GD":
-                info=re.findall(r"<gdacs:[^>]+>[^<]*",res.text)[:18]
-            if name in ("ASAP","Previous"):
-                info=(res.status_code,[l[:210] for l in res.text.splitlines() if "warnings_ts" in l or "wfs_warning" in l],res.text[:100])
-            if name=="sample":
-                info=res.text[:480]
-            return name,info,len(res.content),res.headers.get("content-type")
-        except Exception as e:return name,type(e).__name__
-    links={"CA":GRAIN+"csv/exports.csv","GD":"https://www.gdacs.org/xml/rss.xml","ASAP":JRC+"download.php",
-           "Previous":"https://mars.jrc.ec.europa.eu/asap/download.php",
-           "ASI":ASIS+"asis/index_1.jsp?lang=en","ASIg":ASIS+"asis/index_1.jsp?lang=en",
-           "C":ASIS+"asis/data/nrt/ASI/ot2634h_aC1_s1_g2.png",
-           "c":ASIS+"asis/data/nrt/ASI/ot2634h_ac1_s1_g2.png",
-           "sample":ASI_IMG+"/getSamples?geometry=-80.25%2C43.55&geometryType=esriGeometryPoint&sampleCount=1&outFields=Name&f=json"}
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        for result in pool.map(quick,links.items()):
-            print("Source check",repr(result)[:750],flush=True)
