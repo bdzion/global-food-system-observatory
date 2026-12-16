@@ -46,11 +46,16 @@ zero after years in the millions of tonnes. The site publishes no stock figure
 for those, says why on each page, and keeps stock cover off the front page
 rather than rank countries on a measure that cannot carry a league table.
 
+## Monitoring evidence and decisions
+
+Use [Trade and inputs](https://bdzion.github.io/global-food-system-observatory/#/watch?commodity=wheat&geo=BGD&section=supply) to compare a destination's Canadian grain shipments with separate evidence on crossings, fertilizer suppliers and trade notifications. [Markets and households](https://bdzion.github.io/global-food-system-observatory/#/watch?commodity=rice&geo=BGD&section=local) shows how an exchange rate affects a benchmark alongside market quotes and IPC assessment periods. [Weather](https://bdzion.github.io/global-food-system-observatory/#/watch?section=climate) separates seasonal cropland stress from rainfall and regional warnings.
+
+The [monitoring methods](docs/monitoring-evidence.md) describe coverage, attribution, failures, the three-month historical price test and the limits of a buyer's timing calculation. Each release records source status and dates. Missing data do not count as a reassuring observation.
+
 ## Where the figures come from
 
-The table lists some of the core sources. For the current release, check [Sources and methods](https://bdzion.github.io/global-food-system-observatory/#/how). The source register is in
-[`pipeline/config/sources.yml`](pipeline/config/sources.yml). The release build
-refuses to publish anything from a source whose licence has not been cleared.
+The table lists some of the core sources. For the current release, check [Sources and methods](https://bdzion.github.io/global-food-system-observatory/#/how). The core register is in
+[`pipeline/config/sources.yml`](pipeline/config/sources.yml). Additional feeds carry their own terms and attribution in [the monitoring module](pipeline/gfso/monitor.py) and the release files. The provider's terms apply to each extract.
 
 | What it tells us | Source | How often |
 | --- | --- | --- |
