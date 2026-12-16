@@ -19,6 +19,20 @@ POWER="https://power.larc.nasa.gov/api/temporal/monthly/point"
 RONI="https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"
 SEASONS="DJF JFM FMA MAM AMJ MJJ JJA JAS ASO SON OND NDJ".split()
 MARKETS={"BGD":"bangladesh","KEN":"kenya","NGA":"nigeria","PAK":"pakistan","UKR":"ukraine","ETH":"ethiopia"}
+# A geographically varied monitoring panel. Inclusion depends on actual retail
+# observations, verified publisher, CC attribution licence and product match.
+MARKETS.update({
+    "AFG":"afghanistan","BFA":"burkina-faso","BDI":"burundi","CMR":"cameroon",
+    "CAF":"central-african-republic","TCD":"chad","COL":"colombia",
+    "COD":"democratic-republic-of-the-congo","EGY":"egypt","GHA":"ghana",
+    "GTM":"guatemala","HTI":"haiti","HND":"honduras","IRQ":"iraq",
+    "JOR":"jordan","LBN":"lebanon","MDG":"madagascar","MWI":"malawi",
+    "MLI":"mali","MOZ":"mozambique","MMR":"myanmar","NPL":"nepal",
+    "NER":"niger","PHL":"philippines","RWA":"rwanda","SEN":"senegal",
+    "SOM":"somalia","SSD":"south-sudan","LKA":"sri-lanka","SDN":"sudan",
+    "SYR":"syrian-arab-republic","TZA":"united-republic-of-tanzania",
+    "UGA":"uganda","YEM":"yemen","ZMB":"zambia","ZWE":"zimbabwe",
+})
 # Explicit illustrative production-region points, not national means or field samples.
 SITES=[
     ("CAN","Southern Ontario",43.55,-80.25),("USA","Central Iowa",42.03,-93.62),
@@ -220,7 +234,7 @@ def wfp_country(item):
 
 def domestic():
     with ThreadPoolExecutor(max_workers=3) as pool: countries=list(pool.map(wfp_country,MARKETS.items()))
-    return {"name":"WFP market prices via HDX CKAN API","url":"https://data.humdata.org/visualization/wfp-food-price/","endpoint":HDX,"cadence":"Country-specific, generally monthly","status":"available" if any(c["status"]=="available" for c in countries) else "unavailable","countries":countries,"limitation":"Six purposively selected pilot countries. Actual retail quotations, original product variant, market, currency and unit; up to five recent market series per product per country. No national average, no currency conversion. Dataset-specific attribution licence checked before publication."}
+    return {"name":"WFP market prices via HDX CKAN API","url":"https://data.humdata.org/visualization/wfp-food-price/","endpoint":HDX,"cadence":"Country-specific, generally monthly","status":"available" if any(c["status"]=="available" for c in countries) else "unavailable","countries":countries,"limitation":"Selected markets in a country panel. Coverage varies by food and month. Actual retail quotations, original product variant, market, currency and unit; up to five recent market series per product per country. No national average, no currency conversion. Dataset-specific attribution licence checked before publication."}
 
 def gather():
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -228,6 +242,8 @@ def gather():
         return {"schema_version":SCHEMA_VERSION,"retrieved_at":core.iso(core.utc_now()),"enso":a.result(),"climate":b.result(),"domestic":c.result()}
 
 if __name__=="__main__":
+    from . import monitor
+    monitor.smoke()
     data=gather()
     for key in ("enso","climate","domestic"):
         section=data[key]
