@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { monthWords } from "../lib/format";
+import { priceAge } from "../lib/commodities";
 import { avoidable, breakEvenDelay, BAND_FACTOR, type Tonnes } from "../lib/avoidable";
 
 /* What waiting costs, and who pays it.
@@ -31,6 +33,7 @@ function signed(v: number): string {
 
 export function AvoidableLoss({
   productName,
+  benchmarkPeriod,
   benchmark,
   unit,
   early,
@@ -40,6 +43,7 @@ export function AvoidableLoss({
   months,
 }: {
   productName: string;
+  benchmarkPeriod?: string;
   benchmark: number | null;
   unit: string | null;
   early: Tonnes;
@@ -53,18 +57,13 @@ export function AvoidableLoss({
   const [shortfall, setShortfall] = useState<number | null>(null);
   const [readiness, setReadiness] = useState(20);
 
-  if (benchmark == null || !unit?.includes("tonne")) {
-    return (
-      <section className="visual-panel">
-        <h3>What waiting costs</h3>
-        <p>
-          We carry no international price for {productName.toLowerCase()} in
-          dollars per tonne, so this interruption can be measured in tonnes but
-          not in money. That is a gap in what is published, not a judgement
-          that the cost would be small.
-        </p>
-      </section>
-    );
+  if (!benchmarkPeriod || benchmark == null || !unit?.includes("tonne") || priceAge(benchmarkPeriod)!=="current") {
+    return <section className="visual-panel">
+      <h3>Cost comparison unavailable</h3>
+      <p>{benchmarkPeriod && benchmark!=null && unit?.includes("tonne")
+        ? "The last matching benchmark for "+productName.toLowerCase()+" is from "+monthWords(benchmarkPeriod)+". It is too old to use for this cost comparison."
+        : "This release has no matching price per tonne for "+productName.toLowerCase()+"."} You can still compare shipment gaps in tonnes.</p>
+    </section>;
   }
 
   const missCost = shortfall ?? benchmark * 2;
@@ -83,10 +82,9 @@ export function AvoidableLoss({
     <section className="visual-panel">
       <h3>What waiting costs, and who pays it</h3>
       <p>
-        Everything above is tonnes. Pricing the response needs four numbers.
-        One is observed: the world {productName.toLowerCase()} price, currently{" "}
-        {usd(benchmark)} a tonne. The other three are yours to set, and the
-        starting values below are illustrative rather than sourced.
+        We use the world {productName.toLowerCase()} benchmark for {monthWords(benchmarkPeriod)} of{" "}
+        {usd(benchmark)} per tonne. The premiums, cost of a shortfall and readiness costs below
+        are illustrative assumptions you can change.
       </p>
 
       <div className="assumption-grid">

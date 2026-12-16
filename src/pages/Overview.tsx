@@ -5,6 +5,7 @@ import { Icon } from "../components/Icon";
 import { PriceBoard } from "../components/PriceBoard";
 import { loadCommodityIndex, type CommodityRelease } from "../lib/commodities";
 import { metrics, type Metric } from "../lib/atlas";
+import { countryOptions } from "../lib/comparison";
 import { selection, choose } from "../lib/context";
 import { href, type Route } from "../lib/router";
 import type { Release } from "../lib/types";
@@ -24,12 +25,12 @@ export function Overview({ release, route }: { release: Release; route: Route })
   const products = data?.products ?? {};
   const commodity = Object.hasOwn(products, requested.commodity) ? requested.commodity : "wheat";
   const product = products[commodity];
-  const countries = Object.values(product?.countries ?? {}).sort((a,b) => a.name.localeCompare(b.name));
-  const geo = product && Object.hasOwn(product.countries, requested.geo) ? requested.geo : "global";
+  const countries = data ? countryOptions(data) : [];
+  const geo = countries.some(([id]) => id === requested.geo) ? requested.geo : "global";
+  const country = countries.find(([id]) => id === geo)?.[1];
   const metric = metrics.slice(0,4).find(m => m === route.query.get("measure")) ?? "imports_t";
   const pick = (food: string, country: string, measure: Metric = metric) => {
-    const available = Object.hasOwn(products[food].countries, country);
-    choose(route, { commodity: food, geo: available ? country : "global" }, {measure});
+    choose(route, { commodity: food, geo: country }, {measure});
   };
   const context = { commodity, geo };
   const indicators = href("commodities", undefined, { ...context, measure: metric });
@@ -50,9 +51,13 @@ export function Overview({ release, route }: { release: Release; route: Route })
           </select></label>
           <label>Country<select aria-label="Country" value={geo} onChange={e => pick(commodity,e.target.value)}>
             <option value="global">All countries</option>
-            {countries.map(c => <option value={c.iso3} key={c.iso3}>{c.name}</option>)}
+            {countries.map(([id,name]) => <option value={id} key={id}>{name}</option>)}
           </select></label>
         </div>}
+        {product && country && !product.countries[geo] && <p role="status" className="missing-note">
+          No annual figures for {product.name.toLowerCase()} in {country}.{" "}
+          <a href={href("commodities",undefined,{...context,view:"compare"})}>See foods with records in {country}</a>
+        </p>}
         <div className="start-links">
           <a className="primary" href={indicators}>Explore indicators <Icon name="arrow"/></a>
           {geo !== "global" ? <a href={href("briefs", undefined, context)}>Country brief</a>
@@ -60,8 +65,8 @@ export function Overview({ release, route }: { release: Release; route: Route })
         </div>
         {data && <small>{Object.keys(products).length} food products · {total} countries across all products</small>}
       </div>
-      {product ? <Atlas product={product} selected={geo} onSelect={id => pick(commodity,id)}
-        compact metric={metric} onMetric={m => pick(commodity,geo,m)}/> :
+      {product ? <Atlas product={product} selected={geo} selectedName={country} onSelect={id => pick(commodity,id)}
+        compact fullView={href("commodities",undefined,{...context,view:"map",measure:metric})} metric={metric} onMetric={m => pick(commodity,geo,m)}/> :
         <div className="atlas-placeholder" role="status">{failed
           ? "The trade map is unavailable for this release. The price series below are independent."
           : "Loading trade figures…"}</div>}
@@ -75,7 +80,7 @@ export function Overview({ release, route }: { release: Release; route: Route })
       </div>
       <div>
         <p>A buyer can still have other options. Grain in store, a second supplier or money to pay a higher price can cushion a disruption. We call these buffers.</p>
-        <a href={href("commodities",undefined,{...context,view:"compare"})}>Compare buffers across foods <Icon name="arrow"/></a>
+        <a href={href("commodities",undefined,{...context,view:"compare",scope:"world"})}>Compare buffers across foods <Icon name="arrow"/></a>
       </div>
     </section>
     <JourneyBoard query={new URLSearchParams(context)}/>

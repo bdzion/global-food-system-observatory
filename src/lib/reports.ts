@@ -34,3 +34,25 @@ export function reportWindow(
     publishers: new Set(reports.map(r => r.publisher).filter(Boolean)).size,
   };
 }
+
+// The directory covers a subset of countries. Link only to monitored areas.
+// FAO GIEWS directory checked on 16 December 2026.
+const giewsCountries = new Set((
+  "DZA EGY LBY MAR TUN BEN BFA CPV TCD CIV GMB GHA GIN GNB LBR MLI MRT NER NGA SEN SLE TGO "+
+  "CMR CAF COG COD GNQ GAB BDI DJI ERI ETH KEN RWA SOM SSD SDN UGA TZA AGO BWA SWZ LSO MDG MWI MUS MOZ NAM ZAF ZMB ZWE "+
+  "AFG BGD BTN KHM CHN PRK IND IDN LAO MYS MNG MMR NPL PAK PHL KOR LKA THA TLS VNM IRN IRQ JOR LBN SAU SYR TUR YEM "+
+  "ARM AZE GEO KAZ KGZ TJK TKM UZB CUB DOM HTI CRI SLV GTM HND MEX NIC PAN ARG BOL BRA CHL COL ECU GUY PRY PER URY VEN BLR MDA RUS UKR"
+).split(" "));
+
+export function giewsLink(geo?: string) {
+  const base = "https://www.fao.org/giews/countrybrief/";
+  return geo && giewsCountries.has(geo)
+    ? { country: true, url: base+"country.jsp?code="+geo }
+    : { country: false, url: base+"index.jsp" };
+}
+
+export function reportStatus(available: boolean, run: number, failed: number, matches: number) {
+  if (!available || run <= 0 || failed >= run) return "outage";
+  if (!matches) return "no-match";
+  return failed ? "partial" : "available";
+}

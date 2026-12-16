@@ -1,4 +1,5 @@
-import { monthWords } from "../lib/format";
+import { giewsLink } from "../lib/reports";
+import { dateWords, monthWords } from "../lib/format";
 import {useEffect,useState} from "react";
 import {hasFile,readVerified} from "../lib/data";
 import {href} from "../lib/router";
@@ -8,7 +9,7 @@ type Climate={status:string;period_start?:string;period_end?:string;countries:Re
 type Market={product:string;commodity:string;market:string;currency:string;unit:string;points:{period:string;value:number}[]};
 type Api={domestic:{countries:{iso3:string;status:string;series:Market[];url:string}[]};enso:{status:string;series:{period:string;value:number}[]};climate:{status:string;sites:{iso3:string;status:string}[]}};
 type Hazard={id:string;country:string;iso3:string[];event_type:string;start:string|null;end:string|null;modified:string|null;url:string};
-type Ext={fpi:{status:string};psd:{status:string};geoglam:{status:string};gdacs?:{status:string;events:Hazard[]}};
+type Ext={fpi:{status:string};psd:{status:string};geoglam:{status:string};gdacs?:{status:string;events:Hazard[];retrieved_at?:string}};
 type Valid={status:string;rows:{id:string;screen:{n:number;precision:number|null;recall:number|null}}[]};
 type Auth={usda:{status:string};hapi:{status:string}};
 const fmt=(v:number|null|undefined,d=1)=>v==null?"Unknown":new Intl.NumberFormat("en",{maximumFractionDigits:d}).format(v);
@@ -28,13 +29,15 @@ export function DecisionDesk({release,data,geo,commodity,country,mode}:{release:
  const hazards=(ext.value?.gdacs?.events||[]).filter(e=>e.iso3.includes(geo));
  const skill=price&&validation.value?.rows.find(v=>v.id===price.id);
  const selected=geo!=="global"&&!!p;
+ const gdacs = ext.value?.gdacs;
+ const hazardAvailable = gdacs?.status==="available";
  const cards=[
  {title:"Reliance on imports",value:row?fmt(row.gross_import_share_pct)+(row.gross_import_share_pct==null?"":"%"):"Unknown",date:row?String(row.year):"No aligned country-product record",detail:"Imports as a share of supply. "+(row?.supplier_hhi==null?"Supplier concentration is unknown.":"Supplier concentration was "+fmt(row.supplier_hhi,3)+" in "+(row.supplier_year??row.year)+". A value near 1 means most recorded purchases came from one supplier."),source:"FAOSTAT",url:"https://www.fao.org/faostat/en/"},
  {title:"Estimated months of stocks",value:row?fmt(row.estimated_cover_months)+(row.estimated_cover_months==null?"":" months"):"Unknown",date:row?String(row.year):"No country-product record",detail:row?.estimated_cover_months!=null?"Opening stocks in months of average supply. How much is available for release is unknown.":"No usable stock estimate for this food and country. We exclude fresh foods and animal products.",source:"FAOSTAT",url:"https://www.fao.org/faostat/en/"},
  {title:"Rainfall compared with normal",value:rainfall?fmt(rainfall.anomaly_mm)+" mm":"Unknown",date:rainfall?monthWords(climate.value?.period_start)+" to "+monthWords(climate.value?.period_end):"No country summary available",detail:rainfall?"Country estimate based on "+rainfall.valid_cells+(rainfall.valid_cells===1?" grid point.":" grid points.")+" It may differ from rainfall on farms.":"No local crop exposure inferred.",source:"NOAA GPCP",url:"https://psl.noaa.gov/data/gridded/data.gpcp.html"},
  {title:"Local retail price",value:last&&first?fmt(last.value)+" "+first.currency+"/"+first.unit:"Unknown",date:last?monthWords(last.period):"No local market figure for this food",detail:first?first.commodity+" · "+first.market+". Same-month annual change: "+(yoy==null?"unknown":fmt(yoy)+"%")+". One market series, not a national average.":"No substitute geography or product is used.",source:"WFP / HDX",url:market?.url||"https://data.humdata.org/visualization/wfp-food-price/"},
  {title:"International reference price",value:price?.latest_value!=null?fmt(price.latest_value)+" "+price.unit:"No matching figure",date:price?monthWords(price.latest_period):"World Bank monthly series",detail:price?price.climb_reading.words+" Local prices may differ.":"This release has no matching world price for the selected product. We keep other forms of the food separate.",source:"World Bank Pink Sheet",url:"https://www.worldbank.org/en/research/commodity-markets"},
- {title:"Reported hazards",value:ext.value?.gdacs?.status==="available"?String(hazards.length):"Unknown",date:"Retrieved event subset",detail:"Events are linked to the country, not necessarily farms. Zero reports does not prove there were no hazards.",source:"GDACS",url:"https://www.gdacs.org/"},
+ {title:"Reported hazards",value:hazardAvailable?String(hazards.length):ext.state==="loading"?"Loading…":"Unavailable",date:hazardAvailable&&gdacs?.retrieved_at?"Retrieved "+dateWords(gdacs.retrieved_at):"Release of "+dateWords(release.manifest.generated_at_utc),detail:hazardAvailable?"Country notifications may not concern farms. A zero means no match in this sample.":ext.state==="loading"?"Checking event records.":"No verified GDACS feed for this release. Check the source for current notifications.",source:"GDACS",url:"https://www.gdacs.org/"},
  ];
  const feeds=[
  ["FAOSTAT / World Bank core","published",release.manifest.generated_at_utc],
@@ -57,7 +60,7 @@ export function DecisionDesk({release,data,geo,commodity,country,mode}:{release:
  "Compare acting now, acting later and doing nothing. Consider costs, practicality and who might be left worse off."
  ];
  function download(){
-  const lines=["GLOBAL FOOD SYSTEM OBSERVATORY — UNREVIEWED DECISION BRIEF","Release: "+release.manifest.release_id,"Context: "+country+" / "+(p?.name||"All products"),"Generated locally: "+new Date().toISOString(),"",...cards.flatMap(c=>[c.title+": "+c.value,c.date||"",c.detail,c.source+" — "+c.url,""]),"REVIEW QUESTIONS",...questions.map((q,i)=>(i+1)+". "+q),"","Conditional research evidence, not a forecast, official warning or policy prescription.","Selected market series chosen by latest reported month; no cross-market averaging.","https://bdzion.github.io/global-food-system-observatory/"+href("briefs",undefined,{commodity,geo})];
+  const lines=["GLOBAL FOOD SYSTEM OBSERVATORY — UNREVIEWED DECISION BRIEF","Release: "+release.manifest.release_id,"Context: "+country+" / "+(p?.name||"All products"),"Generated locally: "+new Date().toISOString(),"",...cards.flatMap(c=>[c.title+": "+c.value,c.date||"",c.detail,c.source+" — "+c.url,""]),"ORIGINAL ASSESSMENTS","FAO GIEWS — "+giewsLink(geo).url,"ReliefWeb — https://reliefweb.int/updates","","REVIEW QUESTIONS",...questions.map((q,i)=>(i+1)+". "+q),"","Conditional research evidence, not a forecast, official warning or policy prescription.","Selected market series chosen by latest reported month; no cross-market averaging.","https://bdzion.github.io/global-food-system-observatory/"+href("briefs",undefined,{commodity,geo})];
   const u=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="gfso-brief-"+geo+"-"+commodity+"-"+release.manifest.release_id+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
  }
  return <section className="visual-panel decision-desk" aria-label="Integrated evidence and decisions">

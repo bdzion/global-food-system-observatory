@@ -66,6 +66,8 @@ export function SeriesChart({title,series,unit}: {title:string;series:{name:stri
   const observed=[...new Set(series.flatMap(s=>s.points.map(p=>p.period)))].sort();
   const monthly=observed.length>0&&observed.every(p=>/^\d{4}M\d{2}$/.test(p));
   const yearly=observed.length>0&&observed.every(p=>/^\d{4}$/.test(p));
+  const elapsed=observed.length>0&&observed.every(p=>/^\d{2}$/.test(p));
+  const periodName=(p:string)=>elapsed?"Month "+Number(p):monthWords(p);
   const idx=(p:string)=>monthly?Number(p.slice(0,4))*12+Number(p.slice(5))-1:Number(p);
   const periods=(monthly||yearly)&&idx(observed[observed.length-1])-idx(observed[0])<1000?Array.from({length:idx(observed[observed.length-1])-idx(observed[0])+1},(_,i)=>{const n=idx(observed[0])+i;return monthly?Math.floor(n/12)+"M"+String(n%12+1).padStart(2,"0"):String(n)}):observed;
   const values=series.flatMap(s=>s.points.map(p=>p.value)).filter((v):v is number=>v!=null&&Number.isFinite(v));
@@ -79,13 +81,13 @@ export function SeriesChart({title,series,unit}: {title:string;series:{name:stri
   return <section className="visual-panel"><h3>{title}</h3>
     <svg viewBox="0 0 650 215" className="evidence-chart" role="img" aria-label={title+"; "+unit+"; values also available in the tables"}>
       {ticks.map(v=><g key={v}><line x1="65" x2="620" y1={y(v)} y2={y(v)} stroke="var(--line)"/><text x="59" y={y(v)+4} textAnchor="end" fontSize="10" fill="currentColor">{new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(v)}</text></g>)}
-      {series.map((s,si)=>{const lookup=new Map(s.points.map(p=>[p.period,p.value]));let paths:string[]=[];let d="";periods.forEach((p,i)=>{const v=lookup.get(p);if(v==null||!Number.isFinite(v)){if(d)paths.push(d);d="";return;}d+=(d?" L":"M")+x(i)+","+y(v);});if(d)paths.push(d);return <g key={s.name}>{paths.map((path,i)=><path key={i} d={path} stroke={palette[si%palette.length]} strokeWidth="2.5" fill="none"/>)}{periods.map((p,i)=>{const v=lookup.get(p);return v==null?null:<circle key={p} cx={x(i)} cy={y(v)} r={p===chosen?4:2} fill={palette[si%palette.length]}><title>{s.name} · {monthWords(p)}: {val(v,unit)}</title></circle>})}</g>})}
+      {series.map((s,si)=>{const lookup=new Map(s.points.map(p=>[p.period,p.value]));let paths:string[]=[];let d="";periods.forEach((p,i)=>{const v=lookup.get(p);if(v==null||!Number.isFinite(v)){if(d)paths.push(d);d="";return;}d+=(d?" L":"M")+x(i)+","+y(v);});if(d)paths.push(d);return <g key={s.name}>{paths.map((path,i)=><path key={i} d={path} stroke={palette[si%palette.length]} strokeWidth="2.5" fill="none"/>)}{periods.map((p,i)=>{const v=lookup.get(p);return v==null?null:<circle key={p} cx={x(i)} cy={y(v)} r={p===chosen?4:2} fill={palette[si%palette.length]}><title>{s.name} · {periodName(p)} · {val(v,unit)}</title></circle>})}</g>})}
       {unit?<text x="65" y="18" fontSize="10" fill="currentColor" opacity="0.75">{unit}</text>:null}
-      {periods.map((p,i)=>(i===0||i===periods.length-1||i%Math.max(1,Math.ceil(periods.length/5))===0)?<text key={p} x={x(i)} y="202" textAnchor="middle" fontSize="10" fill="currentColor">{monthShort(p)}</text>:null)}
+      {periods.map((p,i)=>(i===0||i===periods.length-1||i%Math.max(1,Math.ceil(periods.length/5))===0)?<text key={p} x={x(i)} y="202" textAnchor="middle" fontSize="10" fill="currentColor">{elapsed ? "M"+Number(p) : monthShort(p)}</text>:null)}
     </svg>
     {series.length>1&&<div className="map-legend">{series.map((s,i)=><span key={s.name}><i style={{background:palette[i%palette.length]}}/>{s.name}</span>)}</div>}
-    <label>{yearly ? "Inspect year" : "Inspect month"}<select value={chosen} onChange={e=>setActive(e.target.value)}>{periods.map(p=><option key={p} value={p}>{monthWords(p)}</option>)}</select></label>
-    <p className="map-readout" aria-live="polite">{monthWords(chosen)}: {series.map(s=>s.name+" "+val(s.points.find(p=>p.period===chosen)?.value,unit)).join(" · ")}</p>
+    <label>{yearly ? "Inspect year" : "Inspect month"}<select value={chosen} onChange={e=>setActive(e.target.value)}>{periods.map(p=><option key={p} value={p}>{periodName(p)}</option>)}</select></label>
+    <p className="map-readout" aria-live="polite">{periodName(chosen)} · {series.map(s=>s.name+" "+val(s.points.find(p=>p.period===chosen)?.value,unit)).join(" · ")}</p>
   </section>;
 }
 

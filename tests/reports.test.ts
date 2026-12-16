@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { reportWindow } from "../src/lib/reports";
+import { reportWindow, giewsLink, reportStatus } from "../src/lib/reports";
 
 const r = (published: string, publisher = "FEWS NET") => ({ published, publisher });
 
@@ -44,5 +44,19 @@ describe("reportWindow", () => {
     expect(reportWindow(null)).toBeNull();
     expect(reportWindow([{ published: null }])).toBeNull();
     expect(reportWindow([{ published: "not-a-date" }])).toBeNull();
+  });
+});
+
+describe("report coverage", () => {
+  it("does not present a failed search as a quiet period", () => {
+    expect(reportStatus(false,5,5,0)).toBe("outage");
+    expect(reportStatus(true,5,0,0)).toBe("no-match");
+    expect(reportStatus(true,5,1,6)).toBe("partial");
+    expect(reportStatus(true,5,0,4)).toBe("available");
+  });
+  it("links unmonitored countries to the directory", () => {
+    expect(giewsLink("BGD").url).toContain("code=BGD");
+    expect(giewsLink("CAN").country).toBe(false);
+    expect(giewsLink("global").url).toContain("index.jsp");
   });
 });

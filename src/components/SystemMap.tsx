@@ -4,11 +4,11 @@ import { Icon } from "./Icon";
 import type { Selection } from "../lib/context";
 
 const stages=[
- ["Inputs","Seeds, fertilizer, fuel, water and feed make farming possible.","Input prices and water availability","Input deliveries and local farm costs","commodities"],
- ["Farms","Crops, livestock and fisheries supply food and raw materials.","Production, rainfall and crop reports","Local crop losses and animal disease","watch"],
- ["Storage and processing","Grain is stored or milled; fresh foods may need refrigeration.","Estimated grain stocks","Usable reserves, processing and refrigeration","commodities"],
- ["Trade and transport","Food moves between regions and countries by road, rail and sea.","Imports, exports and major suppliers","Current shipments and transport interruptions","commodities"],
- ["Markets and households","Local prices and household incomes determine what families can afford.","Food prices and diet affordability","Timely measures of household food insecurity","watch"]
+ ["Inputs","Seeds, fertilizer, fuel, water and feed make farming possible.","Energy and fertilizer prices","Water availability, input deliveries and local farm costs","commodities","view","prices"],
+ ["Farms","Crops, livestock and fisheries supply food and raw materials.","Rainfall and growing conditions","Local crop losses and animal disease","watch","section","climate"],
+ ["Storage and processing","Grain is stored or milled; fresh foods may need refrigeration.","Map of estimated stock cover","Usable reserves, processing and refrigeration","commodities","view","map"],
+ ["Trade and transport","Food moves between regions and countries by road, rail and sea.","Imports, exports and major suppliers","Current shipments and transport interruptions","commodities","view","trade"],
+ ["Markets and households","Local prices and household incomes determine what families can afford.","Local food prices and household budgets","Timely measures of household food insecurity","briefs","view","country"]
 ];
 
 const symbols = [
@@ -21,7 +21,10 @@ const symbols = [
 
 export function SystemMap({ context }: { context: Selection }) {
   const [step, setStep] = useState(0);
-  const [title, description, evidence, gap, page] = stages[step];
+  const [title, description, evidence, gap, page, parameter, target] = stages[step];
+  const destination: Record<string,string> = { ...context };
+  if (page !== "briefs") destination[parameter] = target;
+  if (target === "map") destination.measure = "estimated_cover_months";
   return <section className="supply-chain">
     <ol aria-label="Follow a food through the system">
       {stages.map(([name],i) => <li key={name}>
@@ -34,7 +37,7 @@ export function SystemMap({ context }: { context: Selection }) {
     </ol>
     <div className="chain-detail" aria-live="polite">
       <div><h2>{title}</h2><p>{description}</p></div>
-      <div><strong>What we can examine</strong><p><a href={href(page,undefined,context)}>{evidence} <Icon name="arrow"/></a></p></div>
+      <div><strong>What we can examine</strong><p><a href={href(page,undefined,destination)}>{evidence} <Icon name="arrow"/></a></p></div>
       <div><strong>What still needs checking</strong><p>{gap}</p></div>
     </div>
     <p className="figure-note">This is a simplified path. Imported food can enter at several stages. The arrows indicate sequence only.</p>

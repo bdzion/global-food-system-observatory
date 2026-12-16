@@ -22,6 +22,7 @@ export function BufferMatrix({ manifest, foods, onPick, current }: {
   const [products, setProducts] = useState<Record<string,Product>>({});
   // The compact index has bilateral coverage, not individual supplier shares.
   // Fetch details only when a reader opens this comparison.
+  const [rowIndex,setRowIndex] = useState(0);
   const ids = foods.map(f => f.id).join(",");
   useEffect(() => {
     let cancelled = false;
@@ -41,13 +42,28 @@ export function BufferMatrix({ manifest, foods, onPick, current }: {
 
   return (
     <section className="matrix" aria-labelledby="matrix-h">
-      <h2 id="matrix-h">The buffers, food by food</h2>
+      <h3 id="matrix-h">Global trade and stocks</h3>
       <p>
-        Compare individual measures across foods. Select a food to see its trade figures.
-        Shading marks the thinner third in each row, including ties at the cut-off.
+        Select a food to inspect its trade figures. Use the food selector above to include another product.
+        Shading marks the third with thinner buffers for each measure, including ties.
       </p>
       {unavailable.length > 0 && <p role="alert">Records unavailable for {unavailable.map(f => f.name).join(", ")}.</p>}
-      <div className="table-wrap" tabIndex={0}>
+      <div className="matrix-phone">
+        <label>Global measure<select value={rowIndex} onChange={e=>setRowIndex(Number(e.target.value))}>
+          {rows.map((r,i)=><option key={r.id} value={i}>{r.buffer}</option>)}
+        </select></label>
+        <p>{rows[rowIndex].asks}. {rows[rowIndex].thinWhen}</p>
+        {foods.map(f=>{
+          const cell=rows[rowIndex].cells[f.id];
+          const max = Math.max(0,...Object.values(rows[rowIndex].cells).map(c=>c.n??0));
+          return <button key={f.id} className={"compare-row"+(cell.thin?" is-thin":"")} onClick={()=>onPick?.(f.id)}>
+            <span>{f.name} <small>{products[f.id].year}</small></span>
+            <span className="compare-track" aria-hidden="true"><i style={{width:(max ? 100*(cell.n??0)/max : 0)+"%"}}/></span>
+            <strong>{cell.value??"No figure"}{cell.thin&&<span className="sr-only"> · Thinner third</span>}</strong>
+          </button>
+        })}
+      </div>
+      <div className="table-wrap matrix-wide" tabIndex={0}>
         <table className="commodity-table matrix-table">
           <caption className="sr-only">
             Buffers by food. Each row states what it measures and which

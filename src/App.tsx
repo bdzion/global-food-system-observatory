@@ -27,6 +27,12 @@ export function App() {
   const route = useRoute();
   const [menu, setMenu] = useState(false);
   const context = selection(route.query);
+  const countryProfile = (route.page==="country" || route.page==="countries") && route.id;
+  if (countryProfile) {
+    context.commodity="wheat";
+    if (/^[a-z]{3}$/i.test(countryProfile)) context.geo=countryProfile.toUpperCase();
+  }
+  if (["commodities","stress","home"].includes(route.page) && context.commodity==="all") context.commodity="wheat";
   const to = (page: string) => href(page, undefined, { ...context });
   useEffect(() => { setMenu(false); }, [route.page]);
   const [state, setState] = useState<LoadState>({ status: "loading" });
@@ -144,8 +150,8 @@ export function App() {
             {current === "countries" && !route.id ? (
               <Countries release={state.release} />
             ) : null}
-            {route.page === "country" && route.id ? (
-              <CountryPage release={state.release} iso={route.id.toUpperCase()} />
+            {countryProfile ? (
+              <CountryPage release={state.release} iso={countryProfile.toUpperCase()} />
             ) : null}
             {current === "chain" ? <ChainPage release={state.release} /> : null}
             {current === "what-if" ? (

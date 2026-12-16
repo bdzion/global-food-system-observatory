@@ -24,7 +24,7 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  const [data,setData]=useState<CommodityRelease|null>(null);
  const [context,setContext]=useState<Context|null>(null);
  const [error,setError]=useState("");
- const { geo, commodity } = selection(route.query);
+ const { geo: requestedGeo, commodity } = selection(route.query);
  const sections = { prices: "Prices", climate: "Weather", reports: "Reports and hazards", gaps: "Coverage gaps" };
  const section = route.query.get("section") || "prices";
  const panel = Object.hasOwn(sections,section) ? section : "prices";
@@ -34,6 +34,7 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  const names:Record<string,string>=data?.country_names||Object.fromEntries(Object.values(data?.products||{}).flatMap(p=>Object.values(p.countries).map(r=>[r.iso3,r.name])));
  const products=data?.products||{};
  const selected=commodity==="all"||Object.hasOwn(products,commodity)?commodity:"all";
+ const geo = !data || requestedGeo==="global" || Object.hasOwn(names,requestedGeo) ? requestedGeo : "global";
  const country=geo==="global"?"Global":names[geo]||geo;
  const benchmark=selected==="all"?undefined:products[selected]?.price?.id;
  // Shared with the overview so the two pages cannot report different counts.
@@ -62,7 +63,7 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  {data && <div className="picker-dock">
   <div className="commodity-filter"><label>Food product<select aria-label="Commodity" value={selected} onChange={e=>change(e.target.value,geo)}><option value="all">All products</option>{Object.entries(products).map(([id,p])=><option value={id} key={id}>{p.name}</option>)}</select></label><label>Country<select aria-label="Country" value={geo} onChange={e=>change(selected,e.target.value)}><option value="global">Global</option>{Object.entries(names).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label></div>
   <ViewStatus
-    view={{commodity, geo}}
+    view={{commodity:selected, geo}}
     names={{product:selected==="all"?"All products":(products[selected]?.name ?? selected), country}}
   />
   </div>}
@@ -80,14 +81,15 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  {mode==="briefs"&&geo!=="global"&&selected!=="all"&&data&&<DecisionDesk release={release} data={data} geo={geo} commodity={selected} country={country} mode={mode}/>}
  {mode==="watch" && panel==="prices" && <>
  <h2>What has changed on world markets?</h2>
- <p className="figure-note">The food selection filters benchmarks. Energy and fertilizer are shared inputs. The country selection applies to local evidence below.</p>
+ <p className="figure-note">Energy and fertilizer prices apply across foods. Country selections affect local evidence only.</p>
+ {selected!=="all" && !benchmark && data && <p className="missing-note">There is no matching world price for {products[selected]?.name.toLowerCase()} in this release. The prices below cover energy and fertilizer.</p>}
  <p>{eligible.length === 1 ? "One international price is recent enough to assess." : eligible.length + " international prices are recent enough to assess."} {!eligible.length?"":signals.length===0?"None of them has moved unusually.":signals.length===1?"One of them has moved more than it usually does.":"Of these, "+signals.length+" have moved more than they usually do."} {old.length>0&&<>{old.length===1?"One other price is":old.length+" other prices are"} too old to judge, and {old.length===1?"is":"are"} left out.</>}</p>
  {eligible.length===0?<p>No recent prices for this selection.</p>:signals.length===0?<p>These international prices are within their usual range of change. Other prices and hazards may be missing.</p>:<div className="visual-grid">{signals.slice(0,signals.length).map(p=>{
    const input=["urea_price","dap_price","potash_price","oil_price","gas_price"].includes(p.id);
    const rising=p.climb_reading.state!=="falling";
-   return <article className="visual-panel" key={p.id}><p className="commodity-kicker">{rising?"Rising unusually fast":"Falling unusually fast"}</p><h3>{p.plain_name}</h3><strong className="commodity-value">{fmt(p.latest_value)} {p.unit}</strong><p>{monthWords(p.latest_period)} · {p.change_over_year_pct==null?"change over a year not available":(p.change_over_year_pct>0?"up ":"down ")+fmt(Math.abs(p.change_over_year_pct))+"% on a year earlier"}</p><p><strong>Why it matters:</strong> {input?"Farm and transport costs may change. How much and how soon depends on local prices and contracts.":"This may put pressure on buyers but does not show what families pay or how much food is available."}</p><p><strong>What to check:</strong> {input?"Check input costs, when contracts expire and whether other suppliers are available before planting.":"Check local prices, reliance on affected suppliers and usable stocks before changing purchasing or food assistance."}</p><p className="figure-note">These figures do not establish a deadline for action. <a href="https://www.worldbank.org/en/research/commodity-markets">World Bank benchmark source</a> · <a href={link("commodities")}>Check import reliance</a> · <a href={link("stress")}>Try a possible interruption</a></p></article>;
+   return <article className="visual-panel" key={p.id}><p className="commodity-kicker">{rising?"Rising unusually fast":"Falling unusually fast"}</p><h3>{p.plain_name}</h3><strong className="commodity-value">{fmt(p.latest_value)} {p.unit}</strong><p>{monthWords(p.latest_period)} · {p.change_over_year_pct==null?"change over a year not available":p.change_over_year_pct===0?"unchanged from a year earlier":(p.change_over_year_pct>0?"up ":"down ")+fmt(Math.abs(p.change_over_year_pct))+"% on a year earlier"}</p><p><strong>Why it matters:</strong> {input?"Farm and transport costs may change. How much and how soon depends on local prices and contracts.":"This may put pressure on buyers but does not show what families pay or how much food is available."}</p><p><strong>What to check:</strong> {input?"Check input costs, when contracts expire and whether other suppliers are available before planting.":"Check local prices, reliance on affected suppliers and usable stocks before changing purchasing or food assistance."}</p><p className="figure-note">These figures do not establish a deadline for action. <a href="https://www.worldbank.org/en/research/commodity-markets">World Bank benchmark source</a> · <a href={link("commodities")}>Check import reliance</a> · <a href={link("stress")}>Try a possible interruption</a></p></article>;
  })}</div>}
- {<details className="visual-panel"><summary>Older prices not used to assess recent changes ({old.length})</summary><ul>{old.map(p=><li key={p.id}>{p.plain_name}: last reading {monthWords(p.latest_period)}</li>)}</ul></details>}
+ {old.length>0&&<details className="visual-panel"><summary>Older prices not used to assess recent changes ({old.length})</summary><ul>{old.map(p=><li key={p.id}>{p.plain_name}: last reading {monthWords(p.latest_period)}</li>)}</ul></details>}
  {eligible.length>0&&<SeriesChart title="Selected international benchmarks over time" unit="100 = that price at the start of the series" series={[...signals, ...eligible.filter(p => !signals.includes(p))].slice(0,4).map(p=>{const base=p.history.find(v=>v.value>0)?.value;return {name:p.plain_name,points:p.history.map(v=>({period:v.period,value:base?v.value/base*100:null}))}})}/>}
  <details className="fold"><summary>All recent benchmarks for this selection ({eligible.length})</summary>
    <div className="commodity-table" tabIndex={0}>
@@ -101,7 +103,7 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  {geo!=="global" && selected!=="all" && mode==="watch" && panel==="prices" && <p><a href={link("briefs",selected,geo)}>Check local prices, imports and stocks in {country} →</a></p>}
  {geo!=="global"&&selected==="all"&&(mode==="briefs" || (mode==="watch" && panel==="prices"))&&<section className="visual-panel"><h2>Imports and stocks in {country}</h2><p>Compare one measure at a time. Import share can exceed 100% when a country sells food on to other buyers. Supplier concentration runs from 0 to 1, with higher values indicating fewer dominant suppliers.</p><label>Compare indicator<select value={metric} onChange={e=>setMetric(e.target.value as typeof metric)}><option value="gross_import_share_pct">Imports as share of available supply (%)</option><option value="supplier_hhi">Reliance on a few suppliers (HHI)</option><option value="imports_t">Imports (t)</option></select></label><RankedBars title="Up to 12 foods with the highest reported values" unit={metric==="imports_t"?"t":metric==="supplier_hhi"?"":"%"} rows={countryRows.filter(x=>x.r[metric]!=null).sort((a,b)=>b.r[metric]!-a.r[metric]!).slice(0,12).map(x=>({id:x.id,name:x.name+" · "+(metric==="supplier_hhi"?x.r.supplier_year??x.year:x.year),value:x.r[metric]!}))} onSelect={id=>change(id,geo)}/><div className="commodity-table" tabIndex={0}><table><caption>Annual figures for {country} by food</caption><thead><tr><th>Product</th><th>Year</th><th>Imports (t)</th><th>Gross share (%)</th><th>Supplier concentration (0–1)</th><th>Stock cover (months)</th></tr></thead><tbody>{countryRows.map(x=><tr key={x.id}><th scope="row"><a href={link("commodities",x.id)}>{x.name}</a></th><td>{x.year}</td><td>{fmt(x.r.imports_t)}</td><td>{fmt(x.r.gross_import_share_pct)}</td><td>{x.r.supplier_hhi==null ? "Unknown" : <>{x.r.supplier_hhi.toFixed(3)}{x.r.supplier_year && x.r.supplier_year!==x.year ? " ("+x.r.supplier_year+")" : ""}</>}</td><td>{fmt(x.r.estimated_cover_months)}</td></tr>)}</tbody></table></div></section>}
  {mode==="briefs" && geo!=="global" && <>
- <details className="fold"><summary>Household budgets and affordability</summary><HouseholdBuffer geo={geo}/></details>
+ <details className="fold"><summary>Household budgets and affordability</summary><HouseholdBuffer geo={geo} country={country} manifest={release.manifest}/></details>
  <details className="fold"><summary>Environment, nutrition and infrastructure</summary>
  {mode==="briefs"&&<section className="visual-panel"><p>Country context, not live crop conditions. Water stress is not drought; electricity access is not cold-chain capacity. Latest available observation per indicator, with its own year.</p>{!context?<p>Additional context has not been published in this snapshot.</p>:geo==="global"?<p>Select a country to examine structural indicators. {Object.values(context.indicators).filter(i=>i.status==="available").length} indicator feeds contain records.</p>:<div className="visual-grid">{Object.values(context.indicators).map(i=>{const v=i.records[geo];return <article className="source-tile" key={i.code}><h3>{i.label}</h3><strong>{v?fmt(v.value)+" "+i.unit:"Unknown"}</strong><p>{v?"Observation year "+v.year:i.status}</p><p className="figure-note">{i.limitation} <a href={i.url}>Source & definition</a></p></article>})}</div>}</section>}
  </details>
@@ -111,9 +113,9 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  </details>
  </>}
  {mode === "watch" && panel === "climate" && <>
-   <p className="scope">Worldwide conditions · The Pacific index is shared across foods and countries.</p>
-   <EnsoStatus release={release}/>
-   <SpatialEvidence release={release} geo={geo}/>
+   <p className="scope">Rainfall is a geographic observation. It applies across foods and may differ from conditions in a specific growing region.</p>
+   <SpatialEvidence release={release} geo={geo} onCountry={id=>change(selected,id)} allowed={names}/>
+   <EnsoStatus release={release} context={{commodity:selected,geo}}/>
  </>}
  {mode === "watch" && panel === "reports" && <>
    <ReportStream release={release} geo={geo} countryName={country} limit={8}/>

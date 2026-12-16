@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Release } from "../lib/types";
 import { hasFile, readVerified } from "../lib/data";
-import { ageWords, dateWords } from "../lib/format";
+import { giewsLink, reportStatus } from "../lib/reports";
+import { dateWords } from "../lib/format";
 
 /* What other organizations are reporting now.
  *
@@ -74,7 +75,14 @@ export function ReportStream({
   const forCountry = Boolean(geo && geo !== "global");
   const heading = forCountry
     ? `What others are reporting about ${countryName || "this country"}`
-    : "What others are reporting this week";
+    : "Food and agriculture reports";
+  const link = giewsLink(geo);
+  const direct = <nav className="source-options" aria-label="External assessments">
+    <a href={link.url}>{link.country ? "FAO country brief for "+(countryName||geo) : "FAO country briefs"} ↗</a>
+    <a href="https://reliefweb.int/updates">ReliefWeb updates ↗</a>
+    <a href="https://fews.net/">FEWS NET outlooks ↗</a>
+    <a href="https://www.ipcinfo.org/ipc-country-analysis/en/">IPC country analyses ↗</a>
+  </nav>;
 
   if (!data) {
     return (
@@ -85,8 +93,9 @@ export function ReportStream({
             ? "These reports could not be loaded: " + error
             : hasFile(release.manifest, FILE)
               ? "Loading reports…"
-              : "This snapshot was published before this panel existed, so it carries no reports."}
+              : "This release does not include reports."}
         </p>
+        {(error || !hasFile(release.manifest,FILE)) && direct}
       </section>
     );
   }
@@ -95,6 +104,19 @@ export function ReportStream({
   const all = forCountry
     ? data.reports.filter((r) => r.iso3.includes(geo as string))
     : data.reports;
+
+  const state = reportStatus(data.available, data.queries_run, data.queries_failed.length, all.length);
+  if (state === "outage" || state === "no-match") return (
+    <section className="visual-panel">
+      <h2>{heading}</h2>
+      {state==="outage" ? <p role="status"><strong>Report feed unavailable.</strong> The {dateWords(data.fetched_at)} release could not retrieve the ReliefWeb reports.
+        We cannot tell from this search whether any reports were published{forCountry ? " for "+countryName : ""}.</p>
+        : <p role="status">No matching reports in this selection of {data.reports.length} items retrieved on {dateWords(data.fetched_at)}.
+          {data.queries_failed.length>0 && " Some searches failed."} Other reports may exist.</p>}
+      <p className="figure-note">Check the original sources for current assessments. Dates and coverage vary by publisher.</p>
+      {direct}
+    </section>
+  );
 
   // Put the named early-warning products first when nothing is filtered, since
   // those are the ones a reader is most likely to be asked about by name.
@@ -109,29 +131,9 @@ export function ReportStream({
   return (
     <section className="visual-panel">
       <h2>{heading}</h2>
-      <p>
-        These are assessments published by other organizations, not by us. We
-        list the title and link to the original; we do not reproduce the
-        reports. A report appearing here is not a warning, and nothing
-        appearing here is not reassurance.
-      </p>
-
-      {data.queries_failed.length > 0 && (
-        <p className="figure-note">
-          {data.queries_failed.length} of {data.queries_run} searches did not
-          return when this snapshot was built, so this list may be shorter than
-          usual.
-        </p>
-      )}
-
-      {ordered.length === 0 ? (
-        <p className="reader-explainer">
-          {forCountry
-            ? `Nothing about ${countryName || "this country"} appeared in the food and agriculture reports we searched when this snapshot was built. That means no organization filed one under this country in that window, which is not the same as nothing happening.`
-            : "No reports came back when this snapshot was built."}
-        </p>
-      ) : (
-        <>
+      <p>These links lead to assessments from the publishing organizations. The list covers only a sample of food and agriculture reports.</p>
+      {state === "partial" && <p role="status">{data.queries_failed.length} of {data.queries_run} searches failed. Additional reports may exist.</p>}
+      {stale && <p className="missing-note">The newest report was already more than {data.stale_after_days} days old at the time of collection.</p>}
           <ol className="report-stream">
             {shown.map((r) => (
               <li key={r.url}>
@@ -161,22 +163,9 @@ export function ReportStream({
               </button>
             </p>
           )}
-        </>
-      )}
-
-      <p className="figure-note">
-        Collected from {data.source.provider}&apos;s {data.source.dataset}, which
-        carries the published output of several thousand organizations,
-        including the Famine Early Warning Systems Network, the Integrated Food
-        Security Phase Classification, FAO and the World Food Programme.
-        Searched for food and agriculture reports only.{" "}
-        {data.newest_published
-          ? `Newest report ${dateWords(data.newest_published)}, ${ageWords(data.age_days)}.`
-          : ""}{" "}
-        {stale
-          ? "That is older than this feed usually runs, which may mean the feed rather than the food system has gone quiet."
-          : ""}
-      </p>
+      <p className="figure-note">Collected through ReliefWeb on {dateWords(data.fetched_at)}.
+        {ordered[0]?.published && <> Latest matching publication on {dateWords([...ordered].sort((a,b)=>(b.published||"").localeCompare(a.published||""))[0].published)}.</>}</p>
+      {direct}
     </section>
   );
 }

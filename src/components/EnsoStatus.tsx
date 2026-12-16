@@ -1,3 +1,4 @@
+import { href } from "../lib/router";
 import { useEffect, useState } from "react";
 import type { Release } from "../lib/types";
 import { hasFile, readVerified } from "../lib/data";
@@ -79,7 +80,7 @@ function Trajectory({ series }: { series: Reading[] }) {
   );
 }
 
-export function EnsoStatus({ release, compact = false }: { release: Release; compact?: boolean }) {
+export function EnsoStatus({ release, compact = false, context }: { release: Release; compact?: boolean; context?: Record<string,string> }) {
   const [data, setData] = useState<Payload | null>(null);
 
   useEffect(() => {
@@ -110,8 +111,8 @@ export function EnsoStatus({ release, compact = false }: { release: Release; com
         <span>
           {s.phase === "neutral"
             ? "The Pacific is in neither El Niño nor La Niña."
-            : `${PHASE_WORDS[s.phase]}${s.episode ? ", now a declared episode" : " conditions"}, ${s.run} three-month period${s.run === 1 ? "" : "s"} running. `}
-          <a href="#/watch">What this does and does not tell you</a>
+            : `${PHASE_WORDS[s.phase]}${s.episode ? ", meeting the duration threshold" : " conditions"}, ${s.run} three-month period${s.run === 1 ? "" : "s"} running. `}
+          <a href={href("watch",undefined,{...context,section:"climate"})}>Read the weather evidence</a>
         </span>
       </article>
     );
@@ -217,7 +218,7 @@ export function EnsoStatus({ release, compact = false }: { release: Release; com
           It is which importers are leaning on a single supplier, how much is
           held in store, and whether a safety net can move before a harvest
           fails. Those are the figures on{" "}
-          <a href="#/commodities">the indicators page</a>, and a Pacific
+          <a href={href("commodities",undefined,context)}>the indicators page</a>, and a Pacific
           warning is worth acting on through them.
         </p>
         <p className="figure-note">
@@ -227,7 +228,7 @@ export function EnsoStatus({ release, compact = false }: { release: Release; com
           no production loss is inferred from the index. For how crops
           currently look in each growing region, the Group on Earth
           Observations crop monitor is linked from{" "}
-          <a href="#/watch">the threats page</a>.
+          <a href={href("watch",undefined,{...context,section:"reports"})}>reports and hazards</a>.
         </p>
         <p className="figure-note">
           Global yield effects: Iizumi and others, “Impacts of El Niño

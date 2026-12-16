@@ -16,22 +16,32 @@ function useEvidence<T>(release:Release,name:string){
  return {value,error};
 }
 const colors=["#9c421f","#d58a53","#f4d9af","#f4f3ed","#c5e3e9","#64a7bd","#245c84"];
-export function SpatialEvidence({release,geo}:{release:Release;geo:string}){
+export function SpatialEvidence({release,geo,onCountry,allowed}:{release:Release;geo:string;onCountry:(id:string)=>void;allowed:Record<string,string>}){
  const {value:s,error}=useEvidence<Spatial>(release,"spatial-evidence.json");
  const [metric,setMetric]=useState<"anomaly_mm"|"anomaly_pct">("anomaly_pct"),[focus,setFocus]=useState(""),[geometry,setGeometry]=useState<Geometry|null>(null);
  useEffect(()=>{let stop=false;fetch(import.meta.env.BASE_URL+"world-paths.json").then(r=>r.json()).then(g=>{if(!stop)setGeometry(g)}).catch(()=>{});return()=>{stop=true}},[]);
  const limit=metric==="anomaly_pct"?[ -50,-25,-10,10,25,50 ]:[-150,-75,-25,25,75,150];
  const color=(v:number|null)=>v==null?"#a8adb5":colors[limit.findIndex(t=>v<t)<0?6:limit.findIndex(t=>v<t)];
- const country=s?.countries[geo], active=s?.countries[focus||geo];
+ const current=focus||geo, active=s?.countries[current];
+ const selectCountry=(id:string)=>{
+   if (id && !Object.hasOwn(allowed,id)) setFocus(id);
+   else { setFocus(""); onCountry(id || "global"); }
+ };
  useEffect(()=>setFocus(""),[geo]);
  const grid=s?.[metric];const lat=s?.latitude,lon=s?.longitude;
  const pathsByColor:Record<string,string[]>={};if(grid&&lat&&lon)grid.forEach((row,i)=>row.forEach((v,j)=>{const c=color(v),x=(lon[j]+180-1.25)*1000/360,y=(90-lat[i]-1.25)*1000/360,w=1000*2.5/360+.15;(pathsByColor[c]??=[]).push(`M${x.toFixed(2)},${y.toFixed(2)}h${w.toFixed(2)}v${w.toFixed(2)}h-${w.toFixed(2)}Z`)}));
  return <section className="visual-panel"><p className="commodity-kicker">Rainfall around the world</p><h2>Rainfall over the last three reported months</h2>
  {!s||s.status!=="available"?<p>{error||(!s?(hasFile(release.manifest,"spatial-evidence.json")?"Loading validated global grid…":"Global grid not present in this data release."):"Provider grid unavailable; no anomaly is inferred.")}</p>:<><p>{monthWords(s.period_start)}–{monthWords(s.period_end)} compared with 1991–2020 · {s.valid_cells?.toLocaleString()} valid grid cells · <a href={s.url}>{s.source}</a></p><label>Map indicator<select value={metric} onChange={e=>setMetric(e.target.value as typeof metric)}><option value="anomaly_pct">Percentage above or below normal</option><option value="anomaly_mm">Difference from normal (mm)</option></select></label>
- {grid&&lat&&lon&&<svg viewBox="0 0 1000 500" className="evidence-map" role="img" aria-label="Global three-month precipitation departure from historical normal"><g>{Object.entries(pathsByColor).map(([c,paths])=><path key={c} d={paths.join("")} fill={c}/>)}</g>{geometry&&<g transform="translate(0 16.667)" pointerEvents="none">{geometry.countries.map(c=><path key={c.iso3} d={c.d} fill="none" stroke="#263442" strokeOpacity=".55" strokeWidth=".65"/>)}</g>}</svg>}
+ {grid&&lat&&lon&&<svg viewBox="0 0 1000 500" className="evidence-map" role="img" aria-label="Global three-month precipitation departure from historical normal"><g>{Object.entries(pathsByColor).map(([c,paths])=><path key={c} d={paths.join("")} fill={c}/>)}</g>{geometry&&<g transform="translate(0 16.667)">{geometry.countries.map((c,i)=><path key={c.iso3+i} d={c.d} fill="transparent"
+   stroke={current===c.iso3?"#10292e":"#263442"} strokeOpacity={current===c.iso3?1:.55}
+   strokeWidth={current===c.iso3?2.5:.65} className={s.countries[c.iso3]?"rain-country":""}
+   onClick={()=>{if(s.countries[c.iso3]) selectCountry(c.iso3);}}>
+   <title>{c.name} · {s.countries[c.iso3]?.[metric]!=null?fmt(s.countries[c.iso3][metric])+(metric==="anomaly_pct"?"%":" mm"):"No figure"}</title>
+   </path>)}</g>}</svg>}
  <div className="map-legend">{colors.map((c,i)=><span key={c}><i style={{background:c}}/>{i===0?"< "+limit[0]:i===6?"≥ "+limit[5]:limit[i-1]+" to "+limit[i]} {metric==="anomaly_pct"?"%":"mm"}</span>)}<span><i style={{background:"#a8adb5"}}/>Unknown</span></div>
- <p>{Object.keys(s.countries).length} approximate country summaries. Select a country to inspect; small or incompletely covered areas are withheld.</p><label>Choose a country<select value={focus|| (country?geo:"")} onChange={e=>setFocus(e.target.value)}><option value="">Select country</option>{Object.entries(s.countries).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([k,c])=><option key={k} value={k}>{c.name}</option>)}</select></label>
- {active?<div className="visual-grid">{[["Three-month precipitation",fmt(active.total_mm)+" mm"],["Historical normal",fmt(active.normal_mm)+" mm"],["Difference",fmt(active.anomaly_mm)+" mm"],["Relative departure",fmt(active.anomaly_pct)+(active.anomaly_pct==null?"":"%")]].map(([l,v])=><article className="source-tile" key={l}><h3>{l}</h3><strong>{v}</strong></article>)}</div>:geo!=="global"?<p>No eligible country summary for this geography.</p>:null}{active&&<p className="figure-note">{active.valid_cells} of {active.cells} grid centres valid; weighted coverage {fmt(active.coverage*100)}%.</p>}
+ <p>{Object.keys(s.countries).length} country summaries. Choose a country on the map or in the list. Some countries have too few grid points for an estimate.</p><label>Choose a country<select value={active ? current : ""} onChange={e=>selectCountry(e.target.value)}><option value="">All countries</option>{Object.entries(s.countries).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([k,c])=><option key={k} value={k}>{c.name}</option>)}</select></label>
+ {active&&<><h3 aria-live="polite">Rainfall in {active.name}</h3>{focus&&<p className="missing-note">This area has a rainfall summary only. The other sections keep your previous selection.</p>}</>}
+ {active?<div className="visual-grid">{[["Three-month precipitation",fmt(active.total_mm)+" mm"],["Historical normal",fmt(active.normal_mm)+" mm"],["Difference",fmt(active.anomaly_mm)+" mm"],["Relative departure",fmt(active.anomaly_pct)+(active.anomaly_pct==null?"":"%")]].map(([l,v])=><article className="source-tile" key={l}><h3>{l}</h3><strong>{v}</strong></article>)}</div>:geo!=="global"?<p className="missing-note">No rainfall summary for {allowed[geo]??geo} in this release.</p>:null}{active&&<p className="figure-note">{active.valid_cells} of {active.cells} grid centres valid; weighted coverage {fmt(active.coverage*100)}%.</p>}
  <p className="figure-note">{s.limitation} Check local crop conditions, crop calendars, soil moisture and irrigation before inferring agricultural effects.</p></>}
  </section>;
 }

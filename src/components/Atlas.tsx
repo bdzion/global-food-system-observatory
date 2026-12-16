@@ -22,10 +22,10 @@ const short = (n: number) => n.toLocaleString("en-CA", { notation: "compact", ma
 
 type Props = {
   product: Commodity; selected: string; onSelect: (id: string) => void;
-  metric: Metric; onMetric: (metric: Metric) => void; compact?: boolean;
+  metric: Metric; onMetric: (metric: Metric) => void; compact?: boolean; fullView?: string; selectedName?: string;
 };
 
-export function Atlas({ product, selected, onSelect, metric, onMetric, compact }: Props) {
+export function Atlas({ product, selected, onSelect, metric, onMetric, compact, fullView, selectedName }: Props) {
   const [geo, setGeo] = useState<Geometry | null>(null);
   const [failed, setFailed] = useState(false);
   const [table, setTable] = useState(false);
@@ -42,7 +42,7 @@ export function Atlas({ product, selected, onSelect, metric, onMetric, compact }
   // Supplier data can lag the supply balance. Only join like years on a map.
   const value = (iso: string) => {
     const row = product.countries[iso];
-    if (metric === "supplier_hhi" && row?.supplier_year != null && row.supplier_year !== product.year) return null;
+    if (metric === "supplier_hhi" && (row?.supplier_year == null || row.supplier_year !== product.year)) return null;
     return row?.[metric];
   };
   const rows = Object.values(product.countries);
@@ -77,6 +77,7 @@ export function Atlas({ product, selected, onSelect, metric, onMetric, compact }
       </button>}
     </div>
     {failed && <p role="alert">The map could not load. The same figures are in the table.</p>}
+    {!has.length && <p role="status" className="missing-note">No {label.toLowerCase()} figures for {product.name.toLowerCase()} in this release. Select another measure or food.</p>}
     {table ? <div className="atlas-data">
       <input type="search" aria-label="Filter the country table" placeholder="Find a country" value={search} onChange={e => setSearch(e.target.value)}/>
       <div className="atlas-scroll" tabIndex={0}>
@@ -86,7 +87,7 @@ export function Atlas({ product, selected, onSelect, metric, onMetric, compact }
             <td>{measurement(value(r.iso3), metric)}</td>
           </tr>)}</tbody>
         </table>
-        {!shown.length && <p role="status">No matching country. Try a shorter name.</p>}
+        {!shown.length && <p role="status">No matching record for this food. Check the spelling or choose another food.</p>}
       </div>
     </div> : <>
       <div className="atlas-canvas">
@@ -117,18 +118,19 @@ export function Atlas({ product, selected, onSelect, metric, onMetric, compact }
           {product.countries[hover.iso]?.name ?? hover.name}<b>{measurement(value(hover.iso),metric)}</b>
         </span>}
       </div>
-      <div className="atlas-legend" aria-label="Map legend">
+      {has.length > 0 && <div className="atlas-legend" aria-label="Map legend">
         <strong>{unit === "t" ? "Tonnes" : unit === "%" ? "% of supply" : unit}</strong>
         {palette.map((colour,i) => <span key={i}><i style={{background:colour}}/>
           {!cuts.length ? "All values" : i === 0 ? "≤" + short(cuts[0]) : i === cuts.length ? ">" + short(cuts[i-1]) : ">" + short(cuts[i-1]) + "–" + short(cuts[i])}
         </span>)}
         <span><i className="hatch"/>No figure</span>
-      </div>
+      </div>}
     </>}
     <div className="atlas-caption">
       <span role="status">{picked ? <><strong>{picked.name}</strong> · {measurement(value(selected), metric)}{geo && !joined.has(selected) ? " (table only)" : ""}</> :
-        has.length ? has.length + " countries with figures" : "No figures for this measure"}</span>
+        selected !== "global" ? <><strong>{selectedName ?? selected}</strong> · No figure</> : has.length ? has.length + " countries with figures" : "No figures for this measure"}</span>
       <span>FAOSTAT · {product.year ?? "Year unknown"}</span>
+      {fullView && <a className="expand-map" href={fullView}>Open full map ↗</a>}
     </div>
     {metric === "gross_import_share_pct" && <p className="atlas-note">Imports divided by production plus imports minus exports. Re-exports can push the share above 100%.</p>}
     {!compact && <p className="atlas-note">Darker colours show larger values. {geo && missing > 0 && <>{missing} observations appear only in the table. </>}

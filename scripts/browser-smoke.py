@@ -17,6 +17,18 @@ with sync_playwright() as p:
             assert not page.locator("body").inner_text().startswith("Nothing is being shown"),route
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 4"),f"Horizontal overflow {width} {route}"
             print(width,route,"rendered")
+        # Exercise a sparse product without silently replacing the country.
+        page.goto(URL+"#/home?commodity=cassava&geo=CAN")
+        page.get_by_role("combobox",name="Food",exact=True).wait_for(timeout=15000)
+        assert page.get_by_role("combobox",name="Country",exact=True).input_value()=="CAN"
+        page.get_by_role("link",name="Open full map",exact=False).click()
+        page.get_by_role("combobox",name="Map indicator",exact=True).wait_for(timeout=15000)
+        assert page.get_by_role("combobox",name="Country",exact=True).input_value()=="CAN"
+        assert "view=map" in page.url
+        page.goto(URL+"#/system?commodity=wheat&geo=CAN")
+        page.get_by_role("link",name="Energy and fertilizer prices",exact=False).click()
+        page.get_by_role("heading",name="Energy and fertilizer prices",exact=True).wait_for(timeout=15000)
+        assert "view=prices" in page.url and "geo=CAN" in page.url
         page.goto(URL+"#/home?commodity=wheat&geo=global")
         page.get_by_role("button",name="Exports",exact=True).click()
         page.get_by_role("button",name="Table",exact=True).click()
@@ -34,17 +46,58 @@ with sync_playwright() as p:
         page.wait_for_function("location.hash.includes('geo=BGD')")
         page.get_by_role("button",name="Compare foods",exact=True).click()
         page.get_by_role("heading",name="The buffers, food by food",exact=True).wait_for(timeout=30000)
+        page.get_by_role("combobox",name="Measure for Bangladesh").select_option("supplier_hhi")
+        page.get_by_role("heading",name="Supplier concentration · Bangladesh",exact=True).wait_for(timeout=15000)
+        page.get_by_role("button",name="Worldwide",exact=True).click()
+        page.get_by_role("heading",name="Global trade and stocks",exact=True).wait_for(timeout=30000)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 4")
+        if width < 791:
+            assert page.get_by_role("combobox",name="Global measure",exact=True).is_visible()
+        else:
+            assert page.get_by_role("columnheader",name="Buffer",exact=True).is_visible()
+        page.get_by_role("button",name="Bangladesh",exact=True).click()
+        assert page.get_by_role("combobox",name="Measure for Bangladesh").input_value()=="supplier_hhi"
         if width < 791:
             page.get_by_role("button",name="Menu",exact=True).click()
         page.get_by_role("link",name="The threats",exact=True).click()
         page.get_by_role("heading",name="The threats",exact=True,level=1).wait_for(timeout=30000)
         assert page.get_by_role("combobox",name="Country",exact=True).input_value()=="BGD"
+        page.get_by_role("button",name="Reports and hazards",exact=True).click()
+        page.get_by_role("heading",name="What others are reporting about Bangladesh",exact=True).wait_for(timeout=15000)
+        page.get_by_role("link",name="FAO country brief for Bangladesh",exact=False).wait_for(timeout=15000)
+        assert "no organization filed" not in page.locator("main").inner_text()
+        page.get_by_role("button",name="Weather",exact=True).click()
+        weather = page.get_by_role("combobox",name="Choose a country",exact=True)
+        weather.wait_for(timeout=15000)
+        weather.select_option("CAN")
+        page.get_by_role("heading",name="Rainfall in Canada",exact=True).wait_for(timeout=15000)
+        assert page.get_by_role("combobox",name="Country",exact=True).input_value()=="CAN"
+        assert "geo=CAN" in page.url and "section=climate" in page.url
+        page.goto(URL+"#/stress?commodity=wheat&geo=BGD&stop=60&months=8")
+        loss=page.get_by_role("slider",name="Share of shipments lost",exact=False)
+        loss.wait_for(timeout=15000)
+        assert loss.input_value()=="60"
+        loss.press("End")
+        page.get_by_role("button",name="Share shipment scenario",exact=True).click()
+        scenario=page.get_by_role("textbox",name="Link to these shipment assumptions").input_value()
+        assert "from=" in scenario and "stop=100" in scenario
+        page.get_by_role("button",name="Reset",exact=True).click()
+        assert loss.input_value()=="30"
+        page.goto(scenario)
+        page.wait_for_function("document.querySelector('input[type=range]')?.value==='100'")
+        page.get_by_role("slider",name="Duration",exact=False).press("Home")
+        page.get_by_text("Both responses begin immediately",exact=False).wait_for(timeout=10000)
+        assert "months=1" in page.url
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 4")
+        print(width, "country comparison, weather, unavailable feeds and scenario link passed")
         page.goto(URL+"#/briefs?commodity=rice&geo=BGD",wait_until="domcontentloaded")
         page.get_by_role("heading",name="Milled rice in Bangladesh",exact=True).wait_for(timeout=30000)
         page.get_by_role("button",name="Download country brief").wait_for(timeout=30000)
         with page.expect_download() as download:
             page.get_by_role("button",name="Download country brief").click()
         assert download.value.suggested_filename.startswith("gfso-brief-BGD-rice-")
+        page.get_by_text("Household budgets and affordability",exact=True).click()
+        page.get_by_role("heading",name="How much room is there in a household budget?",exact=True).wait_for(timeout=15000)
         page.get_by_role("link",name="Compare imports and stocks across foods in Bangladesh",exact=False).click()
         page.get_by_role("heading",name="Imports and stocks in Bangladesh",exact=True).wait_for(timeout=30000)
         assert page.get_by_role("combobox",name="Commodity",exact=True).input_value()=="all"
