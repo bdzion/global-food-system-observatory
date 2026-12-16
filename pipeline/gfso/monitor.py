@@ -175,15 +175,22 @@ def exports(rows):
     for r in rows:
         product=GRAINS.get(r["Grain"].strip())
         if not product or not r["Ktonnes"]:continue
-        month=date(int(r["Year"]),list(calendar.month_name).index(r["Month"].strip()),1)
+        month_token=r["Month"].strip().title()
+        if month_token=="Sept":month_token="Sep"
+        month_no=(list(calendar.month_name).index(month_token) if month_token in list(calendar.month_name)
+                  else list(calendar.month_abbr).index(month_token))
+        month=date(int(r["Year"]),month_no,1)
         if not month_before(now(),36)<=month<now().replace(day=1):continue
         dest=names.get(r["Destination"].strip())
-        amount=num(r["Ktonnes"])*1000
-        if dest and dest!="CAN" and amount>0:
+        # Source corrections must be netted within the same reported flow.
+        amount=float(r["Ktonnes"].strip())*1000
+        if not math.isfinite(amount):raise ValueError("Invalid Canadian volume")
+        if dest and dest!="CAN":
             groups[dest,product][month.isoformat()[:7]]+=amount
     result=[]
     for (iso,food),months in groups.items():
-        series={k:round(v,2) for k,v in sorted(months.items())}
+        series={k:round(v,2) for k,v in sorted(months.items()) if round(v,2)>0}
+        if not series:continue
         result.append(dict(iso=iso,food=food,label="Canada",period=max(series),series=series))
     return result
 
@@ -194,7 +201,12 @@ def canada():
         text=body.decode("utf-8-sig")
     except UnicodeDecodeError:
         text=body.decode("cp1252")
-    return exports(csv.DictReader(io.StringIO(text)))
+    reader=csv.DictReader(io.StringIO(text))
+    try:
+        return exports(reader)
+    except ValueError as exc:
+        print("Canadian public series row",reader.line_num,str(exc)[:90],flush=True)
+        raise
 
 
 
@@ -395,7 +407,7 @@ SOURCES={
             "Regional vegetation anomalies. Local field checks are necessary to interpret a warning."),
     "grain":(canada,"Canadian grain exports",GRAIN,"Monthly",24,100,
             "Reported departures","Canadian Grain Commission · Open Government Licence","https://open.canada.ca/en/open-government-licence-canada",
-            "Exports from licensed Canadian facilities to named destinations. Grade and facility volumes are summed and converted from thousands of tonnes. Missing months remain blank. Departures do not confirm arrivals."),
+            "Exports from licensed Canadian facilities to named destinations. Grade and facility volumes are summed and converted from thousands of tonnes. Gaps include missing months and months with no positive net shipments. Departures do not confirm arrivals."),
     "ports":(portwatch,"PortWatch", "https://portwatch.imf.org/","Daily observations",12,21,
              "Vessel counts","International Monetary Fund · PortWatch","https://www.imf.org/en/about/copyright-and-terms",
              "Dry-bulk passages over two consecutive 14-day periods. Cargo, origin and destination are unknown. A ship can pass several chokepoints."),

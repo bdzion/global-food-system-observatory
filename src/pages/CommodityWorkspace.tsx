@@ -1,3 +1,4 @@
+import {hasFile} from "../lib/data";
 import { LeadTime } from "../components/LeadTime";
 import { FoodComparison } from "../components/FoodComparison";
 import { countryOptions } from "../lib/comparison";
@@ -175,7 +176,7 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
       {panel === "prices" && <>
         <h2>{product.name} on world markets</h2>
         <PriceTrend price={product.price}/>
-        {geo !== "global" && <p><a href={href("briefs",undefined,{commodity:key,geo})}>Check local price coverage for {allCountries.get(geo)} →</a></p>}
+        {geo !== "global" && <p><a href={hasFile(release.manifest,"monitor.json")?href("watch",undefined,{commodity:key,geo,section:"local"}):href("briefs",undefined,{commodity:key,geo})}>Check local price coverage for {allCountries.get(geo)} →</a></p>}
       <h2>Energy and fertilizer prices</h2><div className="commodity-grid">{Object.values(release.world.prices).filter(p => ["urea_price","dap_price","potash_price","oil_price","gas_price"].includes(p.id)).map(p => <article className="commodity-panel" key={p.id}><h3>{p.plain_name}</h3><strong>{number(p.latest_value,1)} {p.unit}</strong><p>{monthWords(p.latest_period)} · {percent(p.change_over_year_pct)} change from a year earlier</p></article>)}</div>
       <p className="figure-note">These are international reference prices, not the price a particular farmer paid. The size and timing of any effect on harvests depend on local costs and planting decisions.</p>
         <p className="figure-note">World Bank commodity price data · <a href={href("watch",undefined,{commodity:key,geo})}>Check recent changes</a></p>
@@ -203,6 +204,7 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
         {profile.stock_note ? <p className="notice"><strong>Why there is no stock figure here. </strong>{profile.stock_note}</p> : null}
         <p className="figure-note">Stock estimates tell us little about who holds the food or how quickly it could reach buyers.</p>
         <h3>Where imports come from</h3>
+        {hasFile(release.manifest,"monitor.json")&&<p><a href={href("watch",undefined,{commodity:key,geo,section:"supply"})}>Check Canadian exports, shipping and fertilizer suppliers →</a></p>}
         <p>{profile.supplier_basis === "importer_reported" ? "These shares use the importing country’s records of purchases from each supplier." : profile.supplier_basis === "exporter_mirrored" ? "For this food and year, we use the quantities that suppliers reported selling to this country. Some suppliers may be missing." : "No usable records identify suppliers for this food and country."} {profile.supplier_year&&profile.supplier_year!==profile.year? "Supplier figures are for "+profile.supplier_year+" and the supply balance is for "+profile.year+". We do not compare coverage across years.":profile.supplier_coverage_pct!=null?"Observed flows account for "+percent(profile.supplier_coverage_pct)+" of recorded imports.":"Comparable supplier coverage is unavailable."}</p>
         <div className="visual-grid">
         <RankedBars title="Largest observed suppliers — share of reported bilateral flows" unit="%" rows={profile.suppliers.slice(0,8).map(s=>({id:s.iso3,name:s.name,value:s.share_pct}))}/>

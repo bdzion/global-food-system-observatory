@@ -16,7 +16,7 @@ export function LeadTime({profile:p,supplier:s,settings:a,food,setDelay}:Props){
   return <details className="fold audit-panel">
     <summary>How long could a buyer wait?</summary>
     <p>Use {s.name}’s recorded shipments to {p.name} in {p.supplier_year??"the reference year"} to compare starting times. The calculation spreads that yearly volume evenly over 12 months.</p>
-    {p.supplier_coverage_pct!=null&&<p className="figure-note">Identified suppliers account for {p.supplier_coverage_pct}% of reported import volume. {p.supplier_basis==="exporter_mirrored"?"The flow comes from exporters’ records. ":""}{p.supplier_coverage_pct<80?"Coverage is limited. The selected supplier may represent only part of the trade.":""}</p>}
+    {p.supplier_coverage_pct!=null&&<p className="figure-note">Identified suppliers account for {p.supplier_coverage_pct.toFixed(1)}% of reported import volume. {p.supplier_basis==="exporter_mirrored"?"The flow comes from exporters’ records. ":""}{p.supplier_coverage_pct<80?"Coverage is limited. The selected supplier may represent only part of the trade.":""}</p>}
     <label>Share of the interrupted volume that may remain unfilled · {tolerance}%
       <input type="range" min="0" max="100" step="5" value={tolerance} onChange={ev=>change(+ev.target.value)}/>
     </label>

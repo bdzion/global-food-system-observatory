@@ -1,3 +1,4 @@
+import {briefEvidence,type Monitor} from "../lib/monitor";
 import { giewsLink } from "../lib/reports";
 import { dateWords, monthWords } from "../lib/format";
 import {useEffect,useState} from "react";
@@ -20,6 +21,7 @@ function useOptional<T>(release:Release,name:string){
  return {value,state};
 }
 export function DecisionDesk({release,data,geo,commodity,country,mode}:{release:Release;data:CommodityRelease|null;geo:string;commodity:string;country:string;mode:"overview"|"watch"|"briefs"|"methods"}){
+ const monitor=useOptional<Monitor>(release,"monitor.json");
  const climate=useOptional<Climate>(release,"spatial-evidence.json"),api=useOptional<Api>(release,"api-evidence.json"),ext=useOptional<Ext>(release,"external-evidence.json"),validation=useOptional<Valid>(release,"scientific-validation.json"),auth=useOptional<Auth>(release,"authenticated-evidence.json");
  const p=commodity==="all"?null:data?.products[commodity],row=p?.countries[geo],price=p?.price;
  const rainfall=climate.value?.countries[geo],market=api.value?.domestic.countries.find(c=>c.iso3===geo);
@@ -60,15 +62,16 @@ export function DecisionDesk({release,data,geo,commodity,country,mode}:{release:
  "Compare acting now, acting later and doing nothing. Consider costs, practicality and who might be left worse off."
  ];
  function download(){
-  const lines=["GLOBAL FOOD SYSTEM OBSERVATORY — UNREVIEWED DECISION BRIEF","Release: "+release.manifest.release_id,"Context: "+country+" / "+(p?.name||"All products"),"Generated locally: "+new Date().toISOString(),"",...cards.flatMap(c=>[c.title+": "+c.value,c.date||"",c.detail,c.source+" — "+c.url,""]),"ORIGINAL ASSESSMENTS","FAO GIEWS — "+giewsLink(geo).url,"ReliefWeb — https://reliefweb.int/updates","","REVIEW QUESTIONS",...questions.map((q,i)=>(i+1)+". "+q),"","Conditional research evidence, not a forecast, official warning or policy prescription.","Selected market series chosen by latest reported month; no cross-market averaging.","https://bdzion.github.io/global-food-system-observatory/"+href("briefs",undefined,{commodity,geo})];
+  const lines=["GLOBAL FOOD SYSTEM OBSERVATORY — UNREVIEWED DECISION BRIEF","Release: "+release.manifest.release_id,"Context: "+country+" / "+(p?.name||"All products"),"Generated locally: "+new Date().toISOString(),"",...cards.flatMap(c=>[c.title+": "+c.value,c.date||"",c.detail,c.source+" — "+c.url,""]),...(monitor.value?briefEvidence(monitor.value,geo,commodity,price):["Supplementary observations unavailable.",""]),"ORIGINAL ASSESSMENTS","FAO GIEWS — "+giewsLink(geo).url,"ReliefWeb — https://reliefweb.int/updates","","REVIEW QUESTIONS",...questions.map((q,i)=>(i+1)+". "+q),"","Conditional research evidence, not a forecast, official warning or policy prescription.","Selected market series chosen by latest reported month; no cross-market averaging.","https://bdzion.github.io/global-food-system-observatory/"+href("briefs",undefined,{commodity,geo})];
   const u=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="gfso-brief-"+geo+"-"+commodity+"-"+release.manifest.release_id+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
  }
  return <section className="visual-panel decision-desk" aria-label="Integrated evidence and decisions">
  <div className="section-top"><h2>{mode==="methods"?"Which data sources are working?":`${p?.name ?? "Food"} ${geo==="global"?"worldwide":`in ${country}`}`}</h2>
- {selected && <button className="primary" onClick={download} disabled={[api,ext,climate].some(s=>s.state==="loading")}>Download country brief</button>}</div>
+ {selected && <button className="primary" onClick={download} disabled={[api,ext,climate,monitor].some(s=>s.state==="loading")}>Download country brief</button>}</div>
  {mode!=="methods"&&<><p>These observations cover different periods. Check dates and gaps before using this unreviewed brief.</p>
  {selected?<><div className="decision-grid">{cards.map(c=><article className="source-tile" key={c.title}><h3>{c.title}</h3><strong className="commodity-value">{c.value}</strong><p className="figure-note">{c.date}</p><p>{c.detail}</p><a href={c.url}>{c.source}</a></article>)}</div>
  {skill&&<p className="figure-note"><strong>How well did the price rule work in the past?</strong> {skill.screen.n} historical test months; share of flagged months followed by a rise: {skill.screen.precision==null?"undefined":fmt(skill.screen.precision*100)+"%"}; share of price rises identified: {skill.screen.recall==null?"undefined":fmt(skill.screen.recall*100)+"%"}. Tested on revised past prices, not a reliable forecast.</p>}
+ {monitor.value&&<p><a href={href("watch",undefined,{commodity,geo,section:"local"})}>Check local purchasing conditions →</a> · <a href={href("watch",undefined,{commodity,geo,section:"supply"})}>Examine shipments and inputs →</a></p>}
  <h3>What to check before acting</h3><ol>{questions.map(q=><li key={q}>{q}</li>)}</ol><div className="product-groups"><a className="visual-button" href={href("commodities",undefined,{commodity,geo})}>Check suppliers and stocks</a><a className="visual-button" href={href("stress",undefined,{commodity,geo})}>Compare possible timelines</a></div></>:<p>Choose one country and food above to see prices, imports, stocks, rainfall and reported hazards together. You can download a short dated brief.</p>}</>}
  <details open={mode==="methods"}><summary>Which sources supplied figures in this update?</summary><p className="figure-note">A working source may still have old or incomplete figures. Some sources require permission.</p><div className="commodity-table" tabIndex={0}><table><caption>Provider status · release {release.manifest.release_id}</caption><thead><tr><th>Data service</th><th>Status</th><th>What it covers</th></tr></thead><tbody>{feeds.map(([name,status,scope])=><tr key={name}><th scope="row">{name}</th><td>{status.replaceAll("_"," ")}</td><td>{scope}</td></tr>)}</tbody></table></div></details>
  </section>;

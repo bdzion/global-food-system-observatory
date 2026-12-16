@@ -378,3 +378,48 @@ button.compare-row { display: grid; width: 100%; grid-template-columns: minmax(1
   .compare-foods .metric-switch button { font-size: .85rem; padding: .45rem .75rem; }
   .source-options { display:grid; }
 }
+
+/* A single observation leads, with alternative evidence and methods below. */
+.obs, .audit-panel { min-width: 0; max-width: 100%; margin-block: 1.35rem 2rem; overflow-wrap: anywhere; }
+.obs-box { padding: clamp(1rem, 2.7vw, 2rem); margin: 1rem 0; border: 1px solid var(--line); border-radius: .6rem; background: var(--paper); min-width: 0; }
+.obs-box > h2 { margin-top: .25em; text-wrap: balance; }
+.obs-box > p, .obs-note, .audit-panel > p { max-width: 76ch; }
+.obs-box > :first-child, .obs-box > :last-child { margin-block: 0; }
+.obs-note { border-top: 1px solid var(--line); padding-top: .8rem; margin-top: 1.35rem; font-size: .89rem; color: var(--ink-soft); }
+.obs-note p, .obs-list p, .obs-ipc p { margin: .3rem 0 .65rem; }
+.obs-list { padding-left: 1.1rem; }
+.obs-list li, .obs-ipc { margin: 1rem 0; }
+.obs-pair, .obs-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: 1rem; margin-block: 1rem; }
+.obs-metric { background: var(--accent-soft); padding: 1rem 1.1rem; display: grid; gap: .35rem; align-content: space-between; border-radius: .35rem; }
+.obs-metric span { font-size: .9rem; color: var(--ink-soft); }
+.obs-metric strong { font-family: var(--serif); font-size: clamp(1.42rem,2.45vw,2.05rem); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.obs label, .audit-panel label { max-width: 100%; min-width: 0; font-size: .94rem; display: block; font-weight: 600; }
+.obs select, .audit-panel select { display:block; max-width: 100%; min-width: 0; width: min(100%,35rem); margin-top:.3rem; padding:.65rem .5rem; font:inherit; font-weight:400; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:.3rem; }
+.audit-panel input[type=range] { display:block; width:min(100%,32rem); margin:.65rem 0; accent-color:var(--accent); }
+.obs-bars { margin:1rem 0; max-width:48rem; }
+.obs-bars > :is(button,div) { display:grid; grid-template-columns: minmax(4.2rem, 14ch) minmax(22px,1fr) minmax(4rem,15ch); align-items:center; gap:.9rem; width:100%; text-align:left; color:var(--ink); background:transparent; border:0; border-bottom:1px solid var(--line-soft); padding:.5rem; font:inherit; font-size:.94rem; font-variant-numeric:tabular-nums; }
+.obs-bars.wide > div { grid-template-columns: minmax(7rem, 1fr) 2fr 4.4rem; }
+.obs-bars > button { cursor:pointer; min-height:44px; }
+.obs-bars > button:is([aria-pressed=true],:hover) { background:var(--accent-soft); font-weight:650; }
+.obs-bars > * > :last-child { text-align:right; }
+.obs-track { position:relative; display:block; background:var(--line-soft); height:.69rem; border-radius:.18rem; }
+.obs-track i { display:block; background:var(--accent); height:100%; border-radius:.18rem; }
+.obs-track b { position:absolute; width:3px; top:-.25rem; bottom:-.25rem; background:#a65314; box-shadow:0 0 0 1px var(--paper); }
+.obs-map { margin:1rem 0; max-width:56rem; }
+.obs-map img { display:block; width:100%; height:auto; }
+.obs-map figcaption { font-size:.92rem; margin:.55rem 0; }
+.obs-status { border-top:1px solid var(--line); padding:.85rem 0; }
+.obs-status summary, .obs-box summary { cursor:pointer; font-weight:600; }
+.obs-score { width:100%; max-width:52rem; border-collapse:collapse; table-layout:fixed; font-variant-numeric:tabular-nums; }
+.obs-score td, .obs-score th { border-bottom:1px solid var(--line); padding:.55rem .3rem; text-align:right; }
+.obs-score th:first-child { width:29%; text-align:left; }
+.obs-score thead { background:var(--accent-soft); }
+.obs-takeaway { padding:1rem; background:var(--accent-soft); border-inline-start:.25rem solid var(--accent); }
+@media(max-width:620px){
+  .obs-bars > :is(button,div) { grid-template-columns: 5rem 1fr 5rem; gap:.4rem; padding:.45rem 0; font-size:.86rem; }
+  .obs-bars.wide > div { grid-template-columns: 6.3rem 1fr 3.5rem; }
+  .obs-score { font-size:.8rem; line-height:1.28; }
+  .obs-score :is(th,td) { padding:.5rem .15rem; }
+  .obs-score th:first-child { width:25%; }
+  .obs select,.audit-panel select {font-size:1rem}
+}

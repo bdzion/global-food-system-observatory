@@ -106,6 +106,30 @@ with sync_playwright() as p:
         assert "on=" in page.url
         page.get_by_role("button",name="Previous release",exact=True).click()
         assert "on=" not in page.url
+        if any(f["name"]=="monitor.json" for f in page.request.get(URL+"data/manifest.json").json()["files"]):
+            page.get_by_text("How often did a price signal precede a rise?",exact=True).click()
+            page.get_by_label("Evaluation period",exact=True).select_option("all")
+            page.get_by_label("Starting months",exact=True).select_option("month")
+            page.locator(".obs-score td").first.wait_for()
+            print(width,"Historical counts",page.locator(".obs-score tbody").inner_text()[:100])
+            page.goto(URL+"#/stress?commodity=wheat&geo=BGD&from=CAN")
+            page.get_by_text("How long could a buyer wait?",exact=True).click()
+            page.locator(".audit-panel .obs-bars button").first.click()
+            assert page.locator(".audit-panel .obs-bars button").first.get_attribute("aria-pressed")=="true"
+            for section in ("local","supply","climate","gaps"):
+                page.goto(URL+"#/watch?geo=BGD&commodity=wheat&section="+section)
+                page.locator(".obs .obs-box h2").first.wait_for(timeout=20000)
+                for item in page.locator(".obs details.fold > summary").all():
+                    item.click()
+                if section=="local":
+                    page.get_by_role("heading",name="Domestic retail food prices").first.wait_for()
+                    print(width,"Local price evidence",page.locator(".obs").inner_text()[:280])
+                if section=="supply":
+                    print(width,"Supply evidence",page.locator(".obs").inner_text()[:300])
+                if section=="gaps":
+                    assert page.locator(".obs-status").count()>=9
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 4"),f"Horizontal overflow {width} {section}"
+            print(width,"Market evidence, maps, trade panels, delay choices and retrospective test passed")
         assert not errors,errors
         page.close()
     browser.close()

@@ -1,3 +1,4 @@
+import {Monitoring} from "./Monitoring";
 import { HouseholdBuffer } from "./HouseholdBuffer";
 import { ViewStatus } from "./ViewStatus";
 import { useEffect,useState } from "react";
@@ -25,7 +26,7 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  const [context,setContext]=useState<Context|null>(null);
  const [error,setError]=useState("");
  const { geo: requestedGeo, commodity } = selection(route.query);
- const sections = { prices: "Prices", climate: "Weather", reports: "Reports and hazards", gaps: "Coverage gaps" };
+ const sections = { prices: "Prices", climate: "Weather", ...(hasFile(release.manifest,"monitor.json")?{supply:"Trade and inputs",local:"Markets and households"}:{}), reports: "Reports and hazards", gaps: "Coverage gaps" };
  const section = route.query.get("section") || "prices";
  const panel = Object.hasOwn(sections,section) ? section : "prices";
  const [metric,setMetric]=useState<"gross_import_share_pct"|"supplier_hhi"|"imports_t">("gross_import_share_pct");
@@ -46,7 +47,7 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  const link=(page:string,p=selected,g=geo)=>href(page,undefined,{commodity:p==="all"&&["commodities","stress"].includes(page)?"wheat":p,geo:g});
  const titles={overview:"Latest figures",watch:"The threats",briefs:"Country briefs",methods:"Sources and methods"};
  const leads = {
-   watch: "Check world prices, weather and published reports. A change in one of these measures does not establish a local shortage.",
+   watch: "Compare prices, weather, trade and household conditions. A change in one of these measures does not establish a local shortage.",
    briefs: "Choose a country and food to assemble a dated brief with sources, uncertainties and questions to check locally.",
    methods: "Check when the publishers last changed their figures and what each measure can tell you.",
    overview: "Latest figures."
@@ -79,6 +80,8 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
      <a href={link("briefs","wheat","CAN")}>Wheat in Canada →</a></div>
    </div>}
  {mode==="briefs"&&geo!=="global"&&selected!=="all"&&data&&<DecisionDesk release={release} data={data} geo={geo} commodity={selected} country={country} mode={mode}/>}
+ {mode==="watch" && data && ["supply","local","gaps","climate"].includes(panel) &&
+   <Monitoring key={release.manifest.release_id} release={release} scope={{geo,country,food:selected,names,price:products[selected]?.price}} panel={panel}/>}
  {mode==="watch" && panel==="prices" && <>
  <h2>What has changed on world markets?</h2>
  <p className="figure-note">Energy and fertilizer prices apply across foods. Country selections affect local evidence only.</p>
@@ -124,7 +127,10 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  </>}
  {mode === "watch" && panel === "gaps" && <>
    <ThreatGuide route={route}/>
- {mode==="watch"&&<section className="visual-panel"><h2>What we still need to know</h2><div className="visual-grid">{[["Crop conditions","GEOGLAM seasonal crop assessment"],["Broader domestic commodity price coverage","GIEWS / HDX beyond the existing pilot"],["Trade disruption","Comtrade, PortWatch"],["Animal disease","WOAH WAHIS"],["Cold chain","Verified logistics and refrigeration evidence"],["Food insecurity","IPC / WFP assessments"]].map(([n,s])=><article className="source-tile" key={n}><h3>{n}</h3><p>Not fully covered by the figures on this site.</p><small>Possible source: {s}</small></article>)}</div><p>Missing observations are unknown, not reassuring. <a href={href("how")}>Data and methods</a></p></section>}
+   <section className="visual-panel"><h2>What we still need to know</h2>
+     <p>Reported departures cannot tell us when food reached a buyer. The site has limited evidence on delivery contracts, usable local reserves, cold storage and last-mile access. Market prices and household assessments cover selected places and periods.</p>
+     <p>Check these gaps with suppliers and local agencies before deciding to act. <a href={href("how")}>Data and methods →</a></p>
+   </section>
  </>}
  {mode==="methods"&&<><ValidationEvidence release={release}/><AuthenticatedEvidence release={release} geo={geo}/></>}
  {mode==="methods"&&<section className="visual-panel"><h2>Which figures are available?</h2><p>Number of countries with each figure, including reported zeros. More records do not necessarily mean more reliable figures.</p><div className="commodity-table" tabIndex={0}><table><caption>Country counts by product and indicator</caption><thead><tr>{["Product","Year","Profiles","Production","Imports","Exports","Suppliers","Aligned suppliers","Stock cover","Latest price reading"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{coverageRows.map(c=><tr key={c.name}><th scope="row">{c.name}</th><td>{c.year??"—"}</td><td>{c.countries}</td><td>{c.production_t}</td><td>{c.imports_t}</td><td>{c.exports_t}</td><td>{c.suppliers}</td><td>{c.aligned_suppliers}</td><td>{c.estimated_cover_months}</td><td>{c.price_period?monthWords(c.price_period):"—"}</td></tr>)}</tbody></table></div><p className="figure-note">Release build: {release.manifest.generated_at_utc}; WDI retrieval: {context?.retrieved_at||"not recorded in this release"}. Provider update dates are shown in the source directory.</p></section>}
