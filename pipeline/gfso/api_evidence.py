@@ -256,7 +256,7 @@ if __name__=="__main__":
     monitor.smoke()
     # Exercise a bounded sample in CI. The scheduled refresh checks the full panel.
     MARKETS = {k:MARKETS[k] for k in ("BGD","KEN","ETH")}
-    data = gather()
+    data = gather(previous=None)
     for key in ("enso","climate","domestic"):
         section=data[key]
         print(key,section["status"])

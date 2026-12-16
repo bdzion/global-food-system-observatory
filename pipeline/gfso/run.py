@@ -12,6 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from . import monitor
 from . import SCHEMA_VERSION, build, core, commodities, intelligence, external, api_evidence, spatial, validation, authenticated, release_quality, reports, replay, household
 
 
@@ -173,7 +174,8 @@ def main(argv: list[str] | None = None) -> int:
     release["signals"] = intelligence.signals(release["world"])
     release["country-context"] = intelligence.context(release["commodity-index"]["country_names"])
     release["external-evidence"] = external.gather(args.cache)
-    release["api-evidence"] = api_evidence.gather()
+    release["api-evidence"] = api_evidence.gather(monitor.previous(args.out,"api-evidence.json"))
+    release["monitor"] = monitor.gather(args.out)
     release["reports"] = reports.gather()
     release["spatial-evidence"] = spatial.gather(args.cache)
     release["household"] = household.build()

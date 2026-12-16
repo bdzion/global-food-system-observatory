@@ -49,9 +49,9 @@ stages:
       are better or worse than usual.
     watch: []
     nothing_watching_because: >-
-      The crop condition assessments that would answer this are published by
-      GEOGLAM and FAO as expert reports rather than as data we can read
-      automatically. Connecting them is the first thing on the list to add.
+      The threats view provides regional crop evidence when available. Assigning
+      a national wheat loss requires a crop map, a planting calendar and field
+      checks. We leave this automatic wheat rule unscored.
 
   - id: export_supply
     order: 3
@@ -77,10 +77,9 @@ stages:
       not available to a buyer.
     watch: []
     nothing_watching_because: >-
-      Open shipping and port activity data exist, but connecting them properly
-      means establishing which vessels carry which commodity, and a port being
-      busy or quiet does not by itself tell you who is short of wheat. Claiming
-      otherwise would be guessing with a map on top.
+      Canadian departures and PortWatch vessel counts give partial evidence
+      in the threats view. Specific delays require a named route, cargo,
+      destination and arrival date.
 
   - id: arrival
     order: 5
