@@ -127,3 +127,29 @@ def test_a_changed_fetch_contract_is_named_not_swallowed(monkeypatch):
     out = _collect(Path("/tmp/not-bytes"), monkeypatch)
     assert out["count"] == 0
     assert "not bytes" in out["queries_failed"][0]
+
+
+def test_preceding_links_cannot_count_as_current_or_renew_their_date(tmp_path,monkeypatch):
+    from datetime import timedelta
+    from gfso import core,SCHEMA_VERSION
+    now=core.utc_now()
+    original=core.iso(now-timedelta(days=1))
+    row=dict(title="Market report",published=original[:10],publisher="FAO",iso3=["BGD"],
+             url="https://reliefweb.int/report/bangladesh/example",body="not carried")
+    old=dict(available=True,schema_version=SCHEMA_VERSION,fetched_at=original,
+             reports=[row,{**row,"url":"https://example.org/other"}])
+    path=tmp_path/"reports.json"
+    core.write_json(path,old)
+    core.write_json(tmp_path/"manifest.json",{"files":[dict(name=path.name,bytes=path.stat().st_size,sha256=core.checksum(path))]})
+    monkeypatch.setattr(reports,"gather",lambda:dict(available=False,reports=[],count=0,queries_failed=["feed"]))
+    result=reports.gather_with_archive(tmp_path)
+    assert not result["available"] and not result["count"] and not result["reports"]
+    assert result["archive"]["fetched_at"]==original and len(result["archive"]["reports"])==1
+    assert "body" not in result["archive"]["reports"][0]
+    assert reports.archived_pointers(result)==result["archive"]
+    old["fetched_at"]=core.iso(now-timedelta(days=8))
+    assert not reports.archived_pointers(old)
+    path.write_text("{}",encoding="utf-8")
+    assert not reports.gather_with_archive(tmp_path).get("archive")
+    monkeypatch.setattr(reports,"gather",lambda:dict(available=True,reports=[row],count=1,queries_failed=[]))
+    assert not reports.gather_with_archive(tmp_path).get("archive")

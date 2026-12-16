@@ -311,3 +311,64 @@ def gather() -> dict:
         "country_index": by_country,
         "reports": reports,
     }
+
+
+def archived_pointers(payload):
+    """Return only dated bibliographic links from a recent, verified release."""
+    from datetime import datetime, timedelta
+    old=payload if payload.get("available") else payload.get("archive") or {}
+    try:
+        fetched=datetime.fromisoformat(old["fetched_at"].replace("Z","+00:00"))
+        if not timedelta(0)<=core.utc_now()-fetched<=timedelta(days=STALE_AFTER_DAYS):
+            return None
+    except (KeyError,AttributeError,ValueError,TypeError):
+        return None
+    links=[]
+    for item in old.get("reports",[])[:MAX_ITEMS]:
+        published=core.parse_date(item.get("published"))
+        url=item.get("url","")
+        if (not published or published>fetched.date() or not item.get("title") or
+                not url.startswith("https://reliefweb.int/report/")):
+            continue
+        links.append({k:item.get(k) for k in ("url","title","published","publisher","iso3")})
+    return {"fetched_at":old["fetched_at"],"reports":links} if links else None
+
+
+def prior_archive(out):
+    """Recover from the local data branch even if a preceding release had an outage."""
+    import subprocess
+    import json
+    import hashlib
+    from .monitor import previous
+    archived=archived_pointers(previous(out,"reports.json"))
+    if archived or out.name!="data" or not (out.parent/".git").is_dir():
+        return archived
+    # A shallow checkout includes at most two earlier snapshots. A report file
+    # is usable only with its own manifest, never the current release's digest.
+    def at(ref,file):
+        return subprocess.run(["git","-C",str(out.parent),"show",ref+":data/"+file],
+            capture_output=True,check=True,timeout=8).stdout
+    for revision in ("HEAD~1","HEAD~2"):
+        try:
+            manifest=json.loads(at(revision,"manifest.json"))
+            meta=next(row for row in manifest["files"] if row["name"]=="reports.json")
+            raw=at(revision,"reports.json")
+            if len(raw)!=meta["bytes"] or hashlib.sha256(raw).hexdigest()!=meta["sha256"]:
+                continue
+            payload=json.loads(raw)
+            if payload.get("schema_version")!=SCHEMA_VERSION:continue
+            archived=archived_pointers(payload)
+            if archived:return archived
+        except (OSError,subprocess.SubprocessError,ValueError,TypeError,StopIteration,KeyError,AttributeError):
+            continue
+    return None
+
+
+def gather_with_archive(out):
+    fresh=gather()
+    if not fresh.get("available") and fresh.get("queries_failed"):
+        old=prior_archive(out)
+        if old:
+            fresh["archive"]=old
+            print("Earlier ReliefWeb links",len(old["reports"]),old["fetched_at"],flush=True)
+    return fresh

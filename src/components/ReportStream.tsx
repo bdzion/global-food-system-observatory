@@ -31,6 +31,7 @@ interface Report {
 interface Payload {
   available: boolean;
   access?: string;
+  archive?: {fetched_at:string; reports:Pick<Report,"url"|"published"|"publisher"|"title"|"iso3">[]};
   fetched_at: string;
   newest_published: string | null;
   age_days: number | null;
@@ -106,6 +107,7 @@ export function ReportStream({
     ? data.reports.filter((r) => r.iso3.includes(geo as string))
     : data.reports;
 
+  const archived=(data.archive?.reports??[]).filter(r=>!forCountry||r.iso3?.includes(geo as string));
   const state = reportStatus(data.available, data.queries_run, data.queries_failed.length, all.length);
   if (state === "outage" || state === "no-match") return (
     <section className="visual-panel">
@@ -115,6 +117,14 @@ export function ReportStream({
         : <p role="status">No matching reports in this selection of {data.reports.length} items retrieved on {dateWords(data.fetched_at)}.
           {data.queries_failed.length>0 && " Some searches failed."} Other reports may exist.</p>}
       <p className="figure-note">{data.access==="rss" && state==="outage" && "The scheduled search used RSS. The approved API connection is not configured. "}Check the original sources for current assessments.</p>
+      {state==="outage"&&data.archive&&archived.length>0&&
+        <details className="fold">
+          <summary>Earlier verified links ({archived.length}) · retrieved {data.archive.fetched_at.slice(0,16).replace("T"," ")} UTC</summary>
+          <p>These links come from an earlier release. The latest search failed. Check the original reports for revisions.</p>
+          <ol className="report-stream">{archived.map(r=>
+            <li key={r.url}><p className="report-meta">{dateWords(r.published)}{r.publisher&&" · "+r.publisher}</p>
+            <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a></li>)}</ol>
+        </details>}
       {direct}
     </section>
   );
