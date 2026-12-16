@@ -31,14 +31,14 @@ function words(iso: string): string {
  * one episode across four lists of unequal length and lost the chronology,
  * which is the only thing a replay has to offer.
  */
-function Entry({ r, gap, ahead }: { r: Rec; gap: number | null; ahead?: boolean }) {
+function Entry({ r, gap, ahead, n }: { r: Rec; gap: number | null; ahead?: boolean; n: number }) {
   const late = r.published !== r.occurred;
   return (
     <li className={"tl-entry tl-" + r.track + (ahead ? " tl-ahead" : "")}>
       {gap !== null && gap > 0 ? (
         <p className="tl-gap" aria-hidden="true">{days(gap)} later</p>
       ) : null}
-      <div className="tl-marker" aria-hidden="true" />
+      <span className="tl-n" aria-hidden="true">{n}</span>
       <div className="tl-body">
         <p className="tl-when">
           <strong>{words(r.published)}</strong>
@@ -240,6 +240,15 @@ export function Replay({ route }: { route: Route }) {
       <h1>{c.title}</h1>
       <p className="lede">{c.question}</p>
 
+      <div className="howto">
+        <p className="howto-h">How to read this page</p>
+        <ol className="howto-steps">
+          <li><strong>Pick a day.</strong> The date box sets where you are standing in the episode.</li>
+          <li><strong>Read down.</strong> Entries appear on the day they became public, not the day they describe, so you see only what was known then.</li>
+          <li><strong>Step forward.</strong> The button moves to the next day something was published. The gaps between entries are the finding.</li>
+        </ol>
+      </div>
+
       <Across cases={cases!} current={c.case} onPick={id => {
         const q = new URLSearchParams(route.query);
         q.set("case", id); q.delete("on");
@@ -300,12 +309,26 @@ export function Replay({ route }: { route: Route }) {
 
       <Strip c={c} on={on} onPick={d => setOn(clampDate(c, d))} />
 
+      <div className="tl-board">
+      <p className="board-bookend board-shock">
+        <strong>The shock:</strong> {c.records.find(r => r.track === "shock")?.headline ?? "the event this episode turns on"}
+      </p>
+
       <ol className="tl-spine">
         {chronological(shown).map((r, i, arr) => (
-          <Entry key={r.id} r={r}
+          <Entry key={r.id} r={r} n={i + 1}
             gap={i === 0 ? null : daysBetween(arr[i - 1].published, r.published)} />
         ))}
       </ol>
+
+      <p className="board-bookend board-outcome">
+        <strong>What followed:</strong>{" "}
+        {c.outcome === "crisis" ? "it became a crisis"
+          : c.outcome === "averted" ? "it was warned of and acted on early, and no famine was declared"
+          : "buffers absorbed it and no crisis followed"}
+        {toCome.length > 0 ? " — still ahead of the day you are standing on" : ""}
+      </p>
+      </div>
 
       {c.interval_days !== null ? (
         <section className="commodity-panel">
@@ -326,7 +349,7 @@ export function Replay({ route }: { route: Route }) {
           </p>
           <ol className="tl-spine tl-spine-ahead">
             {chronological(toCome).map((r, i, arr) => (
-              <Entry key={r.id} r={r} ahead
+              <Entry key={r.id} r={r} ahead n={shown.length + i + 1}
                 gap={i === 0 ? daysBetween(on, r.published)
                              : daysBetween(arr[i - 1].published, r.published)} />
             ))}

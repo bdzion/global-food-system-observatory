@@ -73,11 +73,12 @@ export function Overview({ release, route }: { release: Release; route: Route })
 
   return (
     <section className="reader-guide">
-      <h1>Overview</h1>
-      <p className="reader-headline">
+      <div className="home-top">
+        <div className="home-say">
+      <h1 className="reader-headline">
         The world grows enough food — and moves it through a handful of
         countries.
-      </p>
+      </h1>
       <p className="lede">
         Global production has never been higher, and hunger has not fallen with
         it. Growing food and getting it to people are different problems. This
@@ -90,6 +91,55 @@ export function Overview({ release, route }: { release: Release; route: Route })
         price, a safety net that can move in time. Nothing here is an alert
         and nothing here is a forecast.
       </p>
+
+        </div>
+        <aside className="overview-now" aria-label="Where things stand today">
+        <h2>Where things stand today</h2>
+        <div className="reader-counts overview-strip">
+          <article>
+            <strong>{moving.length} of {current.length}</strong>
+            <span>
+              international prices we follow have moved more than they usually
+              do.{" "}
+              <a href={to("watch")}>See which, and by how much</a>
+            </span>
+          </article>
+          <article>
+            <strong>{thisWeek ?? "—"}</strong>
+            <span>
+              {thisWeek === null
+                ? "reports from other organizations are not in this snapshot."
+                : <>reports filed in the week to {dateWords(newest)} by {publishers} organizations, including FEWS NET, the IPC, FAO and WFP. <a href={to("watch")}>Read what they published</a></>}
+            </span>
+          </article>
+          <article>
+            <strong>{oneSupplier} of {withWheat}</strong>
+            <span>
+              countries with wheat figures here get at least half their wheat
+              from one supplier.{" "}
+              <a href={to("commodities")}>See who depends on whom</a>
+            </span>
+          </article>
+          <article>
+            <strong>{tradeYear ?? "—"}</strong>
+            <span>
+              is the most recent year with complete trade figures, so the
+              structural picture is already a year or more old.{" "}
+              <a href={href("how")}>Why, and what we do about it</a>
+            </span>
+          </article>
+        </div>
+        <EnsoStatus release={release} compact/>
+
+        <p className="figure-note">
+          A price moving unusually is not a shortage, and a country buying from
+          one supplier is not in trouble. Both say a buffer may be thinner than it
+          looks, which is a reason to examine it, not a finding in itself.
+        </p>
+        </aside>
+      </div>
+
+      <JourneyBoard query={route.query} foods={foods} countries={countries} />
 
       <div className="overview-hero">
         <div className="overview-argument">
@@ -142,50 +192,6 @@ export function Overview({ release, route }: { release: Release; route: Route })
   
         </div>
 
-        <aside className="overview-now" aria-label="Where things stand today">
-        <h2>Where things stand today</h2>
-        <div className="reader-counts overview-strip">
-          <article>
-            <strong>{moving.length} of {current.length}</strong>
-            <span>
-              international prices we follow have moved more than they usually
-              do.{" "}
-              <a href={to("watch")}>See which, and by how much</a>
-            </span>
-          </article>
-          <article>
-            <strong>{thisWeek ?? "—"}</strong>
-            <span>
-              {thisWeek === null
-                ? "reports from other organizations are not in this snapshot."
-                : <>reports filed in the week to {dateWords(newest)} by {publishers} organizations, including FEWS NET, the IPC, FAO and WFP. <a href={to("watch")}>Read what they published</a></>}
-            </span>
-          </article>
-          <article>
-            <strong>{oneSupplier} of {withWheat}</strong>
-            <span>
-              countries with wheat figures here get at least half their wheat
-              from one supplier.{" "}
-              <a href={to("commodities")}>See who depends on whom</a>
-            </span>
-          </article>
-          <article>
-            <strong>{tradeYear ?? "—"}</strong>
-            <span>
-              is the most recent year with complete trade figures, so the
-              structural picture is already a year or more old.{" "}
-              <a href={href("how")}>Why, and what we do about it</a>
-            </span>
-          </article>
-        </div>
-        <EnsoStatus release={release} compact/>
-
-        <p className="figure-note">
-          A price moving unusually is not a shortage, and a country buying from
-          one supplier is not in trouble. Both say a buffer may be thinner than it
-          looks, which is a reason to examine it, not a finding in itself.
-        </p>
-        </aside>
       </div>
 
 
@@ -209,7 +215,6 @@ export function Overview({ release, route }: { release: Release; route: Route })
         </a>
       </p>
 
-      <JourneyBoard query={route.query} foods={foods} countries={countries} />
 
       <h2>Start with an example</h2>
       <p>

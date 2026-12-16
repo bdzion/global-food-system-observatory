@@ -762,20 +762,11 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
 .tl-spine { list-style: none; margin: 0; padding: 0 0 0 1.5rem; position: relative; }
 /* The line the entries hang from. */
 .tl-spine::before {
+  /* The line the numbered entries hang from. */
   content: ""; position: absolute; left: 5px; top: 0.4rem; bottom: 0.4rem;
   width: 2px; background: var(--rule, #d7d2c7);
 }
 .tl-entry { position: relative; margin: 0 0 1.1rem; }
-.tl-marker {
-  position: absolute; left: -1.5rem; top: 0.45rem;
-  width: 12px; height: 12px; border-radius: 50%;
-  background: var(--muted, #a9a295);
-  border: 2px solid var(--bg, #f4f1ea);
-}
-.tl-shock .tl-marker { background: #9c3b2e; }
-.tl-buffer .tl-marker { background: #3f6b4a; }
-.tl-response .tl-marker { background: #4a5a86; }
-.tl-price .tl-marker { background: #8a6a24; }
 .tl-body {
   max-width: var(--measure);
   border: 1px solid var(--rule, #d7d2c7);
@@ -810,8 +801,7 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
 
 @media (max-width: 759px) {
   .tl-spine { padding-left: 1.2rem; }
-  .tl-marker { left: -1.2rem; }
-}
+  }
 
 /* The dock is sticky, so anything scrolled to lands underneath it. Keep a
    dock's height of clearance above the elements a jump can target. */
@@ -855,9 +845,10 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
 }
 .board-shock { background: #fbeeeb; border-left: 4px solid #9c3b2e; }
 .board-outcome { background: #fdf5e0; border-left: 4px solid #8a6a24; margin-top: 0.9rem; }
-.board-stages { list-style: none; margin: 0.9rem 0 0; padding: 0; }
+.board-stages { list-style: none; margin: 0.9rem 0 0; padding: 0; max-width: none; }
 .board-stage { margin: 0; }
 .board-card {
+  max-width: none;
   display: flex; gap: 0.9rem; align-items: flex-start;
   padding: 0.75rem 0.9rem; text-decoration: none; color: inherit;
   border: 1px solid var(--rule, #d7d2c7); border-left: 4px solid #3f6b4a;
@@ -924,3 +915,56 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
   letter-spacing: 0.06em; color: var(--ink, #1f1b16);
 }
 .scope-sub { font-size: 0.86rem; color: var(--muted, #5b5648); }
+
+/* The opening: the statement and what the figures say today, side by side,
+   so a reader meets both before scrolling. One column on narrow screens. */
+.home-top { display: grid; gap: 1.6rem; align-items: start; margin-bottom: 1.6rem; }
+@media (min-width: 1000px) {
+  .home-top { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.6rem; }
+}
+.home-say > :first-child { margin-top: 0; }
+.home-top .overview-now { position: static; }
+
+/* The replay as a board, in the same visual language as the companion site:
+   a framed sequence between a shock at the top and the outcome at the foot,
+   each entry numbered so its place in the order is visible at a glance. */
+.tl-board {
+  border: 1px solid var(--rule, #d7d2c7);
+  border-radius: 10px;
+  padding: 1rem 1.1rem 1.2rem;
+  background:
+    radial-gradient(circle, rgb(0 0 0 / 0.045) 1px, transparent 1px) 0 0 / 14px 14px;
+  margin: 0 0 1.4rem;
+}
+.tl-board .tl-spine { padding-left: 2.6rem; margin-top: 0.9rem; }
+.tl-board .tl-spine::before { left: 1.05rem; }
+.tl-n {
+  position: absolute; left: -2.6rem; top: 0.3rem;
+  width: 2.1rem; height: 2.1rem; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 0.86rem; font-weight: 700; color: #fff;
+  background: var(--muted, #8b8578);
+  border: 3px solid var(--bg, #f4f1ea);
+}
+.tl-shock .tl-n { background: #9c3b2e; }
+.tl-buffer .tl-n { background: #3f6b4a; }
+.tl-response .tl-n { background: #4a5a86; }
+.tl-price .tl-n { background: #8a6a24; }
+.tl-ahead .tl-n { background: var(--muted, #a9a295); }
+.tl-board .board-bookend { max-width: none; }
+
+/* How to read the page, stated rather than left to be worked out. */
+.howto {
+  margin: 0 0 1.4rem; padding: 0.8rem 1rem;
+  border: 1px solid var(--rule, #d7d2c7); border-left: 4px solid #4a5a86;
+  border-radius: 6px; background: var(--panel, #fff);
+}
+.howto-h { margin: 0 0 0.4rem; font-weight: 700; }
+.howto-steps { margin: 0; padding-left: 1.2rem; max-width: none; }
+.howto-steps li { margin: 0 0 0.25rem; }
+@media (max-width: 759px) {
+  .tl-board { padding: 0.7rem 0.6rem 0.9rem; }
+  .tl-board .tl-spine { padding-left: 2.2rem; }
+  .tl-n { left: -2.2rem; width: 1.8rem; height: 1.8rem; font-size: 0.78rem; }
+  .tl-board .tl-spine::before { left: 0.85rem; }
+}

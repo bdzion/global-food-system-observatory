@@ -22,7 +22,7 @@ import {Landscape} from "./components/Landscape";
 /* Navigation in plain words. Nobody arriving here should have to work out what
  * "exposure analytics" or "systemic risk" means before they can find anything. */
 const NAV = [
-  { page: "home", label: "Overview" },
+  { page: "home", label: "Home" },
   { page: "system", label: "The system" },
   { page: "commodities", label: "The indicators" },
   { page: "watch", label: "The threats" },
