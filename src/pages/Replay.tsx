@@ -284,6 +284,7 @@ export function Replay({ route, manifest }: { route: Route; manifest: Manifest }
         </button>
       </div>
       <div className="tl-board">
+        <h2>What a reader could know by {words(on)}</h2>
         {shown.length === 0 && <p>No records were public by this date. Step forward to the first release.</p>}
       <ol className="tl-spine">
         {chronological(shown).map((r, i, arr) => (

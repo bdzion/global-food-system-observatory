@@ -166,7 +166,7 @@ export function App() {
               <>
                 <h1>That page is not here</h1>
                 <p>
-                  <a href={href("home")}>Start from the overview</a>.
+                  <a href={href("home")}>Start from the home page</a>.
                 </p>
               </>
             ) : null}

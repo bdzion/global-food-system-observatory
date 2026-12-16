@@ -412,7 +412,7 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
 }
 .method-detail > summary::-webkit-details-marker { display: none; }
 .method-detail > summary h2 { margin: 0; display: inline; }
-.method-detail > summary span { font-size: 0.92rem; opacity: 0.75; }
+.method-detail > summary span { font-size: 0.92rem; color: var(--ink-faint); }
 .method-detail > summary span::after { content: " \25BE"; }
 .method-detail[open] > summary span::after { content: " \25B4"; }
 .method-detail > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
@@ -578,7 +578,10 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
   color: var(--muted, #5b5648);
 }
 .tl-spine-ahead { margin-top: 0.8rem; }
-.tl-ahead .tl-body { opacity: 0.72; background: transparent; border-style: dashed; }
+/* No opacity here: it dims descendants that are already muted (.figure-note
+   sits at --ink-faint) below the 4.5:1 minimum. The dashed border and the
+   grey number badge carry "not published yet" on their own. */
+.tl-ahead .tl-body { background: transparent; border-style: dashed; }
 
 @media (max-width: 759px) {
   .tl-spine { padding-left: 1.2rem; }
