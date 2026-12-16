@@ -5,8 +5,11 @@ one you get is what a country has to fall back on when a supplier stops
 shipping: wheat in store, more than one seller to call, money to buy with, and
 households with room in the budget.
 
-This site shows those things for the world's wheat trade, in plain language,
-and says plainly where it cannot see.
+Start with a food and a country. The interactive map shows production, imports,
+exports and the share of supply bought abroad. Follow the figures to individual
+suppliers, compare foods, or explore what a shipment delay could mean.
+[How to read the observatory](docs/reader-journey.md) describes the main views
+and what the data can tell us.
 
 → **[bdzion.github.io/global-food-system-observatory](https://bdzion.github.io/global-food-system-observatory/)**
 
@@ -16,7 +19,7 @@ forecast, and it has not been validated against a real disruption.
 
 ---
 
-## What it does that other platforms do not
+## Research questions and limits
 
 **It wires its own forward-looking claims to the figures that would break
 them.** The what-if test on the site rests on four stated assumptions. Each one
@@ -45,17 +48,17 @@ rather than rank countries on a measure that cannot carry a league table.
 
 ## Where the figures come from
 
-Six sources, all open, all with their redistribution right recorded in
+The table lists some of the core sources. For the current release, check [Sources and methods](https://bdzion.github.io/global-food-system-observatory/#/how). The source register is in
 [`pipeline/config/sources.yml`](pipeline/config/sources.yml). The release build
 refuses to publish anything from a source whose licence has not been cleared.
 
 | What it tells us | Source | How often |
 | --- | --- | --- |
-| Who buys wheat from whom | FAO detailed trade matrix | yearly |
+| Who buys each food from whom | FAO detailed trade matrix | yearly |
 | What each country grew, bought, sold and held | FAO supply and utilisation accounts | yearly |
 | What food costs in the shops | FAO consumer price indices | monthly |
 | How many people cannot afford a healthy diet | FAO cost and affordability of a healthy diet | yearly |
-| World wheat, fertilizer and energy prices | World Bank commodity price data | monthly |
+| World food, fertilizer and energy prices | World Bank commodity price data | monthly |
 | Reserves, imports, population | World Bank development indicators | yearly |
 
 UN Comtrade was considered and is not used: its free tier returns a few hundred
@@ -69,7 +72,7 @@ site's download promise would breach. The reasoning is recorded in
 # The data pipeline
 cd pipeline
 pip install -r requirements.txt
-python -m pytest                      # 57 tests, no network needed
+python -m pytest                      # offline tests
 python -m gfso.run --out ../public/data --dry-run   # build and check, publish nothing
 python -m gfso.run --out ../public/data             # build and publish a release
 
@@ -114,10 +117,10 @@ pipeline/
     build.py         assembling a release
     run.py           checks and publishing
   config/            sources, the chain, the what-if test, country codes
-  tests/             57 tests, all offline
+  tests/             offline pipeline checks
 src/
-  pages/             six destinations
-  components/        shared pieces, every chart with a table beside it
+  pages/             map, six research sections and supporting pages
+  components/        shared maps, charts, tables and navigation
   lib/               release loading, routing, plain-language formatting
 tests/               checks a published release against what the pages read
 docs/                audit, source inventory, architecture decisions

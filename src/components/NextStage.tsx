@@ -22,8 +22,7 @@ export function NextStage({ page, query }: { page: string; query?: URLSearchPara
         <p className="nextstage-why">{here.leadsTo}</p>
       ) : (
         <p className="nextstage-why">
-          That is the end of the path. Every figure traces back to a published
-          source and a stated method.
+          Check the dates, definitions and sources before using the figures.
         </p>
       )}
       <p className="nextstage-links">
@@ -32,7 +31,7 @@ export function NextStage({ page, query }: { page: string; query?: URLSearchPara
         ) : <span />}
         {next ? (
           <a className="nextstage-next" href={href(next.page, undefined, q)}>
-            {next.n}. {next.label}: {next.question} →
+            {next.n}. {next.label} · {next.question} →
           </a>
         ) : (
           <a className="nextstage-next" href={href("how", undefined, q)}>

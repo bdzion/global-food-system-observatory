@@ -32,7 +32,7 @@ export const STAGES: Stage[] = [
     n: 2, page: "commodities", label: "The indicators",
     question: "Where do things stand now?",
     gives: "Who buys from abroad, who they buy from, what is held in store, and how prices are moving.",
-    leadsTo: "Those are the buffers. Next, what could test them.",
+    leadsTo: "Which disruptions could put these supplies under pressure?",
   },
   {
     n: 3, page: "watch", label: "The threats",
@@ -42,15 +42,15 @@ export const STAGES: Stage[] = [
   },
   {
     n: 4, page: "stress", label: "Possible timelines",
-    question: "What would happen if one did?",
+    question: "How would a shipment delay affect supply?",
     gives: "An interruption worked through month by month, with the cost of acting early against acting late.",
-    leadsTo: "Whether that reasoning is worth anything depends on how it has held up before.",
+    leadsTo: "Look back at a past event to see what people could have known at the time.",
   },
   {
     n: 5, page: "replay", label: "Historical replay",
-    question: "Has this held up before?",
+    question: "What was known at the time?",
     gives: "Past episodes replayed as they were known at the time, including ones that did not become crises.",
-    leadsTo: "With the method in view, a single country can be read in context.",
+    leadsTo: "Now check what the available evidence tells us about one country.",
   },
   {
     n: 6, page: "briefs", label: "Country briefs",

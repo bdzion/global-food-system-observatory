@@ -8,6 +8,8 @@ with sync_playwright() as p:
         page=browser.new_page(viewport={"width":width,"height":height})
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
+        # A single gateway failure on the first release read should recover.
+        page.route("**/data/manifest.json",lambda route:route.fulfill(status=503,body="temporarily unavailable"),times=1)
         for route,title in [("home","Where does our food come from?"),("system","The system"),("commodities?commodity=maize&geo=CAN","The indicators"),("watch","The threats"),("stress?commodity=wheat&geo=BGD","Possible timelines"),("briefs","Country briefs"),("how","Sources and methods")]:
             page.goto(URL+"#/"+route,wait_until="domcontentloaded")
             page.get_by_role("heading",name=title,exact=True,level=1).wait_for(timeout=30000)
@@ -38,11 +40,14 @@ with sync_playwright() as p:
         page.get_by_role("heading",name="The threats",exact=True,level=1).wait_for(timeout=30000)
         assert page.get_by_role("combobox",name="Country",exact=True).input_value()=="BGD"
         page.goto(URL+"#/briefs?commodity=rice&geo=BGD",wait_until="domcontentloaded")
-        page.get_by_role("heading",name="What we know about Milled rice in Bangladesh",exact=True).wait_for(timeout=30000)
+        page.get_by_role("heading",name="Milled rice in Bangladesh",exact=True).wait_for(timeout=30000)
         page.get_by_role("button",name="Download country brief").wait_for(timeout=30000)
         with page.expect_download() as download:
             page.get_by_role("button",name="Download country brief").click()
         assert download.value.suggested_filename.startswith("gfso-brief-BGD-rice-")
+        page.get_by_role("link",name="Compare imports and stocks across foods in Bangladesh",exact=False).click()
+        page.get_by_role("heading",name="Imports and stocks in Bangladesh",exact=True).wait_for(timeout=30000)
+        assert page.get_by_role("combobox",name="Commodity",exact=True).input_value()=="all"
         page.goto(URL+"#/replay")
         page.get_by_role("button",name="Next release",exact=False).click()
         assert "on=" in page.url

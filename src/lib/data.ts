@@ -15,11 +15,26 @@ export type LoadState =
   | { status: "ready"; release: Release }
   | { status: "failed"; reason: string };
 
-async function readJson<T>(name: string): Promise<T> {
-  const response = await fetch(`${BASE}/${name}`, { cache: "no-cache" });
-  if (!response.ok) {
-    throw new Error(`${name} could not be loaded (${response.status})`);
+// A Pages deployment may briefly return a gateway error. Retry the read
+// once, before parsing. Failed schema, size and hash checks remain final.
+async function fetchFile(name: string): Promise<Response> {
+  const read = () => fetch(`${BASE}/${name}`, { cache: "no-cache" });
+  let response: Response | undefined;
+  try {
+    response = await read();
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
   }
+  if (!response || [408, 500, 502, 503, 504].includes(response.status)) {
+    await new Promise(resolve => setTimeout(resolve, 700));
+    response = await read();
+  }
+  if (!response.ok) throw new Error(`${name} could not be loaded (${response.status})`);
+  return response;
+}
+
+async function readJson<T>(name: string): Promise<T> {
+  const response = await fetchFile(name);
   return (await response.json()) as T;
 }
 
@@ -32,8 +47,7 @@ export async function readVerified<T>(manifest: Release["manifest"], name: strin
   let pending = verified.get(key);
   if (!pending) {
     pending = (async()=>{
-      const response=await fetch(BASE+"/"+name,{cache:"no-cache"});
-      if(!response.ok)throw Error(name+" could not be loaded ("+response.status+")");
+      const response = await fetchFile(name);
       const bytes=await response.arrayBuffer();
       if(bytes.byteLength!==entry.bytes)throw Error(name+" has a different size from the manifest");
       const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))).map(v=>v.toString(16).padStart(2,"0")).join("");

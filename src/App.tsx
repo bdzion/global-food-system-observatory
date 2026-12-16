@@ -105,12 +105,9 @@ export function App() {
         {state.status === "failed" ? (
           <>
             <h1>The figures could not be loaded</h1>
-            <p>
-              Nothing on this page is being shown, because showing a page with
-              no figures on it would look like a page saying nothing is
-              happening. Those are not the same thing.
-            </p>
-            <p className="figure-note">Reason given: {state.reason}</p>
+            <p>We could not verify this release. Try again to load the figures for your selection.</p>
+            <button className="primary" onClick={() => window.location.reload()}>Try again</button>
+            <details className="fold"><summary>Technical details</summary><p>{state.reason}</p></details>
             <p>
               If this keeps happening, please tell us:{" "}
               <a href="mailto:mbodrudd@uoguelph.ca">mbodrudd@uoguelph.ca</a>.

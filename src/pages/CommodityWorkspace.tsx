@@ -28,9 +28,9 @@ const nameFor = (p: CommodityProfile | undefined) => p?.name || "Unknown country
  * The letters mean nothing to a reader, and a page that prints "X" beside a
  * number is asking them to go and look it up. */
 const FLAG_WORDS: Record<string, string> = {
-  A: "Reported by the country",
-  E: "Estimated by FAO",
-  I: "Filled in from the trading partner's figures",
+  A: "Official figure",
+  E: "Estimated value",
+  I: "Imputed to fill a gap in the data",
   X: "Supplied by another organization",
 };
 const sourceWords = (note: string | undefined) => {
@@ -202,17 +202,17 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
         </div></details>
       </> : profile ? <>
         <div className="commodity-grid country-facts">{[
-          ["Grew",t(profile.production_t),profile.flags.production],
+          ["Produced at home",t(profile.production_t),profile.flags.production],
           ["Bought from abroad",t(profile.imports_t),profile.flags.imports],
           ["Sold abroad",t(profile.exports_t),profile.flags.exports],
           ["Share bought from abroad",percent(profile.gross_import_share_pct),"Imports as a share of what the country had available to use. Can pass 100% where a country sells most of it on again."],
           ["Held in store at the start of the year",t(profile.opening_stocks_t),profile.stock_note ? "Not published. See below." : profile.flags.opening_stocks],
-          ["How long that would last",profile.estimated_cover_months == null ? "Not available" : number(profile.estimated_cover_months,1)+" months","Measured as months of this country’s own use. An FAO estimate, not a count of grain in silos."],
+          ["How long that would last",profile.estimated_cover_months == null ? "Not available" : number(profile.estimated_cover_months,1)+" months","Opening stocks divided by average monthly supply. Actual use can vary through the year."],
         ].map(([label,value,note]) => <article className="commodity-panel" key={label}><h3>{label}</h3><strong className="commodity-value">{value}</strong><p className="figure-note">{sourceWords(note as string | undefined)}</p></article>)}</div>
         {profile.stock_note ? <p className="notice"><strong>Why there is no stock figure here. </strong>{profile.stock_note}</p> : null}
-        <p className="figure-note">We never rank countries on the stock figures, and we do not treat them as grain a government could release tomorrow.</p>
+        <p className="figure-note">Stock estimates tell us little about who holds the food or how quickly it could reach buyers.</p>
         <h3>Where imports come from</h3>
-        <p>{profile.supplier_basis === "importer_reported" ? "This country reports its own purchases, so this is its own account of who it buys from." : profile.supplier_basis === "exporter_mirrored" ? "This country does not report its own purchases. The list below is pieced together from what other countries said they sold it, so it covers only the sellers who do report." : "Neither this country nor its suppliers report this trade in a form we can use."} {profile.supplier_year&&profile.supplier_year!==profile.year? "Supplier evidence is from "+profile.supplier_year+"; supply balance is from "+profile.year+". No cross-year coverage ratio is calculated.":profile.supplier_coverage_pct!=null?"Observed flows account for "+percent(profile.supplier_coverage_pct)+" of recorded imports.":"Comparable supplier coverage is unavailable."}</p>
+        <p>{profile.supplier_basis === "importer_reported" ? "These shares use the importing country’s records of purchases from each supplier." : profile.supplier_basis === "exporter_mirrored" ? "For this food and year, we use the quantities that suppliers reported selling to this country. Some suppliers may be missing." : "No usable records identify suppliers for this food and country."} {profile.supplier_year&&profile.supplier_year!==profile.year? "Supplier figures are for "+profile.supplier_year+" and the supply balance is for "+profile.year+". We do not compare coverage across years.":profile.supplier_coverage_pct!=null?"Observed flows account for "+percent(profile.supplier_coverage_pct)+" of recorded imports.":"Comparable supplier coverage is unavailable."}</p>
         <div className="visual-grid">
         <RankedBars title="Largest observed suppliers — share of reported bilateral flows" unit="%" rows={profile.suppliers.slice(0,8).map(s=>({id:s.iso3,name:s.name,value:s.share_pct}))}/>
         <SupplierNetwork profile={profile}/>

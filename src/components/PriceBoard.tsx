@@ -68,7 +68,7 @@ export function PriceBoard({ prices, benchmark, watch }: {
     </p>
     {!!current.length && <div className="market-reading">
       <Icon name="info"/><span>{moving.length ?
-        <><strong>{moving.length} of {current.length}</strong> recent prices moved unusually. {moving.map(p => p.plain_name + " (" + monthWords(p.latest_period) + ")").join(", ")}.</>
+        <><strong>{moving.length} of {current.length} world prices</strong> changed more than usual. {moving.length === 1 ? "The change was in " : "The largest departure was in "}{moving[0].plain_name.replace(/^World /, "").replace(/ price$/, "")} ({monthWords(moving[0].latest_period)}).</>
         : "None of the recent benchmarks moved unusually."} A price change alone cannot establish a shortage.</span>
       <a href={watch}>Check the evidence <Icon name="arrow"/></a>
     </div>}

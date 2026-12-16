@@ -77,8 +77,7 @@ export function HowItWorks({ release }: { release: Release }) {
         <li>
           <strong>It does not rank countries by risk.</strong> A single score
           hides the thing that matters, which is <em>which</em> buffer is thin
-          and <em>why</em>. Published composite food-security indexes have been
-          shown to carry much less information than their single number implies.
+          and <em>why</em>.
         </li>
         <li>
           <strong>It does not estimate hunger.</strong> Trade exposure is not
@@ -95,30 +94,45 @@ export function HowItWorks({ release }: { release: Release }) {
 
       <details className="method-detail">
         <summary><h2>The arithmetic behind each figure</h2><span>Open this to check our working</span></summary>
-      <h3>Share of wheat bought abroad</h3>
+      <h3>Share bought abroad</h3>
       <p>
-        Imports divided by what the country has available to use, where
-        available is what it grew, plus what it bought, minus what it sold on.
-        A country at 100% grows none of its own wheat. Where a country sells on
-        more than it grew and bought — a pure transit country — the figure is
-        meaningless and we publish none.
+        For each food, we add imports to production and subtract exports to estimate
+        the supply available in a year. We divide imports by this supply and multiply
+        by 100. The share can exceed 100% when exports exceed production. We leave
+        the share blank if the supply estimate is zero or negative, or any input is missing.
       </p>
-
       <h3>Months held in store</h3>
       <p>
-        Opening stocks divided by one month of the country's own wheat use.
-        These stock figures are estimates made by the Food and Agriculture
-        Organization, not counts. Very few countries publish what they actually
-        hold, and a country can hold wheat it cannot release quickly.
+        We divide opening stocks by one twelfth of that year's estimated supply.
+        Stocks may belong to different owners, and some may be hard to release.
+        A missing estimate tells us nothing about how much food is in storage.
       </p>
-
       <h3>Who a country buys from</h3>
       <p>
-        Taken from the country's own report where it files one. Many of the most
-        import-dependent countries do not, so for them we piece the picture
-        together from what other countries said they sold there. That view only
-        covers suppliers who report, so each country page says which basis is
-        being used and what share of its known imports we can account for.
+        We use the buyer's records where possible. Otherwise, we use recorded sales
+        from the countries that supplied it. A supplier's share is its fraction of
+        the bilateral trade we can observe. Coverage compares the sum of those flows
+        with total recorded imports for the same year. The two totals can differ.
+      </p>
+      <p>
+        The supplier concentration index (HHI) adds up the squared supplier shares,
+        expressed as fractions. Two equal suppliers give 0.5, while one supplier gives 1.
+        Incomplete reporting may make purchases appear more concentrated than they are.
+      </p>
+      <h3>How we compare foods</h3>
+      <p>
+        To measure export concentration, we divide the five largest sellers’ combined
+        exports by the total for all recorded exporters of that food. We also count how
+        many importing countries buy at least half of their observed imports from one
+        supplier. This comparison uses countries with positive imports and supplier
+        records for the same year. For stock cover, we use the median among importers
+        with a published estimate. Each comparison requires at least five observations.
+      </p>
+      <h3>How to read the source notes</h3>
+      <p>
+        An imputed figure fills a gap in the data. The flag alone cannot tell us how
+        the gap was filled. We identify purchases reconstructed from suppliers’ records
+        separately. See the <a href="https://www.fao.org/fi/static-media/MeetingDocuments/cwp/cwp_26/7e.pdf#page=21">FAO guide to observation flags</a>.
       </p>
 
       <h3>Whether a price is rising unusually fast</h3>
@@ -137,7 +151,7 @@ export function HowItWorks({ release }: { release: Release }) {
       <p>
         How much the food price index rose over twelve months, minus how much
         the general price index rose over the same twelve months, from the same
-        source. A positive gap means food is taking more of the same wage. Where
+        source. A positive gap means food prices rose faster or fell more slowly than prices overall. Where
         the two series do not share a recent month, we publish nothing.
       </p>
 
@@ -147,7 +161,7 @@ export function HowItWorks({ release }: { release: Release }) {
         <summary><h2>Which version of the figures you are looking at</h2><span>Open this to check what was published when</span></summary>
       <ul>
         <li>Release {manifest.release_id}, put together {dateWords(manifest.generated_at_utc)}.</li>
-        <li>{manifest.coverage.countries_profiled} countries profiled, for {countries.year}.</li>
+        <li>The detailed wheat profiles cover {manifest.coverage.countries_profiled} countries in {countries.year}. Coverage varies by product and measure.</li>
         <li>{manifest.coverage.price_series} world price series, to {monthWords(world.situation.as_of)}.</li>
         <li>
           {manifest.coverage.assumptions_checked} assumptions checked,{" "}
