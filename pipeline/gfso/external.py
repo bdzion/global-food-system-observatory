@@ -169,13 +169,42 @@ def parse_hazards(payload):
             events[key]=row
     return sorted(events.values(),key=lambda r:r["modified"] or r["end"] or r["start"] or "",reverse=True)[:100]
 
+def rss_hazards(body):
+    """Use GDACS RSS dates as reported, avoiding interpreted crop damage."""
+    from xml.etree import ElementTree as ET
+    from email.utils import parsedate_to_datetime
+    features=[]
+    try:
+        items=ET.fromstring(body).findall("./channel/item")
+    except ET.ParseError as exc:
+        raise ValueError("Invalid hazard feed") from exc
+    for item in items:
+        p={el.tag.split("}")[-1].lower():el.text or "" for el in item if el.tag.startswith("{http://www.gdacs.org}")}
+        for k in ("fromdate","todate","datemodified"):
+            raw=p.get(k) or (item.findtext("pubDate") if k=="datemodified" else None)
+            if raw and not re.match(r"^\d{4}-",raw):
+                try:p[k]=parsedate_to_datetime(raw).isoformat()
+                except (ValueError,TypeError,OverflowError):p[k]=None
+        if p.get("datemodified") or p.get("fromdate"):
+            features.append({"properties":p})
+    rows=parse_hazards({"features":features})
+    if not rows:raise ValueError("No verifiable events")
+    return rows
+
 def gdacs():
     base={"name":"Global Disaster Awareness and Coordination System","url":GDACS_DOC,"source":"GDACS / European Union",
           "licence":"CC BY 4.0; credit GDACS","licence_url":"https://www.gdacs.org/Documents/2025/GDACS_Terms_of_use_Oct_25.pdf",
           "limitation":"Recent provider hazard notifications, not confirmed agricultural damage or an exhaustive disaster inventory. Alert level belongs to GDACS, not GFSO. Confirm with local authorities before decisions."}
     try:
         raw=core.fetch_json(GDACS_API,timeout=30,attempts=1)
-        return {**base,"status":"available","events":parse_hazards(raw),"retrieved_at":core.iso(core.utc_now())}
+        events=parse_hazards(raw)
+        if not events:raise ValueError("Empty result")
+        return {**base,"status":"available","events":events,"retrieved_at":core.iso(core.utc_now()),"access":"GeoJSON"}
+    except (core.SourceError,ValueError,TypeError,AttributeError):
+        pass
+    try:
+        events=rss_hazards(core.fetch("https://www.gdacs.org/xml/rss.xml",timeout=30,attempts=1))
+        return {**base,"status":"available","events":events,"retrieved_at":core.iso(core.utc_now()),"access":"RSS"} 
     except (core.SourceError,ValueError,TypeError,AttributeError):
         return {**base,"status":"unavailable","events":[]}
 

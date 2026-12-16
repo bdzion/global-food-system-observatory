@@ -232,13 +232,23 @@ def wfp_country(item):
     except (core.SourceError,ValueError,TypeError,KeyError,AttributeError,UnicodeError):
         return {**base,"status":"unavailable","series":[]}
 
-def domestic():
-    with ThreadPoolExecutor(max_workers=3) as pool: countries=list(pool.map(wfp_country,MARKETS.items()))
+def domestic(previous=None):
+    old={r["iso3"]:r for r in (previous or {}).get("domestic",{}).get("countries",[])}
+    def collect(item):
+        iso,slug=item
+        prior=old.get(iso)
+        if (prior and prior.get("status")=="available" and
+            prior.get("url")=="https://data.humdata.org/dataset/wfp-food-prices-for-"+slug and
+            prior.get("retrieved_at","")[:10]==core.utc_now().date().isoformat()):
+            return prior
+        return wfp_country(item)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        countries=list(pool.map(collect,MARKETS.items()))
     return {"name":"WFP market prices via HDX CKAN API","url":"https://data.humdata.org/visualization/wfp-food-price/","endpoint":HDX,"cadence":"Country-specific, generally monthly","status":"available" if any(c["status"]=="available" for c in countries) else "unavailable","countries":countries,"limitation":"Selected markets in a country panel. Coverage varies by food and month. Actual retail quotations, original product variant, market, currency and unit; up to five recent market series per product per country. No national average, no currency conversion. Dataset-specific attribution licence checked before publication."}
 
-def gather():
+def gather(previous=None):
     with ThreadPoolExecutor(max_workers=3) as pool:
-        a,b,c=[pool.submit(fn) for fn in (enso,climate,domestic)]
+        a,b,c=pool.submit(enso),pool.submit(climate),pool.submit(domestic,previous)
         return {"schema_version":SCHEMA_VERSION,"retrieved_at":core.iso(core.utc_now()),"enso":a.result(),"climate":b.result(),"domestic":c.result()}
 
 if __name__=="__main__":
@@ -246,7 +256,7 @@ if __name__=="__main__":
     monitor.smoke()
     # Exercise a bounded sample in CI. The scheduled refresh checks the full panel.
     MARKETS = {k:MARKETS[k] for k in ("BGD","KEN","ETH")}
-    data=gather()
+    data = gather()
     for key in ("enso","climate","domestic"):
         section=data[key]
         print(key,section["status"])
