@@ -83,6 +83,16 @@ OPTIONAL_SERIES = {
     "Sorghum": {"id":"sorghum_price","plain":"Sorghum benchmark","why":"International grain reference price; series may be discontinued.","unit":"US$ per tonne"},
 }
 
+def optional_prices(heading):
+    """Keep grades and origins distinct. Ignore purely typographical whitespace."""
+    found={}
+    for name,meta in OPTIONAL_SERIES.items():
+        matches=[i for i,label in enumerate(heading) if " ".join(str(label).split())==name]
+        if len(matches)==1:
+            found[matches[0]]=meta
+    return found
+
+
 def workbook_url() -> str:
     """Find the address of this month's price workbook."""
     page = core.fetch(MARKETS_PAGE, timeout=90)
@@ -135,9 +145,8 @@ def pink_sheet(cache: Path | None = None) -> dict:
             "the Pink Sheet workbook no longer has these columns: " + ", ".join(missing)
         )
 
-    optional = {name: meta for name, meta in OPTIONAL_SERIES.items() if name in columns}
-    wanted.update({columns[name]: meta for name, meta in optional.items()})
-    active = {**SERIES, **optional}
+    wanted.update(optional_prices(heading))
+    active = wanted
     periods: list[str] = []
     series: dict[str, list[float | None]] = {m["id"]: [] for m in active.values()}
     for row in rows[6:]:

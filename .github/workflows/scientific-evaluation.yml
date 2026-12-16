@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - "pipeline/gfso/validation.py"
+      - "pipeline/gfso/connectors/worldbank.py"
       - ".github/workflows/scientific-evaluation.yml"
   workflow_dispatch:
 permissions:
@@ -23,7 +24,14 @@ jobs:
           python - <<'PY'
           from gfso import validation,core
           from gfso.connectors import worldbank
-          r=validation.evaluate(worldbank.pink_sheet())
+          import openpyxl
+          pink=worldbank.pink_sheet()
+          wb=openpyxl.load_workbook(core.cache_dir()/"worldbank_pink_sheet.xlsx",read_only=True,data_only=True)
+          headers,units=wb["Monthly Prices"].iter_rows(min_row=5,max_row=6,values_only=True)
+          print("Rice headers and units",[(h,u) for h,u in zip(headers,units) if "rice" in str(h).lower()])
+          print("Missing optional series",[meta["id"] for meta in worldbank.OPTIONAL_SERIES.values() if meta["id"] not in pink["series"]])
+          wb.close()
+          r=validation.evaluate(pink)
           assert r["status"]=="available"
           for row in r["rows"]:
               print(row["id"],row["screen"],"persistence",row["persistence"],"never",row["no_alert"])
