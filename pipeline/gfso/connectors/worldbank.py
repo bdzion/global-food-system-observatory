@@ -83,13 +83,16 @@ OPTIONAL_SERIES = {
     "Sorghum": {"id":"sorghum_price","plain":"Sorghum benchmark","why":"International grain reference price; series may be discontinued.","unit":"US$ per tonne"},
 }
 
-def optional_prices(heading):
+def optional_prices(heading,units):
     """Keep grades and origins distinct. Ignore purely typographical whitespace."""
     found={}
     for name,meta in OPTIONAL_SERIES.items():
         matches=[i for i,label in enumerate(heading) if " ".join(str(label).split())==name]
-        if len(matches)==1:
-            found[matches[0]]=meta
+        if len(matches)!=1:
+            continue
+        col=matches[0]
+        if col<len(units) and str(units[col]).strip()=="($/mt)" and meta["unit"]=="US$ per tonne":
+            found[col]=meta
     return found
 
 
@@ -145,10 +148,9 @@ def pink_sheet(cache: Path | None = None) -> dict:
             "the Pink Sheet workbook no longer has these columns: " + ", ".join(missing)
         )
 
-    wanted.update(optional_prices(heading))
-    active = wanted
+    wanted.update(optional_prices(heading,rows[5]))
     periods: list[str] = []
-    series: dict[str, list[float | None]] = {m["id"]: [] for m in active.values()}
+    series: dict[str, list[float | None]] = {m["id"]: [] for m in wanted.values()}
     for row in rows[6:]:
         label = row[0]
         if not label or not re.fullmatch(r"\d{4}M\d{2}", str(label).strip()):
@@ -169,7 +171,7 @@ def pink_sheet(cache: Path | None = None) -> dict:
         "source_url": url,
         "periods": periods,
         "series": series,
-        "meta": {m["id"]: m for m in active.values()},
+        "meta": {m["id"]: m for m in wanted.values()},
     }
 
 
