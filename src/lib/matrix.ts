@@ -35,23 +35,27 @@ export interface Row {
 
 export interface Food { id: string; name: string }
 
-interface Exporter { exports_t: number }
 interface CountryRow {
   imports_t?: number | null;
+  exports_t?: number | null;
   estimated_cover_months?: number | null;
-  supplier_coverage_pct?: number | null;
+  year?: number;
+  supplier_year?: number | null;
+  suppliers?: { share_pct: number }[];
 }
 export interface Product {
   name: string;
-  exporters?: Exporter[];
+  year?: number | null;
   countries: Record<string, CountryRow>;
 }
 
 const pct = (n: number) => `${Math.round(n)}%`;
 
-/** Share of world exports held by the largest five sellers. */
+/** Share of recorded exports held by the largest five sellers. */
 export function topFiveShare(p: Product): number | null {
-  const rows = (p.exporters ?? []).map(e => e.exports_t).filter(n => Number.isFinite(n) && n > 0);
+  // The separate exporters list is truncated to the leading twelve countries.
+  const rows = Object.values(p.countries).map(e => e.exports_t)
+    .filter((n): n is number => n != null && Number.isFinite(n) && n > 0);
   if (rows.length < 5) return null;
   const sorted = [...rows].sort((a, b) => b - a);
   const total = sorted.reduce((a, b) => a + b, 0);
@@ -61,11 +65,12 @@ export function topFiveShare(p: Product): number | null {
 
 /** Share of importing countries taking at least half their supply from one partner. */
 export function leaningOnOne(p: Product): number | null {
-  const importers = Object.values(p.countries).filter(
-    c => (c.imports_t ?? 0) > 0 && c.supplier_coverage_pct != null);
-  if (importers.length < 5) return null;
-  const leaning = importers.filter(c => (c.supplier_coverage_pct ?? 0) >= 50).length;
-  return (leaning / importers.length) * 100;
+  const shares = Object.values(p.countries).filter(c =>
+    (c.imports_t ?? 0) > 0 && c.supplier_year != null && c.supplier_year === c.year)
+    .map(c => Math.max(...(c.suppliers ?? []).map(s => s.share_pct)))
+    .filter(n => Number.isFinite(n) && n >= 0 && n <= 100);
+  if (shares.length < 5) return null;
+  return 100 * shares.filter(n => n >= 50).length / shares.length;
 }
 
 /** Median months of cover among importers that report stocks. */
@@ -76,7 +81,8 @@ export function medianCover(p: Product): number | null {
     .filter((n): n is number => n != null && Number.isFinite(n))
     .sort((a, b) => a - b);
   if (months.length < 5) return null;
-  return months[Math.floor(months.length / 2)];
+  const mid = Math.floor(months.length / 2);
+  return months.length % 2 ? months[mid] : (months[mid-1] + months[mid]) / 2;
 }
 
 /**
@@ -87,9 +93,9 @@ function markThin(cells: Record<string, Cell>, worseIsHigher: boolean): void {
   const have = Object.values(cells).filter(c => c.n != null);
   if (have.length < 3) return;
   const ns = have.map(c => c.n as number).sort((a, b) => a - b);
-  const cut = worseIsHigher
-    ? ns[Math.ceil(ns.length * 2 / 3) - 1]
-    : ns[Math.floor(ns.length / 3)];
+  const count = Math.ceil(ns.length / 3);
+  const cut = worseIsHigher ? ns[ns.length-count] : ns[count-1];
+  if (ns[0] === ns[ns.length-1]) return;
   for (const c of have) {
     const n = c.n as number;
     c.thin = worseIsHigher ? n >= cut : n <= cut;
@@ -105,20 +111,20 @@ export function buildMatrix(products: Record<string, Product>, foods: Food[]): R
   const five = pick(topFiveShare);
   rows.push({
     id: "sellers", buffer: "Who sells it",
-    asks: "What share of world exports the five largest sellers hold",
+    asks: "Share of recorded exports from the five largest sellers",
     thinWhen: "A higher share means fewer places to turn if one stops.",
     cells: Object.fromEntries(foods.map(f => [f.id, {
       value: five[f.id] == null ? null : pct(five[f.id] as number),
       n: five[f.id] as number | null, thin: false,
-      note: "Share of world exports held by the five largest sellers.",
+      note: "Share of recorded exports held by the five largest sellers.",
     }])),
   });
 
   const one = pick(leaningOnOne);
   rows.push({
     id: "buyers", buffer: "Buyers' alternatives",
-    asks: "Share of importing countries taking at least half from one partner",
-    thinWhen: "A higher share means more countries with no second supplier.",
+    asks: "Share of importers getting at least half of observed flows from one partner",
+    thinWhen: "A higher share means more buyers rely heavily on one partner.",
     cells: Object.fromEntries(foods.map(f => [f.id, {
       value: one[f.id] == null ? null : pct(one[f.id] as number),
       n: one[f.id] as number | null, thin: false,

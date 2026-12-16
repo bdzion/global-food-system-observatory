@@ -1,24 +1,24 @@
 import { BufferMatrix } from "../components/BufferMatrix";
 import { ViewStatus } from "../components/ViewStatus";
 import { useEffect, useState } from "react";
-import { readScenario, writeScenario } from "../lib/scenarioParams";
+import { DEFAULTS, readScenario, writeScenario } from "../lib/scenarioParams";
+import { Atlas } from "../components/Atlas";
+import { metrics } from "../lib/atlas";
+import { selection } from "../lib/context";
+import { Icon } from "../components/Icon";
 import { ShipmentTimeline } from "../components/ShipmentTimeline";
 import { IndicatorGuide } from "../components/ReaderGuide";
 import { CompoundLab } from "../components/CompoundLab";
 import { AvoidableLoss } from "../components/AvoidableLoss";
-import { WorldEvidenceMap, RankedBars, PriceTrend, CountryTrends, SupplierNetwork, ExposurePlot } from "../components/EvidenceVisuals";
+import { RankedBars, PriceTrend, CountryTrends, SupplierNetwork, ExposurePlot } from "../components/EvidenceVisuals";
 import { loadCommodities, shipmentScenario, priceAge, type CommodityRelease, type CommodityProfile } from "../lib/commodities";
 import { href, type Route } from "../lib/router";
 import { monthWords, tonnes } from "../lib/format";
 import type { Release } from "../lib/types";
 
-type Mode = "overview" | "explore" | "stress";
+type Mode = "explore" | "stress";
 type Result = { kind: "loading" } | { kind: "legacy" } | { kind: "error"; message: string } | { kind: "ready"; data: CommodityRelease; selection:string; compound:boolean };
 const STORE = "gfso.commodity-context.v1";
-const readPreference = (key: string, fallback: string) => {
-  try { return JSON.parse(localStorage.getItem(STORE) || "{}")[key] || fallback; }
-  catch { return fallback; }
-};
 const number = (v: number | null | undefined, digits = 0) => v == null ? "Not available" : new Intl.NumberFormat("en", { maximumFractionDigits: digits }).format(v);
 const percent = (v: number | null | undefined) => v == null ? "Not available" : number(v, 1) + "%";
 const t = (v: number | null | undefined) => v == null ? "Not available" : tonnes(v);
@@ -39,20 +39,14 @@ const sourceWords = (note: string | undefined) => {
   return words.length ? words.join("; ") : note;
 };
 
-/** Says whether what follows answers to the picker or is the same for everyone. */
-function Scope({ children, sub }: { children: React.ReactNode; sub: string }) {
-  return (
-    <p className="scope">
-      <span className="scope-tag">{children}</span>
-      <span className="scope-sub">{sub}</span>
-    </p>
-  );
-}
-
 export function CommodityWorkspace({ release, route, mode }: { release: Release; route: Route; mode: Mode }) {
   const [result, setResult] = useState<Result>({ kind: "loading" });
-  const [selected, setSelected] = useState<string>(() => route.query.get("commodity") || readPreference("commodity", "wheat"));
-  const [iso, setIso] = useState<string>(() => route.query.get("geo") || readPreference("geo", "global"));
+  const { commodity: requested, geo: iso } = selection(route.query);
+  const selected = requested === "all" ? "wheat" : requested;
+  const options = { trade: "Trade and stocks", map: "World map", compare: "Compare foods", prices: "Prices" };
+  const view = route.query.get("view") || "trade";
+  const panel = Object.hasOwn(options, view) ? view : "trade";
+  const metric = metrics.find(m => m === route.query.get("measure")) ?? "imports_t";
   // Seeded from the URL so a shared link opens the scenario it describes.
   const seed = readScenario(route.query);
   const [stop, setStop] = useState(seed.stop);
@@ -74,18 +68,15 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
     });
     return () => { cancelled = true; };
   }, [release.manifest,selected,compound,mode]);
-
-  useEffect(() => {
-    const product = route.query.get("commodity");
-    const geography = route.query.get("geo");
-    if (product) setSelected(product);
-    if (geography) setIso(geography);
-    if (product || geography) {
-      try { localStorage.setItem(STORE, JSON.stringify({ commodity: product || readPreference("commodity", "wheat"), geo: geography || readPreference("geo", "global") })); } catch { /* optional */ }
-      setSupplier("");
-    }
-  }, [route.query]);
-
+  function reset() {
+    setStop(DEFAULTS.stop);
+    setMonths(DEFAULTS.months);
+    setReplacement(DEFAULTS.replacement);
+    setCapacity(DEFAULTS.capacity);
+    setDelay(DEFAULTS.delay);
+    setSupplier("");
+    setCompound(false);
+  }
   // Mirror the scenario into the query string. replaceState, not pushState:
   // a slider drag would otherwise bury the reader's previous page under a
   // hundred history entries. The link updates, the back button still leaves.
@@ -98,13 +89,19 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
     if (url !== window.location.hash.replace(/^#/, "") && url !== window.location.hash) {
       window.history.replaceState(null, "", url);
     }
-  }, [mode, stop, months, replacement, capacity, delay, compound, supplier]);
-
-  function select(product: string, geography: string) {
-    setSelected(product); setIso(geography); setSupplier("");
+  }, [mode, route.query, stop, months, replacement, capacity, delay, compound, supplier]);
+  function select(product: string, geography: string, section = panel, measure = metric) {
+    setSupplier("");
     try { localStorage.setItem(STORE, JSON.stringify({ commodity: product, geo: geography })); } catch { /* optional */ }
     const query = new URLSearchParams(route.query);
-    query.set("commodity", product); query.set("geo", geography);
+    query.set("commodity", product);
+    query.set("geo", geography);
+    if (mode === "explore") {
+      query.set("view", section);
+      query.set("measure", measure);
+    } else {
+      query.delete("from");
+    }
     window.history.replaceState(null, "", href(route.page, route.id, Object.fromEntries(query)));
     window.dispatchEvent(new Event("gfso-context"));
   }
@@ -130,22 +127,23 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
         const buyer = p.countries[geo];
         const flow = buyer?.suppliers.find(s => s.iso3 === actualSupplier.iso3);
         return { id, name: p.name, year: buyer?.supplier_year??p.year, basis: buyer?.supplier_basis, flow: flow?.quantity_t,
-          early: flow ? shipmentScenario(flow.quantity_t, stop, months, replacement, 0, capacity) : null,
-          late: flow ? shipmentScenario(flow.quantity_t, stop, months, replacement, delay, capacity) : null };
+          early: flow != null ? shipmentScenario(flow.quantity_t, stop, months, replacement, 0, capacity) : null,
+          late: flow != null ? shipmentScenario(flow.quantity_t, stop, months, replacement, delay, capacity) : null };
       }) : [];
   const imports = [...countries].filter(c => c.imports_t != null).sort((a,b) => b.imports_t! - a.imports_t!);
-  const title = {overview:"A connected global food system",explore:"The indicators",stress:"Possible timelines"}[mode];
+  const title = {explore:"The indicators",stress:"Possible timelines"}[mode];
   const groupOf = (id:string) => products[id].group || (id === "soybeans" ? "oils" : "staples");
   const groups = [["all","All products"],["staples","Staple crops"],["oils","Oilseeds & edible oils"],["pulses","Pulses"],["animal","Animal-source foods"],["fresh","Fresh foods"]];
   const visibleProducts = Object.entries(products).filter(([id])=>group==="all"||groupOf(id)===group);
   const publishedCount = Object.values(products).filter(p=>Object.keys(p.countries).length>0).length;
   return <section className="commodity-workspace">
     <div className="commodity-intro">
-      <p className="commodity-kicker">A research project · not an official warning system</p>
+      <p className="overline">{mode === "stress" ? "04 · Scenario" : "02 · Annual evidence"}</p>
       <h1>{title}</h1>
-      <p className="lede">{mode==="stress"?"Choose a country, a food and a supplier. Explore what might happen if shipments were interrupted, and compare acting now with acting later. These are scenarios, not forecasts.":"Find out how food is produced and traded, where countries depend on imports and what may help them cope with a disruption. Annual figures describe existing dependencies, not today’s shortages."}</p>
+      <p className="lede">{mode === "stress"
+        ? "If a supplier stopped shipping, how much could a buyer replace? Change the assumptions to compare acting early with waiting."
+        : "Choose a food and a country to see where supplies come from and how much is held in store."}</p>
     </div>
-    {mode==="explore"&&<IndicatorGuide/>}
     <div className="picker-dock">
     <div className="commodity-filter" aria-label="Choose a food and a country">
       <label>Food product<select aria-label="Commodity" value={key} onChange={e => select(e.target.value, geo)}>{Object.entries(products).map(([id,p]) => <option key={id} value={id}>{p.name}</option>)}</select></label>
@@ -157,18 +155,22 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
       note={`figures for ${product.year ?? "an unknown year"}`}
     />
     </div>
-    {(mode === "overview" || mode === "explore") && <WorldEvidenceMap product={product} selected={geo} onSelect={id=>select(key,id)}/>}
-    {(mode === "overview" || mode === "explore") && <>
-      <Scope sub="The food catalogue and the shared input prices; the same whatever you pick.">Worldwide</Scope>
-      <BufferMatrix
-        products={products as never}
-        foods={["wheat","maize","rice","soybeans","barley","sorghum"]
-          .filter(id => products[id])
-          .map(id => ({ id, name: products[id].name }))}
-        current={key}
-        onPick={id => select(id, geo)}
-      />
-
+    {mode === "explore" && <>
+      <div className="sections" role="group" aria-label="Indicator views">
+        {Object.entries(options).map(([id,label]) =>
+          <button key={id} aria-pressed={panel === id} onClick={() => select(key,geo,id)}>{label}</button>)}
+      </div>
+      {panel === "map" && <>
+        <Atlas product={product} selected={geo} metric={metric}
+          onSelect={id => select(key,id)} onMetric={m => select(key,geo,panel,m)}/>
+        {profile && <button className="primary" onClick={() => select(key,geo,"trade")}>Trade and stocks in {profile.name} <Icon name="arrow"/></button>}
+      </>}
+      {panel === "compare" && <>
+        <BufferMatrix manifest={release.manifest}
+          foods={[...new Set(["wheat","maize","rice","soybeans","barley","sorghum",key])]
+            .filter(id => products[id]).map(id => ({ id, name: products[id].name }))}
+          current={key} onPick={id => select(id, geo, "trade")}/>
+        <details className="fold"><summary>Browse the full catalogue ({publishedCount} foods)</summary>
       <h2>Foods covered</h2>
       <p className="figure-note">We have country figures for {publishedCount} food products. Select a group or food to explore it.</p>
       <div className="product-groups" aria-label="Filter product catalogue">{groups.map(([id,label])=><button key={id} className="visual-button" aria-pressed={group===id} onClick={()=>setGroup(id)}>{label}</button>)}</div>
@@ -178,20 +180,28 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
         <p>{p.price ? <>{p.price.plain_name}: {number(p.price.latest_value, 1)} {p.price.unit} ({monthWords(p.price.latest_period)} · {priceAge(p.price.latest_period)})</> : "No international reference price available"}</p>
         <a href={href("commodities", undefined, {commodity:id, geo})}>Explore {p.name.toLowerCase()}</a>
       </article>)}</div>
-      <h2>Shared pressures: energy and fertilizer</h2><div className="commodity-grid">{Object.values(release.world.prices).filter(p => ["urea_price","dap_price","potash_price","oil_price","gas_price"].includes(p.id)).map(p => <article className="commodity-panel" key={p.id}><h3>{p.plain_name}</h3><strong>{number(p.latest_value,1)} {p.unit}</strong><p>{monthWords(p.latest_period)} · {percent(p.change_over_year_pct)} different from a year earlier</p></article>)}</div>
-      <Scope sub="From here on the figures follow the food chosen above, and the country where one is chosen.">For your selection</Scope>
+        </details>
+      </>}
+      {panel === "prices" && <>
+        <h2>{product.name} on world markets</h2>
+        <PriceTrend price={product.price}/>
+      <h2>Energy and fertilizer prices</h2><div className="commodity-grid">{Object.values(release.world.prices).filter(p => ["urea_price","dap_price","potash_price","oil_price","gas_price"].includes(p.id)).map(p => <article className="commodity-panel" key={p.id}><h3>{p.plain_name}</h3><strong>{number(p.latest_value,1)} {p.unit}</strong><p>{monthWords(p.latest_period)} · {percent(p.change_over_year_pct)} change from a year earlier</p></article>)}</div>
       <p className="figure-note">These are international reference prices, not the price a particular farmer paid. The size and timing of any effect on harvests depend on local costs and planting decisions.</p>
-    </>}
-    {(mode === "overview" || mode === "explore") && <>
-      <PriceTrend price={product.price}/>
-      <ExposurePlot product={product} selected={geo} onSelect={id=>select(key,id)}/>
-      <h2>{product.name}: {geo === "global" ? "reported trade" : allCountries.get(geo)}</h2>
-      <p>{product.role}. Figures are for this exact product only — milled rice is never added to paddy, and soybeans are never added to soybean oil, because they are not the same thing. (FAOSTAT item {product.item_code}.)</p>
-      {geo === "global" ? <><div className="visual-grid"><RankedBars title="Largest reported exporters" unit="t" rows={product.exporters.slice(0,8).map(c=>({id:c.iso3,name:c.name,value:c.exports_t}))} onSelect={id=>select(key,id)}/><RankedBars title="Largest reported importers" unit="t" rows={imports.slice(0,8).map(c=>({id:c.iso3,name:c.name,value:c.imports_t!}))} onSelect={id=>select(key,id)}/></div><div className="commodity-grid">
+        <p className="figure-note">World Bank commodity price data · <a href={href("watch",undefined,{commodity:key,geo})}>Check recent changes</a></p>
+      </>}
+      {panel === "trade" && <>
+        <div className="section-top">
+          <h2>{product.name} · {geo === "global" ? "Global trade" : allCountries.get(geo)}</h2>
+          {profile && <a href={href("briefs",undefined,{commodity:key,geo})}>Country brief <Icon name="arrow"/></a>}
+        </div>
+        <p className="figure-note">FAOSTAT · {product.year ?? "Year unavailable"} · Item {product.item_code} · {product.role}. Each product form is reported separately.</p>
+      {geo === "global" ? <><div className="visual-grid"><RankedBars title="Largest reported exporters" unit="t" rows={product.exporters.slice(0,8).map(c=>({id:c.iso3,name:c.name,value:c.exports_t}))} onSelect={id=>select(key,id)}/><RankedBars title="Largest reported importers" unit="t" rows={imports.slice(0,8).map(c=>({id:c.iso3,name:c.name,value:c.imports_t!}))} onSelect={id=>select(key,id)}/></div>
+        <details className="fold"><summary>See the leading buyers and sellers in tonnes</summary><div className="commodity-grid">
         <article className="commodity-panel"><h3>Largest exporters</h3>{product.exporters.length ? <ol>{product.exporters.map(c => <li key={c.iso3}><a href={href("commodities",undefined,{commodity:key,geo:c.iso3})}>{c.name}</a> — {t(c.exports_t)}</li>)}</ol> : <p>Not available.</p>}</article>
         <article className="commodity-panel"><h3>Largest importers</h3>{imports.length ? <ol>{imports.slice(0,12).map(c => <li key={c.iso3}><a href={href("commodities",undefined,{commodity:key,geo:c.iso3})}>{c.name}</a> — {t(c.imports_t)}</li>)}</ol> : <p>Not available.</p>}</article>
-      </div></> : profile ? <>
-        <div className="commodity-grid">{[
+        </div></details>
+      </> : profile ? <>
+        <div className="commodity-grid country-facts">{[
           ["Grew",t(profile.production_t),profile.flags.production],
           ["Bought from abroad",t(profile.imports_t),profile.flags.imports],
           ["Sold abroad",t(profile.exports_t),profile.flags.exports],
@@ -203,45 +213,80 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
         <p className="figure-note">We never rank countries on the stock figures, and we do not treat them as grain a government could release tomorrow.</p>
         <h3>Where imports come from</h3>
         <p>{profile.supplier_basis === "importer_reported" ? "This country reports its own purchases, so this is its own account of who it buys from." : profile.supplier_basis === "exporter_mirrored" ? "This country does not report its own purchases. The list below is pieced together from what other countries said they sold it, so it covers only the sellers who do report." : "Neither this country nor its suppliers report this trade in a form we can use."} {profile.supplier_year&&profile.supplier_year!==profile.year? "Supplier evidence is from "+profile.supplier_year+"; supply balance is from "+profile.year+". No cross-year coverage ratio is calculated.":profile.supplier_coverage_pct!=null?"Observed flows account for "+percent(profile.supplier_coverage_pct)+" of recorded imports.":"Comparable supplier coverage is unavailable."}</p>
-        {profile.suppliers.length ? <div className="commodity-table" tabIndex={0}><table><caption>Observed supplier flows · {profile.supplier_year??profile.year}</caption><thead><tr><th>Supplier</th><th>Tonnes</th><th>Share</th><th>Where the figure comes from</th></tr></thead><tbody>{profile.suppliers.slice(0,15).map(s => <tr key={s.iso3}><th scope="row">{s.name}</th><td>{number(s.quantity_t)}</td><td>{percent(s.share_pct)}</td><td>{sourceWords(s.flag)}</td></tr>)}</tbody></table></div> : <p>No supplier-by-supplier trade figures available.</p>}
+        <div className="visual-grid">
         <RankedBars title="Largest observed suppliers — share of reported bilateral flows" unit="%" rows={profile.suppliers.slice(0,8).map(s=>({id:s.iso3,name:s.name,value:s.share_pct}))}/>
         <SupplierNetwork profile={profile}/>
+        </div>
+        <details className="fold"><summary>Recorded suppliers, quantities and shares</summary>
+        {profile.suppliers.length ? <div className="commodity-table" tabIndex={0}><table><caption>Observed supplier flows · {profile.supplier_year??profile.year}</caption><thead><tr><th>Supplier</th><th>Tonnes</th><th>Share</th><th>Where the figure comes from</th></tr></thead><tbody>{profile.suppliers.map(s => <tr key={s.iso3}><th scope="row">{s.name}</th><td>{number(s.quantity_t)}</td><td>{percent(s.share_pct)}</td><td>{sourceWords(s.flag)}</td></tr>)}</tbody></table></div> : <p>No supplier-by-supplier trade figures available.</p>}
+        </details>
+        <details className="fold"><summary>Production, imports and exports over time</summary>
         <CountryTrends profile={profile}/>
         <h3>Earlier years</h3><div className="commodity-table" tabIndex={0}><table><caption>Annual quantities in tonnes, same product form</caption><thead><tr><th>Year</th><th>Production</th><th>Imports</th><th>Exports</th></tr></thead><tbody>{profile.history.map(y => <tr key={y.year}><th scope="row">{y.year}</th><td>{number(y.production)}</td><td>{number(y.imports)}</td><td>{number(y.exports)}</td></tr>)}</tbody></table></div>
+        </details>
         <h3>What this means for households</h3><p>National food inflation minus general inflation: {profile.food_price_gap ? number(profile.food_price_gap.gap_pct_points,1)+" percentage points ("+monthWords(profile.food_price_gap.period)+")" : "Not available"}. Unable to afford a healthy diet: {profile.healthy_diet_unaffordable ? percent(profile.healthy_diet_unaffordable.value)+" ("+profile.healthy_diet_unaffordable.year+")" : "Not available"}. Neither indicator is specific to this commodity.</p>
       </> : <p>We hold no figures for this crop in this country for that year. That is a gap in what is published, not a statement that the country grows or buys none.</p>}
+      <ExposurePlot product={product} selected={geo} onSelect={id=>select(key,id)}/>
+        {key === "wheat" && <p><a href={href("countries")}>Detailed wheat country figures</a></p>}
+      </>}
+      <details className="fold"><summary>How to read the indicators</summary><IndicatorGuide/></details>
     </>}
-    
     {mode === "stress" && <>
-      <p className="commodity-warning"><strong>Scenario, not a forecast.</strong> Past annual shipments are spread evenly across months. Actual shipping schedules, prices, household food access and usable stocks are not predicted. Missing trade figures are not zero.</p>
-      {geo === "global" || !profile || !actualSupplier ? <div className="reader-explainer"><h2>Choose a country to begin</h2><p>A shipment interruption only means something for a particular buyer, so this page needs a country before it can work anything out. Pick one above, or start with an example.</p><p><a className="reader-next" href={href("stress",undefined,{commodity:"wheat",geo:"EGY"})}>Try wheat shipments to Egypt →</a></p><p className="figure-note">Egypt buys more wheat than any other country and gets most of it from one supplier, which makes the arithmetic easy to follow. Choosing it here is an illustration, not a judgement about Egypt.</p></div> : <>
+      <p className="commodity-warning"><strong>Illustrative scenario.</strong> The starting values are assumptions. We spread annual shipments evenly across months. The results describe gaps in shipments and cannot predict shortages or prices.</p>
+      {geo === "global" || !profile || !actualSupplier ? <div className="example-block">
+        <h2>{geo === "global" ? "Choose a country to begin" : "No supplier figures for this selection"}</h2>
+        <p>{geo === "global" ? "A shipment interruption needs a buyer and a supplier. Choose a country above or try an example." : "The published records cannot support a shipment test here. Try a different food or country."}</p>
+        <a className="primary" href={href("stress",undefined,{commodity:"wheat",geo:"EGY"})}>Try wheat shipments to Egypt <Icon name="arrow"/></a>
+      </div> : <>
+        <div className="experiment">
+          <div className="assume">
+            <div className="section-top"><h2>Assumptions</h2><button className="text-action" onClick={reset}><Icon name="reset"/> Reset</button></div>
         <label>Which supplier stops or reduces shipments?<select value={actualSupplier.iso3} onChange={e=>setSupplier(e.target.value)}>{profile.suppliers.map(s=><option key={s.iso3} value={s.iso3}>{s.name}</option>)}</select></label>
         <div className="commodity-grid commodity-controls">
           <label>Share of shipments lost: {stop}%<input type="range" min="0" max="100" step="5" value={stop} aria-valuetext={`${stop} per cent of shipments`} onChange={e=>setStop(+e.target.value)}/></label>
-          <label>For how long: {months} months<input type="range" min="1" max="12" value={months} aria-valuetext={`${months} month${months===1?"":"s"}`} onChange={e=>setMonths(+e.target.value)}/></label>
+          <label>Duration · {months} {months === 1 ? "month" : "months"}<input type="range" min="1" max="12" value={months} aria-valuetext={`${months} month${months===1?"":"s"}`} onChange={e=>{setMonths(+e.target.value);setDelay(Math.min(delay,+e.target.value-1));}}/></label>
           <label>Share of lost shipments to replace: {replacement}%<input type="range" min="0" max="100" step="5" value={replacement} aria-valuetext={`${replacement} per cent replaced`} onChange={e=>setReplacement(+e.target.value)}/></label>
-          <label>Maximum alternative supply (% of normal shipments from affected supplier): {capacity}%<input type="range" min="0" max="100" step="5" value={capacity} aria-valuetext={`${capacity} per cent of normal shipments`} onChange={e=>setCapacity(+e.target.value)}/></label>
-          <label>Months before replacement begins: {delay} months<input type="range" min="0" max="12" value={delay} aria-valuetext={`${delay} month${delay===1?"":"s"} before replacement begins`} onChange={e=>setDelay(+e.target.value)}/></label>
+          <label>Alternative capacity (% of usual flow) · {capacity}%<input type="range" min="0" max="100" step="5" value={capacity} aria-valuetext={`${capacity} per cent of normal shipments`} onChange={e=>setCapacity(+e.target.value)}/></label>
+          <label>Months before replacement begins: {delay} months<input type="range" min="0" max={months-1} value={delay} aria-valuetext={`${delay} month${delay===1?"":"s"} before replacement begins`} onChange={e=>setDelay(+e.target.value)}/></label>
+        </div>
+          </div>
+          <div className="result-frame">
+            <div className="overline">Unfilled shipments · Month {months}</div>
+            <h2>{actualSupplier.name} → {profile.name}</h2>
+            <p className="figure-note">{product.name} · {t(actualSupplier.quantity_t)} recorded in {profile.supplier_year ?? profile.year} · FAOSTAT</p>
+            {scenarioRows.filter(s=>s.id === key).map(s => s.early && s.late &&
+              <div key={s.id}>
+                <RankedBars title="Estimated gap in tonnes" unit="t" rows={[
+                  {id:"none",name:"No action",value:s.early.gross},
+                  {id:"late",name:"Delayed action",value:s.late.residual},
+                  {id:"early",name:"Early action",value:s.early.residual}
+                ]}/>
+                <p className="result-diff" role="status">Starting now would leave <strong>{t(Math.max(0,s.late.residual-s.early.residual))} less</strong> to replace than waiting {delay} {delay === 1 ? "month" : "months"}.</p>
+              </div>)}
+            <p className="figure-note">The gap depends on replacement capacity and time. Other buyers may also compete for the same shipments.</p>
+          </div>
         </div>
         <label className="commodity-check"><input type="checkbox" checked={compound} onChange={e=>setCompound(e.target.checked)}/> Also test the same interruption for other foods. Results are calculated separately and are not added together.</label>
+        <details className="fold" open={compound}><summary>Shipment estimates and reporting basis</summary>
         <div className="commodity-table" tabIndex={0}><table><caption>{nameFor(profile)} · possible unfilled shipments (tonnes); foods shown separately</caption><thead><tr><th>Commodity / year</th><th>Reporting basis</th><th>No action</th><th>Early action</th><th>Delayed action</th></tr></thead><tbody>{scenarioRows.map(s=><tr key={s.id}><th scope="row">{s.name} · {s.year ?? "unknown"}</th><td>{s.flow == null ? "Unknown" : s.basis?.replaceAll("_"," ")}</td><td>{t(s.early?.gross)}</td><td>{t(s.early?.residual)}</td><td>{t(s.late?.residual)}</td></tr>)}</tbody></table></div>
-        {scenarioRows.map(s=>s.early&&s.late?<RankedBars key={s.id} title={s.name+" — remaining shipment gap"} unit="t" rows={[{id:"none",name:"No action",value:s.early.gross},{id:"early",name:"Early action",value:s.early.residual},{id:"late",name:"Delayed action",value:s.late.residual}]}/>:null)}
+        </details>
         <p className="figure-note">Early action assumes replacement begins immediately; delayed action starts after the selected lead time. Replacement is capped by the assumed alternative supplier capacity and available time; competing buyers and seasonal availability are not modelled. No aggregation or substitution across products is inferred.</p>
         <ShipmentTimeline annualFlow={actualSupplier.quantity_t} stop={stop} months={months} replacement={replacement} delay={delay} capacity={capacity}/>
+        <details className="fold"><summary>Compare the costs of acting early and waiting</summary>
         {(() => {
           const after = (d:number) => { const r = shipmentScenario(actualSupplier.quantity_t, stop, months, replacement, d, capacity); return {replacedT:r.offset, shortT:r.residual}; };
           return <AvoidableLoss productName={product.name} benchmark={product.price?.latest_value ?? null}
             unit={product.price?.unit ?? null} early={after(0)} late={after(delay)}
             tonnesAfter={after} delay={delay} months={months}/>;
         })()}
+        </details>
+        <details className="fold"><summary>What if the harvest also falls?</summary>
         <CompoundLab key={key+":"+geo+":"+actualSupplier.iso3} profile={profile} supplier={actualSupplier}/>
+        </details>
         <h3>What officials and importers should check</h3><div className="commodity-grid"><article className="commodity-panel"><strong>Importers</strong><p>Check how much other suppliers can sell, how to pay for it and when it could arrive.</p></article><article className="commodity-panel"><strong>Government</strong><p>Check which stocks can actually be released, whether families need help buying food, and whether buying elsewhere would leave other countries short.</p></article></div>
       </>}
       <p><a href={href("what-if")}>Detailed wheat scenario, including other buyers</a></p>
     </>}
-    
-    {geo!=="global"&&mode==="explore"&&<p><a href={href("watch",undefined,{commodity:key,geo})}>Next: The threats →</a> · <a href={href("briefs",undefined,{commodity:key,geo})}>Country brief →</a></p>}
-    <details className="commodity-panel"><summary>Evidence and methods</summary><dl>{Object.entries(method).map(([id,value])=><div key={id}><dt><strong>{id.replaceAll("_"," ")}</strong></dt><dd>{value}</dd></div>)}</dl><ul>{Object.entries(sources).map(([id,url])=><li key={id}><a href={url}>{id}</a>{Object.hasOwn(provider_updated,id) ? " · provider update "+(provider_updated[id] || "unknown") : ""}</li>)}</ul><p>Release {release.manifest.release_id}. Data dates differ by source. <a href={href("how")}>Data and methods</a></p></details>
-    {mode !== "stress" && <p><a href={href("commodities","what-if",{commodity:key,geo})}>Next: Possible timelines →</a></p>}
+    <details className="fold"><summary>Evidence and methods</summary><dl>{Object.entries(method).map(([id,value])=><div key={id}><dt><strong>{id.replaceAll("_"," ")}</strong></dt><dd>{value}</dd></div>)}</dl><ul>{Object.entries(sources).map(([id,url])=><li key={id}><a href={url}>{id}</a>{Object.hasOwn(provider_updated,id) ? " · provider update "+(provider_updated[id] || "unknown") : ""}</li>)}</ul><p>Release {release.manifest.release_id}. Data dates differ by source. <a href={href("how")}>Data and methods</a></p></details>
   </section>;
 }

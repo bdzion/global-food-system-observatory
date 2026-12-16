@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { loadCommodities } from "../lib/commodities";
+import type { Manifest } from "../lib/types";
 import { buildMatrix, type Product, type Food } from "../lib/matrix";
 
 /**
@@ -10,12 +13,29 @@ import { buildMatrix, type Product, type Food } from "../lib/matrix";
  * row measures and nothing else, and a food that reported too little says so
  * instead of being filled in.
  */
-export function BufferMatrix({ products, foods, onPick, current }: {
-  products: Record<string, Product>;
+export function BufferMatrix({ manifest, foods, onPick, current }: {
+  manifest: Manifest;
   foods: Food[];
   onPick?: (id: string) => void;
   current?: string;
 }) {
+  const [products, setProducts] = useState<Record<string,Product>>({});
+  // The compact index has bilateral coverage, not individual supplier shares.
+  // Fetch details only when a reader opens this comparison.
+  const ids = foods.map(f => f.id).join(",");
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all(ids.split(",").map(async id => {
+      try {
+        const data = await loadCommodities(manifest, id);
+        if (data?.products[id]) return [id, data.products[id]] as const;
+      } catch { /* An unavailable food is marked separately below. */ }
+      return [id, { name: id, countries: {} }] as const;
+    })).then(entries => { if (!cancelled) setProducts(Object.fromEntries(entries)); });
+    return () => { cancelled = true; };
+  }, [manifest, ids]);
+  if (foods.some(f => !products[f.id])) return <p role="status">Loading partner records for the comparison…</p>;
+  const unavailable = foods.filter(f => !Object.keys(products[f.id].countries).length);
   const rows = buildMatrix(products, foods);
   if (!rows.length || foods.length < 2) return null;
 
@@ -23,11 +43,10 @@ export function BufferMatrix({ products, foods, onPick, current }: {
     <section className="matrix" aria-labelledby="matrix-h">
       <h2 id="matrix-h">The buffers, food by food</h2>
       <p>
-        Each row is a buffer and each column a food. A shaded figure is at the
-        thin end of its row among the foods shown. There is no overall score
-        here: the rows measure different things, and adding them would hide
-        whichever one is the exception.
+        Compare individual measures across foods. Select a food to see its trade figures.
+        Shading marks the thinner third in each row, including ties at the cut-off.
       </p>
+      {unavailable.length > 0 && <p role="alert">Records unavailable for {unavailable.map(f => f.name).join(", ")}.</p>}
       <div className="table-wrap" tabIndex={0}>
         <table className="commodity-table matrix-table">
           <caption className="sr-only">
@@ -42,7 +61,7 @@ export function BufferMatrix({ products, foods, onPick, current }: {
                   {onPick ? (
                     <button type="button" className="linklike" onClick={() => onPick(f.id)}
                       aria-current={f.id === current ? "true" : undefined}>{f.name}</button>
-                  ) : f.name}
+                  ) : f.name}<small>{products[f.id].year ?? "Year unavailable"}</small>
                 </th>
               ))}
             </tr>
@@ -70,11 +89,8 @@ export function BufferMatrix({ products, foods, onPick, current }: {
         </table>
       </div>
       <p className="figure-note">
-        Shading marks the thin third of the foods shown on that row, and only
-        where at least three reported a figure. It is a comparison between
-        these foods, not a threshold: a food can be at the thin end of every
-        row and still be in no difficulty, and a food at the wide end can be
-        in trouble for a reason none of these rows measures.
+        FAOSTAT · The export total includes all reporting countries. Buyer shares use importers with partner records from the same year.
+        Each measure needs at least five observations. Shading needs at least three foods and some variation and indicates a relative comparison only.
       </p>
     </section>
   );

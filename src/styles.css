@@ -1,46 +1,30 @@
-/* Design notes, so the next person does not have to guess.
- *
- * The palette is deliberately quiet. Colour here carries meaning and nothing
- * else: amber means something we watch has moved, grey means we do not know,
- * and grey never means zero. Nothing is red, because red reads as emergency
- * and this site does not have the evidence to declare one.
- *
- * Every state is also carried by a word, not only by a colour, so the page
- * works for a reader who cannot distinguish the two and for one printing it
- * in black and white.
- *
- * Type is 17px because the audience reads this on a work laptop next to other
- * windows, and because the content is prose rather than a dashboard. */
-
 :root {
-  /* One appearance. Native controls -- dropdowns, the date picker,
-     scrollbars -- follow color-scheme, so without this a reader whose
-     system is set to dark gets dark controls on a light page. */
   color-scheme: light;
-  /* Clearance for the sticky picker dock, whose tallest form is 190px. */
-  --dock-clear: 200px;
-
-  --ink: #1c2430;
-  --ink-soft: #4a5768;
-  --ink-faint: #5c6776; /* 5.0:1 or better on every background it sits on */
-  --paper: #fbfaf7;
-  --card: #ffffff;
-  --line: #dcd9d2;
-  --line-soft: #ebe8e2;
-  --accent: #1f6f78;
-  --accent-soft: #e8f2f2;
-  --attention: #9a6212;
-  --attention-soft: #fdf3e3;
-  --unknown: #8a8a8a;
-  --unknown-soft: #f0efed;
-  --focus: #1f6f78;
-
-  --measure: 78ch;
-  --radius: 10px;
+  --ink: #142f35;
+  --ink-soft: #42595e;
+  --ink-faint: #55696c;
+  --paper: #fafbf8;
+  --card: #fff;
+  --line: #d5dfdb;
+  --line-soft: #e4eae6;
+  --accent: #00685f;
+  --accent-soft: #e7f2ee;
+  --attention: #89530b;
+  --attention-soft: #fdf5e5;
+  --unknown: #7b888b;
+  --unknown-soft: #f1f4f2;
+  --focus: #1067a1;
+  --rule: var(--line);
+  --muted: var(--ink-faint);
+  --bg: var(--paper);
+  --link: var(--accent);
+  --measure: 76ch;
+  --radius: 8px;
   --gap: 1.25rem;
+  --dock-clear: 110px;
+  --serif: Georgia, "Times New Roman", serif;
+  --gutter: clamp(1.1rem, 5.25vw, 5.25rem);
 }
-
-
 
 * { box-sizing: border-box; }
 
@@ -52,7 +36,7 @@ body {
   color: var(--ink);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
 }
@@ -88,63 +72,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .skip:focus { left: 0; }
 
-.masthead {
-  border-bottom: 1px solid var(--line);
-  background: var(--card);
-}
-.masthead-inner {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0.9rem 1.25rem;
-}
-.wordmark {
-  display: block;
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--ink);
-  text-decoration: none;
-  letter-spacing: -0.01em;
-}
-.wordmark span { display: block; font-weight: 400; font-size: 0.82rem; color: var(--ink-faint); }
-
-nav.main { margin-top: 0.75rem; }
-nav.main ul {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.2rem;
-  margin: 0;
-  padding: 0;
-  max-width: none;
-}
-nav.main a {
-  display: inline-block;
-  padding: 0.3rem 0;
-  color: var(--ink-soft);
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-  font-size: 0.97rem;
-}
-nav.main a:hover { color: var(--ink); border-bottom-color: var(--line); }
-nav.main a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
-
-main { max-width: 1100px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
-
-footer {
-  border-top: 1px solid var(--line);
-  margin-top: 3rem;
-  background: var(--card);
-}
-footer .inner {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 2.5rem;
-  color: var(--ink-faint);
-  font-size: 0.9rem;
-}
-footer p { max-width: var(--measure); }
-
-/* ---------------------------------------------------------------- blocks */
+/* Shared components */
 
 .lede { font-size: 1.12rem; color: var(--ink-soft); max-width: var(--measure); }
 
@@ -156,7 +84,7 @@ footer p { max-width: var(--measure); }
 }
 
 .grid { display: grid; gap: var(--gap); }
-.grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%,300px), 1fr)); }
 .grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .grid.cols-4 { grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); }
 
@@ -422,28 +350,6 @@ select, input[type="search"] {
 .commodity-workspace dd { margin:0 0 .6rem; }
 @media (max-width: 560px) { .commodity-filter,.commodity-grid { grid-template-columns:1fr; } .commodity-table { font-size:.86rem; } }
 
-/* Companion-site visual vocabulary: navy masthead, serif display headings,
-   warm paper, explicit evidence states and accessible charts. No logo or
-   external font dependency. */
-:root { --paper:#f4f2ed; --card:#ffffff; --ink:#18233a; --ink-soft:#586174; --ink-faint:#586174; --line:#dcd7cc; --accent:#1f5c9e; --focus:#2a6fb8; --accent-soft:#e8f0f8; --attention:#8a4704; --attention-soft:#fff3e1; }
-
-
-
-body{font-family:"Public Sans","Segoe UI",system-ui,sans-serif;}
-h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;letter-spacing:-.02em;}
-h1{font-size:clamp(2rem,4vw,3rem)}
-.masthead{background:#1b2a4a;color:#f4f2ed;border:0;}
-.masthead-inner{max-width:1280px;}
-.brand-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.wordmark{font-family:Georgia,serif;color:inherit;font-size:clamp(1.35rem,2.5vw,1.9rem);line-height:1.35}
-.wordmark span{font-family:"Segoe UI",system-ui,sans-serif;color:#d9e2ee;font-size:.78rem;letter-spacing:.015em;}
-nav.main a{color:#f4f2ed;padding:.45rem .65rem;border-radius:6px;border:0}
-nav.main a[aria-current="page"],nav.main a:hover{background:#ffffff24;color:white}
-
-.data-strip{background:var(--card);border-bottom:1px solid var(--line);font-size:.79rem;color:var(--ink-soft)}
-.data-strip>div{max-width:1280px;margin:auto;padding:.55rem 1.25rem;display:flex;flex-wrap:wrap;gap:.35rem 1.25rem}
-main{max-width:1280px}
-.commodity-panel,.visual-panel,.source-tile{box-shadow:0 1px 2px #18233a0d,0 4px 14px #18233a08}
 .visual-panel{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:clamp(.85rem,2vw,1.35rem);margin:1rem 0;min-width:0}
 .visual-panel h2,.visual-panel h3{margin-top:0}
 .visual-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
@@ -468,7 +374,7 @@ main{max-width:1280px}
 .rank-label{text-align:left;overflow-wrap:anywhere}
 button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .rank-track{height:.68rem;background:var(--line);border-radius:3px;overflow:hidden}
-.rank-track span{display:block;height:100%;background:#397db0}
+.rank-track span{display:block;height:100%;background:var(--accent)}
 .product-groups{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0}
 .visual-button{border:1px solid var(--line);background:var(--card);color:var(--accent);padding:.45rem .65rem;border-radius:7px;font:inherit;font-size:.85rem;cursor:pointer}
 .visual-button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:700}
@@ -489,19 +395,6 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
 .decision-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.7rem;margin:1rem 0}.decision-desk .source-tile{box-shadow:none}.decision-desk .source-tile h3{font-family:inherit;font-size:.9rem}.decision-desk .source-tile strong{font-size:1.35rem;overflow-wrap:anywhere}.decision-desk ol li{margin:.5rem 0}.decision-desk summary{cursor:pointer;font-weight:650;margin:.7rem 0}.decision-desk .visual-button{text-decoration:none;display:inline-block}.decision-desk .commodity-table{max-width:100%;overflow-x:auto}main:focus{outline:none}
 
 .reader-headline{font-family:Georgia,serif;font-size:clamp(1.65rem,4vw,2.6rem);line-height:1.18;font-weight:600;max-width:28ch;margin:.45rem 0 1rem}.reader-guide .lede{max-width:78ch}.system-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem;margin:1.1rem 0}.system-stage{border:1px solid var(--line);border-top:4px solid var(--accent);background:var(--card);border-radius:8px;padding:.8rem;min-width:0;overflow-wrap:anywhere}.system-stage h3,.reader-steps h3{font-size:1.05rem;margin:.5rem 0}.system-stage p{font-size:.9rem;line-height:1.55}.step-number{color:var(--accent);font-weight:700;font-size:.85rem}.system-crosscut{border-left:4px solid var(--accent);padding:.8rem 1rem;background:var(--accent-soft)}.reader-steps,.reader-counts,.timeline-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.7rem;margin:1rem 0}.reader-counts article,.timeline-steps article{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:1rem}.reader-counts strong{display:block;font-size:1.8rem}.reader-counts span{display:block;color:var(--ink-soft)}.reader-next{display:inline-block;background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px;padding:.65rem .85rem;margin-right:1rem;font-weight:650}.reader-explainer{margin:1.2rem 0}.reader-explainer .reader-steps p{font-size:.9rem}.nav-primary a{font-weight:600}@media(max-width:900px){.system-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.system-flow,.reader-counts{grid-template-columns:1fr}.system-stage p{margin:.45rem 0}}
-
-/* The system picture. Hidden on narrow screens, where a 1004-wide drawing
-   would put the labels below readable size; the numbered stage cards below it
-   carry the same five stages in the same order, so a phone loses nothing. */
-.system-map { margin: 1.25rem 0 1.5rem; }
-.system-map svg { width: 100%; height: auto; display: block; }
-.system-map figcaption {
-  margin-top: 0.6rem;
-  font-size: 0.93rem;
-  max-width: 68ch;
-  opacity: 0.85;
-}
-@media (max-width: 760px) { .system-map svg { display: none; } }
 
 /* Progressive disclosure on the methods page. The working stays on the page
    for anyone who needs to check it, but it is not the wall a first-time
@@ -563,39 +456,6 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
    whose it is — so it sits under the name rather than in a column of its own. */
 .landscape-run { display: block; font-weight: 400; font-size: 0.84rem; color: var(--ink-soft); margin-top: 0.15rem; }
 
-/* The five stages as a compact band on the overview. The full drawing lives on
-   the system page; here the chain only has to be recognisable, so names and
-   arrows are enough and they reflow on a phone without hiding anything. */
-.stage-band { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 1rem 0; padding: 0; }
-.stage-band li {
-  display: flex; align-items: baseline; gap: 0.4rem;
-  border: 1px solid var(--line); border-radius: 999px;
-  background: var(--accent-soft); padding: 0.4rem 0.85rem; font-weight: 600;
-}
-.stage-band li + li::before { content: "\2192"; margin-right: 0.3rem; opacity: 0.6; font-weight: 400; }
-.stage-band-n { font-size: 0.78rem; color: var(--ink-soft); font-weight: 650; }
-/* Four figures read better a little smaller than the three this grid was
-   built for, or the numbers crowd their own captions. */
-.overview-strip strong { font-size: 1.55rem; }
-.overview-strip span { font-size: 0.93rem; }
-
-/* The overview's opening band.
- *
- * On a wide screen the argument alone left most of the page empty to the
- * right, because prose is capped at a readable measure while the container is
- * not. Rather than stretching the text past the point where it is comfortable
- * to read, the live figures move into that space and the page gains a second
- * column of content. Below 1100px the two stack and nothing is lost. */
-.overview-hero { display: grid; gap: 1.75rem; align-items: start; }
-@media (min-width: 1100px) {
-  .overview-hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2.75rem; }
-  .overview-now { position: sticky; top: 1rem; }
-  .overview-now .reader-counts { grid-template-columns: 1fr; gap: 0.6rem; }
-  .overview-now .reader-counts article { padding: 0.8rem 0.95rem; }
-  .overview-now .overview-strip strong { font-size: 1.35rem; }
-  .overview-now h2 { margin-top: 0; }
-}
-
 /* The assumption controls on the avoidable-loss panel. They are given room
    rather than tucked away: a reader who cannot move these cannot see how much
    the answer rests on them, and a figure that looks authoritative because its
@@ -603,7 +463,7 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
 .assumption-grid {
   display: grid;
   gap: 0.9rem 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,260px), 1fr));
   margin: 1rem 0 1.25rem;
   padding: 1rem;
   border: 1px solid var(--line);
@@ -613,88 +473,7 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
 .assumption-grid label { display: grid; gap: 0.35rem; font-size: 0.92rem; font-weight: 600; }
 .assumption-grid input[type="range"] { width: 100%; }
 
-/* The wordmark is now a block with its own links rather than one big anchor,
-   so the Canada Observatory can be reached from the sub-line without nesting
-   an anchor inside an anchor, which is invalid and unreachable by keyboard. */
-.wordmark > a { color: inherit; text-decoration: none; display: block; }
-.wordmark > a:hover, .wordmark > a:focus-visible { text-decoration: underline; }
-.wordmark span a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-
-/* The ENSO chip on the overview. It sits apart from the four counters because
-   it is a different kind of fact: a condition that has already been declared,
-   not a figure to compare. */
-.enso-chip {
-  display: grid;
-  gap: 0.3rem;
-  margin: 0.9rem 0 0.4rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--accent);
-  border-left-width: 4px;
-  border-radius: 10px;
-  background: var(--accent-soft);
-}
-.enso-chip strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
-.enso-chip span { font-size: 0.92rem; }
 .reader-headline-small { font-size: 1.1rem; font-weight: 650; margin: 0.2rem 0 0.9rem; max-width: 60ch; }
-
-/* --- the "now showing" bar ------------------------------------------- */
-/* Sticky because these pages are long: a reader who has scrolled to a chart
-   still needs to know which food and country it describes. It sits below the
-   masthead data strip, which is the only other fixed furniture. */
-.view-status {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  margin: 0 0 1rem;
-  padding: 0.55rem 0.85rem;
-  background: var(--panel, #fff);
-  border: 1px solid var(--rule, #d7d2c7);
-  border-radius: 6px;
-  transition: background-color 420ms ease, border-color 420ms ease;
-}
-.view-status-line { margin: 0; font-size: 0.95rem; line-height: 1.4; }
-.view-status-label { color: var(--muted, #5b5648); }
-.view-status-note { color: var(--muted, #5b5648); }
-.view-status-changed {
-  background: var(--flash, #fdf3d8);
-  border-color: var(--flash-rule, #d9c48a);
-}
-@media (prefers-reduced-motion: reduce) {
-  .view-status { transition: none; }
-}
-
-/* The controls and the line confirming what they produced travel together:
-   changing a selection and seeing the result confirmed should not require
-   scrolling between two places. Static on small screens, where a dock this
-   tall would take too much of the viewport. */
-@media (min-width: 760px) {
-  .picker-dock {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: var(--bg, #f4f1ea);
-    padding-top: 0.4rem;
-    box-shadow: 0 6px 10px -8px rgb(0 0 0 / 0.25);
-  }
-  .picker-dock .view-status { position: static; margin-bottom: 0.6rem; }
-}
-
-/* On a narrow screen the full dock would take too much of the viewport, but
-   the reader still needs to know which food and country the figures belong
-   to, so the one-line confirmation stays pinned on its own. */
-@media (max-width: 759px) {
-  /* The dock is removed from the box tree so the confirmation line's
-     containing block is the page again: a sticky child cannot travel
-     further than its parent, and the dock is only as tall as itself. */
-  .picker-dock { display: contents; }
-  .picker-dock .view-status {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    font-size: 0.86rem;
-    padding: 0.4rem 0.6rem;
-  }
-}
 
 /* --- historical replay ------------------------------------------------ */
 .replay-controls { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 0 0 1rem; }
@@ -839,63 +618,6 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
 .enso-food h3 { margin: 0 0 0.5rem; }
 .enso-axis { font-size: 9px; fill: var(--muted, #5b5648); }
 
-/* --- the journey board ------------------------------------------------ */
-.board { margin: 1.6rem 0 2rem; }
-.board-lede { margin: 0 0 1rem; }
-.board-bookend {
-  margin: 0; padding: 0.6rem 0.9rem; border-radius: 6px;
-  font-size: 0.94rem; max-width: none;
-}
-.board-shock { background: #fbeeeb; border-left: 4px solid #9c3b2e; }
-.board-outcome { background: #fdf5e0; border-left: 4px solid #8a6a24; margin-top: 0.9rem; }
-.board-stages { list-style: none; margin: 0.9rem 0 0; padding: 0; max-width: none; }
-.board-stage { margin: 0; }
-.board-card {
-  max-width: none;
-  display: flex; gap: 0.9rem; align-items: flex-start;
-  padding: 0.75rem 0.9rem; text-decoration: none; color: inherit;
-  border: 1px solid var(--rule, #d7d2c7); border-left: 4px solid #3f6b4a;
-  border-radius: 6px; background: var(--panel, #fff);
-}
-.board-card:hover, .board-card:focus-visible {
-  border-color: #3f6b4a; box-shadow: 0 2px 8px -4px rgb(0 0 0 / 0.3);
-}
-.board-n {
-  flex: 0 0 auto; width: 1.9rem; height: 1.9rem; border-radius: 50%;
-  background: #3f6b4a; color: #fff; font-weight: 700;
-  display: grid; place-items: center; font-size: 0.95rem;
-}
-.board-text { display: block; }
-.board-label { display: block; font-weight: 700; }
-.board-q { display: block; font-size: 1rem; }
-.board-gives { display: block; font-size: 0.88rem; color: var(--muted, #5b5648); margin-top: 0.2rem; }
-/* The reason the next stage follows, shown in the gap between them. */
-.board-because {
-  margin: 0; padding: 0.35rem 0 0.35rem 2.6rem;
-  font-size: 0.84rem; font-style: italic; color: var(--muted, #5b5648);
-  position: relative; max-width: none;
-}
-.board-because::before {
-  content: "↓"; position: absolute; left: 1.15rem; font-style: normal;
-  color: #3f6b4a; font-weight: 700;
-}
-@media (min-width: 900px) {
-  .board-card { align-items: center; }
-  .board-text { display: grid; grid-template-columns: 14rem 1fr; gap: 0 1.1rem; align-items: baseline; }
-  .board-label { grid-row: 1; }
-  .board-q { grid-row: 2; grid-column: 1; }
-  .board-gives { grid-row: 1 / span 2; grid-column: 2; margin-top: 0; align-self: center; }
-}
-
-/* Stage numbers in the navigation: the order is part of the label. */
-.nav-n {
-  display: inline-grid; place-items: center;
-  width: 1.15rem; height: 1.15rem; margin-right: 0.4rem;
-  border-radius: 50%; background: rgb(255 255 255 / 0.22);
-  font-size: 0.72rem; font-weight: 700; vertical-align: baseline;
-}
-[aria-current="page"] .nav-n { background: rgb(0 0 0 / 0.25); }
-
 .nextstage {
   margin: 2rem 0 0; padding: 0.9rem 1rem;
   border-top: 2px solid var(--rule, #d7d2c7);
@@ -918,15 +640,6 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
   letter-spacing: 0.06em; color: var(--ink, #1f1b16);
 }
 .scope-sub { font-size: 0.86rem; color: var(--muted, #5b5648); }
-
-/* The opening: the statement and what the figures say today, side by side,
-   so a reader meets both before scrolling. One column on narrow screens. */
-.home-top { display: grid; gap: 1.6rem; align-items: start; margin-bottom: 1.6rem; }
-@media (min-width: 1000px) {
-  .home-top { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.6rem; }
-}
-.home-say > :first-child { margin-top: 0; }
-.home-top .overview-now { position: static; }
 
 /* The replay as a board, in the same visual language as the companion site:
    a framed sequence between a shock at the top and the outcome at the foot,
@@ -983,5 +696,3 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
    screen readers get the words. Colour alone never carries it. */
 .matrix-thincell { background: #fbeeeb; font-weight: 700; }
 .matrix-current { text-decoration: underline; }
-/* The dock is sticky, so a jump to the matrix lands it underneath. */
-

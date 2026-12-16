@@ -4,7 +4,9 @@ import { href, useRoute } from "./lib/router";
 import { dateWords } from "./lib/format";
 import { Home } from "./pages/Home";
 import { Replay } from "./pages/Replay";
-import { stageOf } from "./lib/journey";
+import { STAGES } from "./lib/journey";
+import { selection } from "./lib/context";
+import { Icon } from "./components/Icon";
 import { NextStage } from "./components/NextStage";
 import { Overview } from "./pages/Overview";
 import { ReaderGuide } from "./components/ReaderGuide";
@@ -19,20 +21,14 @@ import { Assumptions } from "./pages/Assumptions";
 import { HowItWorks } from "./pages/HowItWorks";
 import {Landscape} from "./components/Landscape";
 
-/* Navigation in plain words. Nobody arriving here should have to work out what
- * "exposure analytics" or "systemic risk" means before they can find anything. */
-const NAV = [
-  { page: "home", label: "Home" },
-  { page: "system", label: "The system" },
-  { page: "commodities", label: "The indicators" },
-  { page: "watch", label: "The threats" },
-  { page: "stress", label: "Possible timelines" },
-  { page: "replay", label: "Historical replay" },
-  { page: "briefs", label: "Country briefs" },
-];
+const NAV = [{ page: "home", label: "Home" }, ...STAGES, { page: "how", label: "Sources and methods" }];
 
 export function App() {
   const route = useRoute();
+  const [menu, setMenu] = useState(false);
+  const context = selection(route.query);
+  const to = (page: string) => href(page, undefined, { ...context });
+  useEffect(() => { setMenu(false); }, [route.page]);
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [previous, setPrevious] = useState<string | null>(null);
 
@@ -62,39 +58,46 @@ export function App() {
   const current = route.page === "country" ? "countries" : route.page;
   const active = ["countries","country"].includes(current) ? "commodities" : ["chain","assumptions"].includes(current) ? "watch" : current === "what-if" || (current==="commodities"&&route.id==="what-if") ? "stress" : current === "wheat" ? "system" : current;
 
+  useEffect(() => {
+    const name = NAV.find(n => n.page === active)?.label;
+    document.title = (name && active !== "home" ? name + " · " : "") + "Global Food System Observatory";
+  }, [active]);
+
   return (
     <>
       <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus();document.getElementById("content")?.scrollIntoView()}}>
         Skip to the main content
       </a>
 
-      <header className="masthead">
-        <div className="masthead-inner">
-          <div className="brand-row"><div className="wordmark">
-            <span>Arrell Food Institute · University of Guelph · Research prototype</span>
-            <a href={href("home")}>Global Food System Observatory</a>
-            <span>Companion to the <a href="https://bdzion.github.io/canada-food-system-observatory/#/">Canada Food System Observatory</a></span>
-          </div></div>
-          <nav className="main" aria-label="Main">
-            <ul>
-              {NAV.map((item) => (
-                <li key={item.page} className="nav-primary">
-                  <a
-                    href={href(item.page,undefined,(()=>{try{const saved=JSON.parse(localStorage.getItem("gfso.commodity-context.v1")||"{}");return {commodity:route.query.get("commodity")||saved.commodity||"all",geo:route.query.get("geo")||saved.geo||"global"}}catch{return {} as Record<string,string>}})())}
-                    aria-current={active === item.page ? "page" : undefined}
-                  >
-                    {(() => { const st = stageOf(item.page);
-                      return st ? <><span className="nav-n" aria-hidden="true">{st.n}</span>{item.label}</> : item.label; })()}
-                  </a>
-                </li>
-              ))}
-            </ul>
+      <header className="site-head" onKeyDown={ev => {
+        if (menu && ev.key === "Escape") {
+          setMenu(false);
+          document.getElementById("menu-toggle")?.focus();
+        }
+      }}>
+        <div className="site-width">
+          <div className="identity">
+            <a className="signature" href={to("home")} onClick={() => setMenu(false)}>
+              <img alt="" width="45" height="45" src={import.meta.env.BASE_URL+"favicon.svg"} />
+              <span>Global Food System Observatory<small>Arrell Food Institute · University of Guelph</small></span>
+            </a>
+            <div className="edition">
+              {state.status === "ready" && <span><Icon name="calendar"/> Release of {dateWords(state.release.manifest.generated_at_utc)}</span>}
+              <a href={to("how")} aria-current={active === "how" ? "page" : undefined}>
+                <Icon name="book"/> Sources and methods
+              </a>
+            </div>
+            <button id="menu-toggle" aria-expanded={menu} aria-controls="main-nav"
+              onClick={() => setMenu(!menu)}><Icon name={menu ? "close" : "menu"}/>{menu ? "Close" : "Menu"}</button>
+          </div>
+          <nav id="main-nav" aria-label="Main" className={menu ? "open" : ""}>
+            {NAV.map(item => <a key={item.page} href={to(item.page)} onClick={() => setMenu(false)}
+              aria-current={active === item.page ? "page" : undefined}>{item.label}</a>)}
           </nav>
         </div>
       </header>
-      <div className="data-strip" role="status"><div>{state.status==="ready"?<><span>Release <strong>{state.release.manifest.release_id}</strong></span><span>Built {dateWords(state.release.manifest.generated_at_utc)}</span><span>{state.release.sources.sources.filter(s=>!s.older_than_expected && s.provider_updated).length} of {state.release.sources.sources.length} core sources within expected age</span></>:<span>Data {state.status==="loading"?"loading":"unavailable"}</span>}<span>Research tool · not an official warning service</span></div></div>
 
-      <main id="content" tabIndex={-1}>
+      <main id="content" className={"page-" + active} tabIndex={-1}>
         {state.status === "loading" ? (
           <p aria-live="polite">Loading the latest figures…</p>
         ) : null}
@@ -135,12 +138,12 @@ export function App() {
                 mode={current==="stress" || route.id === "what-if" ? "stress" : "explore"}
               />
             ) : null}
-            {current === "replay" ? <Replay route={route}/> : null}
+            {current === "replay" ? <Replay route={route} manifest={state.release.manifest}/> : null}
             {current === "wheat" ? <Home release={state.release} /> : null}
-            {current === "commodities" ? <p><a href={href("countries")}>Detailed wheat country figures</a></p> : null}
-            {current === "watch" ? <><DecisionIntelligence key="watch" release={state.release} route={route} mode="watch"/><SystemPathways/><p><a href={href("chain")}>Detailed wheat supply-chain analysis</a> · <a href={href("assumptions")}>Assumptions behind the wheat scenario</a></p></> : null}
+
+            {current === "watch" ? <><DecisionIntelligence key="watch" release={state.release} route={route} mode="watch"/><details className="fold"><summary>How disruptions spread through the system</summary><SystemPathways/></details><p><a href={href("chain")}>Detailed wheat supply-chain analysis</a> · <a href={href("assumptions")}>Assumptions behind the wheat scenario</a></p></> : null}
             {current === "briefs" ? <DecisionIntelligence key="briefs" release={state.release} route={route} mode="briefs"/> : null}
-            {current === "how" ? <><HowItWorks release={state.release}/><Landscape/><DecisionIntelligence key="methods" release={state.release} route={route} mode="methods"/><SourceAtlas release={state.release}/></> : null}
+            {current === "how" ? <><HowItWorks release={state.release}/><details className="fold"><summary>Other observatories and when to use them</summary><Landscape/></details><details className="fold"><summary>Data coverage, checks and historical evaluation</summary><DecisionIntelligence key="methods" release={state.release} route={route} mode="methods"/></details><details className="fold"><summary>Source directory and access conditions</summary><SourceAtlas release={state.release}/></details></> : null}
             {current === "countries" && !route.id ? (
               <Countries release={state.release} />
             ) : null}
@@ -166,23 +169,26 @@ export function App() {
             ) : null}
           </>
         ) : null}
-            <NextStage page={current} query={route.query} />
+            {state.status === "ready" && <NextStage page={active} query={new URLSearchParams(context)} />}
       </main>
 
-      <footer>
-        <div className="inner">
-          <p>
-            <strong>Global Food System Observatory.</strong> A research project
-            at the University of Guelph. Not an official warning system, and
-            the scenarios are not forecasts.
-          </p>
-          <p>
-            Uses published figures from FAO, the World Bank and other providers. Each source has its own licence and limitations. Providers are not responsible for conclusions on this site.
-          </p>
-          <p>
-            <a href={href("how")}>Sources and methods</a>{" "}
-            · <a href="mailto:mbodrudd@uoguelph.ca">Report an error or send feedback</a>
-          </p>
+      <footer className="site-foot">
+        <div className="site-width">
+          <div>
+            <strong>Global Food System Observatory</strong>
+            <p>Arrell Food Institute · University of Guelph</p>
+            <p>This research prototype does not issue warnings or forecasts. FAO, the World Bank and other providers retain their data rights and are not responsible for our conclusions.</p>
+          </div>
+          <div className="foot-links">
+            <a href={to("how")}>Sources and methods</a>
+            <a href="https://bdzion.github.io/canada-food-system-observatory/#/">Canada Food System Observatory ↗</a>
+            <a href="mailto:mbodrudd@uoguelph.ca">Report an error or send feedback</a>
+          </div>
+          {state.status === "ready" && <div>
+            <strong>Release of {dateWords(state.release.manifest.generated_at_utc)}</strong>
+            <p>{state.release.sources.sources.filter(s => !s.older_than_expected && s.provider_updated).length} of {state.release.sources.sources.length} core sources within their expected age.</p>
+            <small>{state.release.manifest.release_id}</small>
+          </div>}
         </div>
       </footer>
     </>

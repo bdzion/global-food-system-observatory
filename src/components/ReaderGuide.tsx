@@ -1,23 +1,19 @@
 import {href,type Route} from "../lib/router";
 import {SystemMap} from "./SystemMap";
-const stages=[
- ["Inputs","Seeds, fertilizer, fuel, water and feed make farming possible.","Input prices and water availability","Input deliveries and local farm costs","commodities"],
- ["Farms","Crops, livestock and fisheries supply food and raw materials.","Production, rainfall and crop reports","Local crop losses and animal disease","watch"],
- ["Storage and processing","Grain is stored or milled; fresh foods may need refrigeration.","Estimated grain stocks","Usable reserves, processing and refrigeration","commodities"],
- ["Trade and transport","Food moves between regions and countries by road, rail and sea.","Imports, exports and major suppliers","Current shipments and transport interruptions","commodities"],
- ["Markets and households","Local prices and household incomes determine what families can afford.","Food prices and diet affordability","Timely measures of household food insecurity","watch"]
-];
-export function ReaderGuide({route}:{route:Route}){
- const to=(page:string)=>href(page,undefined,{commodity:route.query.get("commodity")||"all",geo:route.query.get("geo")||"global"});
- return <section className="reader-guide"><h1>The system</h1>
- <p className="reader-headline">A food shortage can begin far from the people who feel it.</p>
- <p className="lede">Food reaches households through a chain of farms, suppliers, processors, transport companies and retailers. A poor harvest, a rise in fertilizer prices or an interrupted trade route can put pressure on several parts of that chain. Whether a shock becomes a crisis depends on the buffers in place: food in store, another supplier able to sell, money to pay a higher price, and a safety net that can move in time.</p>
- <p>This observatory brings together published figures to show where buffers are thin, what is changing, and what needs checking before a decision is made. It is a research tool, not an official warning service.</p>
- <h2>How food reaches people</h2><SystemMap/>
- <div className="system-flow" aria-label="Five parts of the food system">{stages.map(([name,desc,watch,gap,page],i)=><article key={name} className="system-stage"><span className="step-number">{i+1}</span><h3>{name}</h3><p>{desc}</p><p><strong>What we can examine:</strong> <a href={to(page)}>{watch}</a></p><p className="figure-note"><strong>Important gaps:</strong> {gap}</p></article>)}</div>
- <p className="system-crosscut"><strong>Across the chain:</strong> energy, finance, public policy, trade rules and environmental conditions affect how well the system works. Some are only partly covered by our data.</p>
- <p>Annual trade and production figures describe existing dependencies, not today's supply. Recent prices and weather observations help identify changes. Each figure has its own date. Where a reliable figure is unavailable, we say so.</p><p><a className="reader-next" href={to("commodities")}>Next: The indicators →</a> <a href={to("home")}>Back to the overview</a> <a href={to("how")}>Check sources and methods</a></p></section>;
+import { selection } from "../lib/context";
+
+export function ReaderGuide({route}:{route:Route}) {
+  return <section className="reader-guide">
+    <p className="overline">01 · From farm to household</p>
+    <h1>The system</h1>
+    <p className="lede">A food shortage can begin far from the people who feel it. Select a stage to see what the observatory measures and what a local decision-maker would still need to check.</p>
+    <SystemMap context={selection(route.query)}/>
+    <h2>What can keep a disruption from reaching households?</h2>
+    <p>Consider a late shipment of wheat. A mill might draw on grain in store or find a second supplier. If replacement wheat costs more, a household might need help paying for bread. These reserves, alternatives and safety nets are buffers.</p>
+    <p>Annual trade records show where buyers usually turn. Monthly prices and weather observations can reveal a change. Neither tells us how much grain is available to release today, or how quickly support would reach a household.</p>
+  </section>;
 }
+
 export function IndicatorGuide(){return <section className="reader-explainer"><h2>What makes a country vulnerable?</h2><p>A country that buys much of its food abroad may still cope well if it has several suppliers or usable stocks. Choose a food and country, then read these measures together.</p><div className="reader-steps">{[
  ["Reliance on imports","Imports as a share of available supply (production + imports − exports). This can exceed 100% when food is sold on to other countries."],
  ["Reliance on a few suppliers","A measure from 0 to 1 (the Herfindahl–Hirschman index). Higher values mean a few suppliers account for more of the recorded trade."],

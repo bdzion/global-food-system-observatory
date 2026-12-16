@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Global Food System Observatory">
-  <rect width="32" height="32" rx="6" fill="#1f6f78"/>
-  <path d="M16 6v20M16 11c-3 0-5-1.5-5-3.5S13 4 16 4s5 1.5 5 3.5S19 11 16 11zM16 18c-3.5 0-6-2-6-4.5S12.5 9 16 9s6 2 6 4.5S19.5 18 16 18z" fill="none" stroke="#fbfaf7" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M10 25h12" stroke="#fbfaf7" stroke-width="1.6" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <g stroke="#085850" stroke-width="2.2">
+    <circle cx="24" cy="24" r="21"/>
+    <path d="M4 24h23M24 3c-13 10-13 32 0 42M24 3c4 4 7 9 8 13M7 12c9 6 23 6 34 0M7 36c5-3 11-5 17-5"/>
+  </g>
+  <path d="M24 45c-1-12 6-23 19-26 1 12-5 21-19 26Z" fill="#fbfaf6"/>
+  <path d="M25 44c0-12 6-20 17-23-1 12-6 19-17 23Z" fill="#bb7823"/>
+  <path d="m24 45 13-18" stroke="#fff" stroke-width="2"/>
 </svg>

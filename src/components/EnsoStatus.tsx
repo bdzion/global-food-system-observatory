@@ -92,9 +92,9 @@ export function EnsoStatus({ release, compact = false }: { release: Release; com
   }, [release.manifest]);
 
   const enso = data?.enso;
-  if (!enso || enso.status !== "available") return null;
+  if (!enso || enso.status !== "available") return compact ? null : <p role="status">No verified Pacific index is currently displayed. This does not indicate neutral conditions.</p>;
   const s = ensoStatus(enso.series);
-  if (!s) return null;
+  if (!s) return <p>There are too few readings to assess Pacific conditions.</p>;
 
   const sign = s.latest.value > 0 ? "+" : "";
   const headline = s.episode

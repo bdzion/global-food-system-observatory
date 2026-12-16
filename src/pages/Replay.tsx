@@ -1,3 +1,5 @@
+import type { Manifest } from "../lib/types";
+import { readVerified } from "../lib/data";
 import { useEffect, useMemo, useState } from "react";
 import type { Route } from "../lib/router";
 import { href } from "../lib/router";
@@ -84,10 +86,10 @@ function Strip({ c, on, onPick }: { c: Case; on: string; onPick: (d: string) => 
             type="button"
             className={"tl-tick tl-" + r.track + (seen.has(r.id) ? " tl-tick-seen" : "")}
             style={{ left: `${positionOf(c, r.published) * 100}%` }}
-            title={`${words(r.published)} — ${r.headline}`}
+            title={seen.has(r.id) ? words(r.published) + " — " + r.headline : "Jump to " + words(r.published)}
             onClick={() => onPick(r.published)}
           >
-            <span className="sr-only">{words(r.published)}: {r.headline}</span>
+            <span className="sr-only">{words(r.published)} · {seen.has(r.id) ? r.headline : "Later publication"}</span>
           </button>
         ))}
       </div>
@@ -187,44 +189,44 @@ function Across({ cases, current, onPick }: {
   );
 }
 
-export function Replay({ route }: { route: Route }) {
+export function Replay({ route, manifest }: { route: Route; manifest: Manifest }) {
   const [cases, setCases] = useState<Case[] | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    fetch(import.meta.env.BASE_URL + "data/replay.json")
-      .then(r => r.ok ? r.json() : Promise.reject(new Error(String(r.status))))
-      .then(d => setCases(d.cases as Case[]))
-      .catch(() => setFailed(true));
-  }, []);
-
+    let closed = false;
+    readVerified<{ cases: Case[] }>(manifest, "replay.json")
+      .then(d => {
+        if (!d.cases?.length) throw new Error("Missing cases");
+        if (!closed) setCases(d.cases);
+      })
+      .catch(() => { if (!closed) setFailed(true); });
+    return () => { closed = true; };
+  }, [manifest]);
   const picked = route.query.get("case");
   const c = useMemo(
     () => cases?.find(x => x.case === picked) ?? cases?.[0] ?? null,
     [cases, picked],
   );
-
-  const urlDate = route.query.get("on");
-  const [on, setOn] = useState<string>("");
-  useEffect(() => { if (c) setOn(clampDate(c, urlDate ?? defaultDate(c))); }, [c?.case, urlDate]);
-
-  // The date belongs in the link: a replay you cannot send to someone else,
-  // open at the same day, is an anecdote rather than evidence.
-  useEffect(() => {
-    if (!c || !on) return;
+  const on = c ? clampDate(c, route.query.get("on") ?? defaultDate(c)) : "";
+  const setOn = (date: string) => {
+    if (!c) return;
     const q = new URLSearchParams(route.query);
     q.set("case", c.case);
-    if (on === defaultDate(c)) q.delete("on"); else q.set("on", on);
-    const url = href("replay", undefined, Object.fromEntries(q));
-    if (url !== window.location.hash && "#" + url !== window.location.hash) {
-      window.history.replaceState(null, "", url);
-    }
-  }, [c?.case, on]);
-
+    if (date === defaultDate(c)) q.delete("on"); else q.set("on", date);
+    window.history.replaceState(null, "", href("replay", undefined, Object.fromEntries(q)));
+    window.dispatchEvent(new Event("gfso-context"));
+  };
+  const pick = (id: string) => {
+    const q = new URLSearchParams(route.query);
+    q.set("case", id);
+    q.delete("on");
+    window.location.hash = href("replay", undefined, Object.fromEntries(q));
+  };
   if (failed) return (
     <section className="commodity-panel">
       <h1>The replay could not be loaded</h1>
-      <p role="alert">This release does not carry a replay file. Nothing is missing from the rest of the site.</p>
+      <p role="alert">The cases are unavailable or could not be verified against this release.</p>
     </section>
   );
   if (!c || !on) return <p role="status">Loading the replay…</p>;
@@ -236,41 +238,19 @@ export function Replay({ route }: { route: Route }) {
 
   return (
     <section className="replay">
-      <p className="commodity-kicker">Historical replay</p>
+      <p className="overline">05 · Historical replay</p>
       <h1>{c.title}</h1>
-      <p className="lede">{c.question}</p>
-
-      <div className="howto">
-        <p className="howto-h">How to read this page</p>
-        <ol className="howto-steps">
-          <li><strong>Pick a day.</strong> The date box sets where you are standing in the episode.</li>
-          <li><strong>Read down.</strong> Entries appear on the day they became public, not the day they describe, so you see only what was known then.</li>
-          <li><strong>Step forward.</strong> The button moves to the next day something was published. The gaps between entries are the finding.</li>
-        </ol>
-      </div>
-
-      <Across cases={cases!} current={c.case} onPick={id => {
-        const q = new URLSearchParams(route.query);
-        q.set("case", id); q.delete("on");
-        window.history.replaceState(null, "", href("replay", undefined, Object.fromEntries(q)));
-        window.dispatchEvent(new HashChangeEvent("hashchange"));
-      }} />
-
+      <p className="lede">What could a decision-maker have known on this date? Step through the record in the order it became public.</p>
       <div className="picker-dock">
         <div className="commodity-filter">
           <label>
             Case
-            <select value={c.case} onChange={e => {
-              const q = new URLSearchParams(route.query);
-              q.set("case", e.target.value); q.delete("on");
-              window.history.replaceState(null, "", href("replay", undefined, Object.fromEntries(q)));
-              window.dispatchEvent(new HashChangeEvent("hashchange"));
-            }}>
+            <select value={c.case} onChange={e => pick(e.target.value)}>
               {cases!.map(x => <option key={x.case} value={x.case}>{x.title}</option>)}
             </select>
           </label>
           <label>
-            Standing on
+            Publication date
             <input
               type="date" value={on} min={c.opens} max={c.closes}
               onChange={e => setOn(clampDate(c, e.target.value))}
@@ -291,58 +271,34 @@ export function Replay({ route }: { route: Route }) {
         </div>
       </div>
 
+      <Strip c={c} on={on} onPick={d => setOn(clampDate(c, d))} />
       <div className="replay-controls">
-        <button type="button" disabled={!next} onClick={() => next && setOn(next)}>
-          {next ? `Step to the next release — ${words(next)}` : "No later release in this case"}
+        <button type="button" className="primary" disabled={!next} onClick={() => next && setOn(next)}>
+          {next ? `Next release · ${words(next)}` : "No later release in this case"}
         </button>
+        <button type="button" disabled={!dates.some(d => d < on)}
+          onClick={() => setOn(dates.filter(d => d < on).at(-1) ?? defaultDate(c))}>Previous release</button>
         <button type="button" onClick={() => setOn(defaultDate(c))} disabled={on === defaultDate(c)}>
           Back to the start
         </button>
       </div>
-
-      <p className="commodity-warning">
-        <strong>Nothing below was published after {words(on)}.</strong>{" "}
-        {toCome.length > 0
-          ? `${toCome.length} later record${toCome.length === 1 ? " is" : "s are"} held back; they are listed at the foot of the page.`
-          : "This is the end of the case."}
-      </p>
-
-      <Strip c={c} on={on} onPick={d => setOn(clampDate(c, d))} />
-
       <div className="tl-board">
-      <p className="board-bookend board-shock">
-        <strong>The shock:</strong> {c.records.find(r => r.track === "shock")?.headline ?? "the event this episode turns on"}
-      </p>
-
+        {shown.length === 0 && <p>No records were public by this date. Step forward to the first release.</p>}
       <ol className="tl-spine">
         {chronological(shown).map((r, i, arr) => (
           <Entry key={r.id} r={r} n={i + 1}
             gap={i === 0 ? null : daysBetween(arr[i - 1].published, r.published)} />
         ))}
       </ol>
-
-      <p className="board-bookend board-outcome">
-        <strong>What followed:</strong>{" "}
-        {c.outcome === "crisis" ? "it became a crisis"
-          : c.outcome === "averted" ? "it was warned of and acted on early, and no famine was declared"
-          : "buffers absorbed it and no crisis followed"}
-        {toCome.length > 0 ? " — still ahead of the day you are standing on" : ""}
-      </p>
       </div>
-
-      {c.interval_days !== null ? (
-        <section className="commodity-panel">
-          <h2>The distance between two publications</h2>
-          <p>
-            <strong>{c.interval_days} days</strong> separate the first buffer
-            warning from the published price outcome.
-          </p>
-          <p>{c.caveat}</p>
-        </section>
-      ) : null}
-
+      {toCome.length === 0 && <div className="ending">
+        <h2>{OUTCOME_LABEL[c.outcome]}</h2>
+        <p>{c.question}</p>
+        {c.interval_days != null && <p><strong>{c.interval_days} days</strong> · {c.interval_measures}</p>}
+        <p className="figure-note">{c.caveat}</p>
+      </div>}
       {toCome.length > 0 ? (
-        <details className="replay-ahead">
+        <details className="replay-ahead" key={c.case + on}>
           <summary>What happened next ({toCome.length} later {toCome.length === 1 ? "record" : "records"})</summary>
           <p className="figure-note">
             Opening this shows information that was not public on {words(on)}.
@@ -356,16 +312,12 @@ export function Replay({ route }: { route: Route }) {
           </ol>
         </details>
       ) : null}
-
-      <section className="commodity-panel">
-        <h2>How to read this</h2>
-        <p>
-          Each record appears on the day it became public, not the day it
-          describes. Several describe a month that had already passed: the
-          June stock estimate was released in late September, so a reader
-          standing on 20 July, the day of the Indian export ban, could not
-          have seen it.
-        </p>
+      <details className="fold" key={"across" + c.case + on}>
+        <summary>Compare the outcomes of all {cases!.length} cases</summary>
+        <Across cases={cases!} current={c.case} onPick={pick}/>
+      </details>
+      <details className="fold" key={"reading" + c.case}>
+        <summary>Publication dates and further reading</summary>
         <p>
           A date marked <em>public by</em> is one we have confirmed from
           later reporting but not from the issuing body. The replay uses that
@@ -389,7 +341,7 @@ export function Replay({ route }: { route: Route }) {
         <p className="figure-note">
           Publication dates in this case: {dates.map(words).join("; ")}.
         </p>
-      </section>
+      </details>
     </section>
   );
 }

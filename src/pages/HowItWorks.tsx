@@ -32,7 +32,7 @@ export function HowItWorks({ release }: { release: Release }) {
       key: "state",
       head: "Freshness",
       render: (s) =>
-        s.older_than_expected ? (
+        !s.provider_updated ? <Tag state="no_data">Update unknown</Tag> : s.older_than_expected ? (
           <Tag state="watching">Older than we expect</Tag>
         ) : (
           <Tag state="quiet">As expected</Tag>
@@ -56,23 +56,13 @@ export function HowItWorks({ release }: { release: Release }) {
 
   return (
     <>
-      <p className="commodity-kicker">Global food supply · published figures</p>
+      <p className="overline">Research documentation</p>
       <h1>Sources and methods</h1>
-      <h2>What this site does</h2>
-      <p>
-        Four times a day a program downloads the published figures listed below,
-        checks them, and works out a small set of indicators: how much of its
-        wheat each country buys from abroad, who it buys from, how much it holds
-        in store, and how food prices are moving against prices in general. It
-        then checks four assumptions behind Possible timelines against the latest
-        prices. If any check fails, nothing is published and the previous
-        version of the site stays up. Nobody reviews the result before it goes
-        out, and the site says so wherever that matters.
-      </p>
-
-      <h2>Where the figures come from</h2>
+      <p className="lede">The observatory combines annual trade and supply records with more frequent prices and weather observations. An automated release checks the files. The release date can be much later than the observation.</p>
+      <p className="figure-note">Release {manifest.release_id} · {dateWords(manifest.generated_at_utc)} · The figures have not been reviewed individually.</p>
+      <h2>Core data sources</h2>
       <DataTable
-        caption="Every source behind the figures on this site. A source marked older than we expect has not been updated as often as its publisher normally updates it — which may mean a delay at their end, or a problem at ours."
+        caption="Sources checked for this release. A source marked older than we expect has not been updated as often as its publisher normally updates it — which may mean a delay at their end, or a problem at ours."
         columns={columns}
         rows={sources.sources}
         rowKey={(s) => s.id}
