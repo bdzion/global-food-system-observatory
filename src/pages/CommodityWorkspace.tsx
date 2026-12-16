@@ -1,3 +1,4 @@
+import { BufferMatrix } from "../components/BufferMatrix";
 import { ViewStatus } from "../components/ViewStatus";
 import { useEffect, useState } from "react";
 import { readScenario, writeScenario } from "../lib/scenarioParams";
@@ -159,6 +160,15 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
     {(mode === "overview" || mode === "explore") && <WorldEvidenceMap product={product} selected={geo} onSelect={id=>select(key,id)}/>}
     {(mode === "overview" || mode === "explore") && <>
       <Scope sub="The food catalogue and the shared input prices; the same whatever you pick.">Worldwide</Scope>
+      <BufferMatrix
+        products={products as never}
+        foods={["wheat","maize","rice","soybeans","barley","sorghum"]
+          .filter(id => products[id])
+          .map(id => ({ id, name: products[id].name }))}
+        current={key}
+        onPick={id => select(id, geo)}
+      />
+
       <h2>Foods covered</h2>
       <p className="figure-note">We have country figures for {publishedCount} food products. Select a group or food to explore it.</p>
       <div className="product-groups" aria-label="Filter product catalogue">{groups.map(([id,label])=><button key={id} className="visual-button" aria-pressed={group===id} onClick={()=>setGroup(id)}>{label}</button>)}</div>

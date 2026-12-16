@@ -17,6 +17,8 @@
      scrollbars -- follow color-scheme, so without this a reader whose
      system is set to dark gets dark controls on a light page. */
   color-scheme: light;
+  /* Clearance for the sticky picker dock, whose tallest form is 190px. */
+  --dock-clear: 200px;
 
   --ink: #1c2430;
   --ink-soft: #4a5768;
@@ -806,10 +808,11 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
 /* The dock is sticky, so anything scrolled to lands underneath it. Keep a
    dock's height of clearance above the elements a jump can target. */
 @media (min-width: 760px) {
-  .tl-strip, .tl-entry { scroll-margin-top: 10.5rem; }
+  .tl-strip, .tl-entry, .matrix { scroll-margin-top: var(--dock-clear); }
 }
 @media (max-width: 759px) {
-  .tl-strip, .tl-entry { scroll-margin-top: 4rem; }
+  /* Only the one-line confirmation is pinned on a narrow screen. */
+  .tl-strip, .tl-entry, .matrix { scroll-margin-top: 4rem; }
 }
 
 /* --- El Niño panel ---------------------------------------------------- */
@@ -968,3 +971,17 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
   .tl-n { left: -2.2rem; width: 1.8rem; height: 1.8rem; font-size: 0.78rem; }
   .tl-board .tl-spine::before { left: 0.85rem; }
 }
+
+/* --- the buffer matrix ------------------------------------------------ */
+.matrix { margin: 1.6rem 0; }
+.matrix-table th[scope="row"] { text-align: left; vertical-align: top; min-width: 15rem; }
+.matrix-buffer { display: block; font-weight: 700; }
+.matrix-asks { display: block; font-weight: 400; font-size: 0.86rem; color: var(--muted, #5b5648); }
+.matrix-thin { display: block; font-weight: 400; font-size: 0.8rem; font-style: italic; color: var(--muted, #5b5648); margin-top: 0.15rem; }
+.matrix-table td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Shading is one cue; the row's own "thin when" sentence is the other, and
+   screen readers get the words. Colour alone never carries it. */
+.matrix-thincell { background: #fbeeeb; font-weight: 700; }
+.matrix-current { text-decoration: underline; }
+/* The dock is sticky, so a jump to the matrix lands it underneath. */
+
