@@ -226,12 +226,19 @@ export function CommodityWorkspace({ release, route, mode }: { release: Release;
     </>}
     {mode === "stress" && <>
       <p className="commodity-warning"><strong>Illustrative scenario.</strong> The starting values are assumptions. We spread annual shipments evenly across months. The results describe gaps in shipments and cannot predict shortages or prices.</p>
-      {geo === "global" || !profile || !actualSupplier ? <div className="example-block">
+      {supplier && actualSupplier && actualSupplier.iso3!==supplier && profile ? <section className="example-block">
+        <h2>No recorded supplier flow for {supplier}</h2>
+        <p>The annual trade data for {profile.name} have no comparable record for this supplier. Monthly departures can cover different years and product definitions. Select a recorded supplier to run the calculation.</p>
+        <label>Recorded supplier<select value="" onChange={e=>changeScenario({supplier:e.target.value})}>
+          <option value="" disabled>Choose a supplier</option>
+          {profile.suppliers.map(s=><option key={s.iso3} value={s.iso3}>{s.name}</option>)}
+        </select></label>
+      </section> : geo === "global" || !profile || !actualSupplier ? <div className="example-block">
         <h2>{geo === "global" ? "Choose a country to begin" : "No supplier figures for this selection"}</h2>
         <p>{geo === "global" ? "A shipment interruption needs a buyer and a supplier. Choose a country above or try an example." : "The published records cannot support a shipment test here. Try a different food or country."}</p>
         <a className="primary" href={href("stress",undefined,{commodity:"wheat",geo:"EGY"})}>Try wheat shipments to Egypt <Icon name="arrow"/></a>
       </div> : <>
-        {supplier && actualSupplier.iso3!==supplier && <p className="missing-note" role="alert">The linked supplier ({supplier}) has no usable record for this selection. The calculation below uses {actualSupplier.name}. Choose a supplier to update the link.</p>}
+
         <div className="experiment">
           <div className="assume">
             <div className="section-top"><h2>Assumptions</h2><button className="text-action" title="Reset shipment assumptions" onClick={reset}><Icon name="reset"/> Reset</button></div>

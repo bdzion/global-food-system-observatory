@@ -53,7 +53,8 @@ export function DecisionDesk({release,data,geo,commodity,country,mode}:{release:
  ["Rainfall maps",climate.value?.status||climate.state,climate.value?.period_end?monthWords(climate.value.period_end):"Three-month departure"],
  ["Historical evaluation",validation.value?.status||validation.state,"Revised-price backtest"],
  ["USDA authenticated",auth.value?.usda.status||auth.state,"Credential / reconciliation"],
- ["HDX IPC authenticated",auth.value?.hapi.status||auth.state,"Credential / rights"],
+ ["Public IPC national file",monitor.value?.sources.ipc.status||monitor.state,"Coverage varies by assessment"],
+ ["HDX HAPI (separate service)",auth.value?.hapi.status||auth.state,"Credential / rights"],
  ];
  const questions=[
  "Check the latest local prices, food type and dates. A world price change may not affect local buyers in the same way.",

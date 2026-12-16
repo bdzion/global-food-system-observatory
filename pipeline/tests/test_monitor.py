@@ -51,3 +51,17 @@ def test_dekad_and_policy():
     sample='<table><tr><td><a href="/en/qrs/22">22</a></td><td>Example</td><td>Wheat quota</td><td>22/10/2026</td><td></td></tr></table>'
     assert m.notices(sample)[0]["period"]=="2026-10-22"
     assert not m.notices(sample.replace("Wheat","Equipment"))
+
+def test_published_evaluation_must_match_its_months():
+    from gfso.validation import score
+    origin=dict(month="2026M01",end="2026M04",flag=True,prior_flag=False,
+                change=10,outcome=True,value=100,later=110)
+    quiet=score([(False,True)])
+    row=dict(id="wheat",origins=[origin],screen=score([(True,True)]),persistence=quiet,no_alert=quiet)
+    release={"scientific-validation":{"rows":[row]}}
+    assert not release_quality.checks(release)
+    origin["end"]="2026M05"
+    assert release_quality.checks(release)
+    origin["end"]="2026M04"
+    origin["flag"]=False
+    assert release_quality.checks(release)

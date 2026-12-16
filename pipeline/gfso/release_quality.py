@@ -20,6 +20,25 @@ def checks(release):
             if not all(finite(c[k]) for k in ("total_mm","normal_mm","anomaly_mm")) or abs(c["total_mm"]-c["normal_mm"]-c["anomaly_mm"])>.21:errors.append("Invalid country precipitation arithmetic: "+iso)
     v=release.get("scientific-validation",{})
     for r in v.get("rows",[]):
+        if "origins" in r:
+            from .validation import score
+            origins=r["origins"]
+            months=[o["month"] for o in origins]
+            if len(months)!=len(set(months)) or months!=sorted(months):
+                errors.append("Duplicate or unordered evaluation months: "+r["id"])
+            def month_id(label):return int(label[:4])*12+int(label[5:])
+            for o in origins:
+                if (month_id(o["end"])-month_id(o["month"])!=3 or not finite(o["value"])
+                        or o["value"]<=0 or not finite(o["later"]) or o["later"]<=0):
+                    errors.append("Invalid evaluation window: "+r["id"])
+                    break
+                pct=(o["later"]/o["value"]-1)*100
+                if abs(pct-o["change"])>.000051 or o["outcome"]!=(pct>=10-1e-9):
+                    errors.append("Incorrect three-month outcome: "+r["id"])
+                    break
+            for method,flag in (("screen","flag"),("persistence","prior_flag"),("no_alert",None)):
+                if score([(bool(flag and o[flag]),o["outcome"]) for o in origins])!=r[method]:
+                    errors.append("Evaluation count disagrees with individual months: "+r["id"])
         for method in ("screen","persistence","no_alert"):
             a=r[method];counts=[a[k] for k in ("tp","fp","fn","tn")]
             if any(not isinstance(n,int) or n<0 for n in counts) or sum(counts)!=a["n"] or a["n"]!=r["screen"]["n"]:errors.append("Invalid evaluation counts: "+r["id"])

@@ -22,15 +22,17 @@ export function LeadTime({profile:p,supplier:s,settings:a,food,setDelay}:Props){
     </label>
     <p className="figure-note">You set this planning limit. The initial 25% is illustrative. The model assumes alternative suppliers can ship as soon as the response begins.</p>
     <p className="obs-takeaway" role="status">{!active.gross?"No shipments are interrupted in this test.":last===undefined?
-      "Even immediate replacement leaves more than "+tonnes(limit)+" unfilled. Test higher replacement capacity or a smaller interruption.":
+      "Even immediate replacement leaves more than "+tonnes(limit)+" unfilled. Test different replacement and capacity assumptions.":
       last===a.months?"The limit permits the entire interruption to remain unfilled.":last===0?"Replacement must start immediately to stay within "+tonnes(limit)+".":"Waiting up to "+last+" month"+(last===1?"":"s")+" keeps the unfilled amount within "+tonnes(limit)+"."}</p>
-    <h3>Unfilled shipments by delay</h3><p>Choose a row to update the scenario.</p>
-    <div className="obs-bars">{points.map(r=><button type="button" aria-pressed={r.delay===active.delay} key={r.delay} onClick={()=>setDelay(r.delay)}>
+    <h3>Unfilled shipments by delay</h3><p>Choose a start time to update the scenario. The final row shows the gap if no replacement arrives.</p>
+    <div className="obs-bars">{points.slice(0,-1).map(r=><button type="button" aria-pressed={r.delay===active.delay} key={r.delay} onClick={()=>setDelay(r.delay)}>
       <span>{r.delay===0?"Now":r.delay+" mo"}</span>
       <span className="obs-track"><i style={{width:(r.gross?100*r.residual/r.gross:0)+"%"}}/><b style={{left:tolerance+"%"}}/></span>
       <span>{tonnes(r.residual)}</span>
-    </button>)}</div>
-    <p className="figure-note">The vertical mark is your limit. Waiting beyond the interruption has the same effect as waiting its full duration.</p>
+    </button>)}
+      <div><span>No response</span><span className="obs-track"><i style={{width:active.gross?"100%":"0%"}}/><b style={{left:tolerance+"%"}}/></span><span>{tonnes(active.gross)}</span></div>
+    </div>
+    <p className="figure-note">The vertical mark is your planning limit.</p>
     <p>Relative to immediate action, the selected delay leaves <strong>{tonnes(difference)} more unfilled</strong>. {same&&<>The total gap is {(active.residual/p.apparent_supply_t!*100).toFixed(2)}% of annual apparent supply in {p.year}.</>}</p>
     {previous&&<p>For scale, the largest annual decline in imports from all suppliers in the available history was {tonnes(-previous.delta)} in {previous.year}. Harvests and demand also affect that figure. The causes and time periods differ.</p>}
     <p><strong>Before committing funds</strong> · Verify shipments in transit, contract lead times, usable reserves and who can authorize the purchase. Compare the cost of acting now with the cost of a delay below.</p>

@@ -25,3 +25,18 @@ it("holds out windows spanning the 2020 split and retains false positives",()=>{
   expect(scored(a,"flag")).toMatchObject({hits:1,falseFlags:2,missed:0});
   expect(scored(a,"never")).toMatchObject({missed:1,quiet:2});
 });
+
+import {localBenchmark,older,type Meta} from "../src/lib/monitor";
+import type {Price} from "../src/lib/types";
+it("converts only a matching month in dollars per tonne",()=>{
+  const rate={iso:"CAN",label:"CAD",period:"2026-01",series:{"2026-01":1.4}};
+  const p={unit:"US$ per tonne",history:[{period:"2025M12",value:100},{period:"2026M01",value:200}]} as Price;
+  expect(localBenchmark(rate,p)).toEqual([{period:"2026M01",rate:1.4,world:200,value:280}]);
+  expect(localBenchmark(rate,{...p,unit:"cents per kg"})).toEqual([]);
+});
+it("measures age from the last day of each observation period",()=>{
+  const m={stale_days:30} as Meta;
+  expect(older(m,"2024-02",new Date("2024-03-15"))).toBe(false);
+  expect(older(m,"2024-02",new Date("2024-04-01"))).toBe(true);
+  expect(older(m,"2024",new Date("2025-01-15"))).toBe(false);
+});

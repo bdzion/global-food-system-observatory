@@ -56,7 +56,7 @@ function Grain({feed,scope}:{feed:Feed<Shipment>;scope:Scope}){
     <>
     {(geo==="CAN"||geo==="global")&&<p>Canada is the exporter. Choose a destination to inspect monthly departures.</p>}
     {rows.length>1?<Pick label="Destination and grain" rows={rows} current={r} name={title} onChoose={set}/>:<h3>Canada → {title(r)}</h3>}
-    <div className="obs-pair"><Metric label={"Latest recorded month · "+when(r.period)}>{fmt(lastPoint(r))} t</Metric>
+    <div className="obs-pair"><Metric label={"Latest recorded month · "+when(r.period)}>{fmt(lastPoint(r),2)} t</Metric>
       <Metric label="Same month a year earlier">{yearAgo==null?"No record":fmt(yearAgo)+" t"}</Metric></div>
     <SeriesChart title={"Exports to "+nameOf(names,r.iso)} unit="tonnes" series={[{name:"Licensed facilities",points:points(r)}]}/>
     <p>Check arrival records and delivery dates in {nameOf(names,r.iso)} before interpreting a change as a supply interruption.</p>
@@ -106,7 +106,7 @@ function Inputs({src,scope}:{src:Sources["fertilizer"];scope:Scope}){
 function Rates({src,scope}:{src:Sources["rates"];scope:Scope}){
   const {geo,names,price}=scope;
   const [idx,set]=useState(0);
-  const rows=countryRows(src.rows,geo).sort((a,b)=>nameOf(names,a.iso!).localeCompare(nameOf(names,b.iso!)));
+  const rows=countryRows(src.rows,geo).sort((a,b)=>nameOf(names,a.iso??"").localeCompare(nameOf(names,b.iso??"")));
   const rate=rows[idx]??rows[0];
   const series=rate?localBenchmark(rate,price):[], p=series.at(-1);
   const prev=p&&series.find(v=>v.period===String(+p.period.slice(0,4)-1)+p.period.slice(4));

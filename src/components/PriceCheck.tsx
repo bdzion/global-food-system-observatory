@@ -25,12 +25,12 @@ export function PriceCheck({manifest}:{manifest:Manifest}) {
     <p>Take a month in the World Bank price history. Was the benchmark at least 10% higher three months later? Compare two rules against the same months, separate from the case narrative above.</p>
     <div className="obs-fields">
       <label>Price series<select value={active.id} onChange={e=>choose(e.target.value)}>{choices.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-      <label>Evaluation period<select value={era} onChange={e=>range(e.target.value)}><option value="earlier">2010–2019</option><option value="later">From 2020</option><option value="all">From 2010</option></select></label>
-      <label>Starting months<select value={quarter?"quarter":"month"} onChange={e=>setQuarter(e.target.value==="quarter")}><option value="quarter">Every quarter</option><option value="month">Every month</option></select></label>
+      <label>Evaluation period<select aria-label="Evaluation period" value={era} onChange={e=>range(e.target.value)}><option value="earlier">2010–2019</option><option value="later">From 2020</option><option value="all">From 2010</option></select></label>
+      <label>Starting months<select aria-label="Starting months" value={quarter?"quarter":"month"} onChange={e=>setQuarter(e.target.value==="quarter")}><option value="quarter">Every quarter</option><option value="month">Every month</option></select></label>
     </div>
     {!sel?<p role="status">No eligible windows for this period. Try a longer period or another benchmark.</p>:<>
     <h3>{rows.length} windows starting between {monthWords(rows[0].month)} and {monthWords(rows.at(-1)!.month)}</h3>
-    <table className="obs-score"><thead><tr><th>Rule</th><th>Correct flags</th><th>False flags</th><th>Missed rises</th><th>Correct silence</th></tr></thead><tbody>
+    <table className="obs-score"><caption>Outcomes at the three-month mark</caption><thead><tr><th>Rule</th><th>Correct flags</th><th>False flags</th><th>Missed rises</th><th>Correct silence</th></tr></thead><tbody>
     {results.map(([label,id])=>{const s=scored(rows,id);return <tr key={id}><th scope="row">{label}</th><td>{s.hits}</td><td>{s.falseFlags}</td><td>{s.missed}</td><td>{s.quiet}</td></tr>})}
     </tbody></table>
     <div className="obs-fields"><label>Inspect a rule<select value={rule} onChange={e=>setRule(e.target.value==="flag"?"flag":"prior_flag")}><option value="flag">Unusual growth</option><option value="prior_flag">Earlier 10% rise</option></select></label>

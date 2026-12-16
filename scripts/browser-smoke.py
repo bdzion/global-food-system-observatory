@@ -108,8 +108,10 @@ with sync_playwright() as p:
         assert "on=" not in page.url
         if any(f["name"]=="monitor.json" for f in page.request.get(URL+"data/manifest.json").json()["files"]):
             page.get_by_text("How often did a price signal precede a rise?",exact=True).click()
-            page.get_by_label("Evaluation period",exact=True).select_option("all")
-            page.get_by_label("Starting months",exact=True).select_option("month")
+            page.locator(".audit-panel[open]").first.wait_for(timeout=8000)
+            print(width,"Price controls",page.locator(".audit-panel").first.inner_text()[:240])
+            page.get_by_role("combobox",name="Evaluation period",exact=True).select_option("all",timeout=10000)
+            page.get_by_role("combobox",name="Starting months",exact=True).select_option("month")
             page.locator(".obs-score td").first.wait_for()
             print(width,"Historical counts",page.locator(".obs-score tbody").inner_text()[:100])
             page.goto(URL+"#/stress?commodity=wheat&geo=BGD&from=CAN")
@@ -119,10 +121,11 @@ with sync_playwright() as p:
             for section in ("local","supply","climate","gaps"):
                 page.goto(URL+"#/watch?geo=BGD&commodity=wheat&section="+section)
                 page.locator(".obs .obs-box h2").first.wait_for(timeout=20000)
+                print(width,"Checking",section)
                 for item in page.locator(".obs details.fold > summary").all():
                     item.click()
                 if section=="local":
-                    page.get_by_role("heading",name="Domestic retail food prices").first.wait_for()
+                    page.get_by_role("heading",name="Domestic retail food prices").first.wait_for(timeout=15000)
                     print(width,"Local price evidence",page.locator(".obs").inner_text()[:280])
                 if section=="supply":
                     print(width,"Supply evidence",page.locator(".obs").inner_text()[:300])

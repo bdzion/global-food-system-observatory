@@ -205,7 +205,7 @@ def canada():
     try:
         return exports(reader)
     except ValueError as exc:
-        print("Canadian public series row",reader.line_num,str(exc)[:90],flush=True)
+        print("Canadian public series row",reader.line_num,type(exc).__name__,flush=True)
         raise
 
 
@@ -481,7 +481,7 @@ def gather(out):
 
 def smoke():
     with ThreadPoolExecutor(max_workers=5) as pool:
-        for key,feed in zip(SOURCES,pool.map(lambda k:source(k,SOURCES[k],{}),SOURCES)):
+        for key,feed in zip(SOURCES,pool.map(lambda k:source(k,SOURCES[k],{}),SOURCES)):  # exercise each source independently
             print("Source check",key,feed["status"],len(feed["rows"]),feed.get("failed",[]),
                   feed.get("latest"),sum("image" in r for r in feed["rows"]),"verified images",flush=True)
             if key=="grain":
