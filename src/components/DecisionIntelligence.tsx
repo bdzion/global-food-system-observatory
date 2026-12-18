@@ -1,6 +1,7 @@
 import {Monitoring} from "./Monitoring";
 import { HouseholdBuffer } from "./HouseholdBuffer";
 import { ViewStatus } from "./ViewStatus";
+import { countryMenu, foodMenu } from "../lib/options";
 import { useEffect,useState } from "react";
 import {loadCommodityIndex,coverageFor,type CommodityRelease,priceSignals} from "../lib/commodities";
 import { hasFile, readVerified } from "../lib/data";
@@ -8,7 +9,7 @@ import { ExternalEvidence } from "./ExternalEvidence";
 import { ApiEvidence } from "./ApiEvidence";
 import { SpatialEvidence,ValidationEvidence,AuthenticatedEvidence } from "./AdvancedEvidence";
 import { AssessmentArchive } from "./AssessmentArchive";
-import { ThreatGuide } from "./ReaderGuide";
+import { KeyTerms, ThreatGuide } from "./ReaderGuide";
 import { DecisionDesk } from "./DecisionDesk";
 import { monthWords } from "../lib/format";
 import { href, type Route } from "../lib/router";
@@ -52,6 +53,11 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
    methods: "Check when the publishers last changed their figures and what each measure can tell you.",
    overview: "Latest figures."
  };
+ const foodName=selected==="all"?"All products":(products[selected]?.name ?? selected);
+ // Each menu is sorted against the other control's current value, so the
+ // reader can see before choosing whether figures exist for the pair.
+ const foods=foodMenu(data,geo,country);
+ const places=countryMenu(data,selected,foodName);
  const relevantPrices = Object.fromEntries(Object.entries(release.world.prices).filter(([,p]) => relevant(p,selected,benchmark)));
  const old = Object.values(relevantPrices).filter(p => excluded.includes(p));
  return <section className="intelligence">
@@ -61,11 +67,32 @@ export function DecisionIntelligence({release,route,mode}:{release:Release;route
  <p className="lede">{leads[mode]}</p>
  {error&&<p role="alert">Some detail evidence is unavailable: {error}</p>}
  {!data && !error && <p role="status">Loading food and country choices…</p>}
+ {data && <KeyTerms/>}
  {data && <div className="picker-dock">
-  <div className="commodity-filter"><label>Food product<select aria-label="Commodity" value={selected} onChange={e=>change(e.target.value,geo)}><option value="all">All products</option>{Object.entries(products).map(([id,p])=><option value={id} key={id}>{p.name}</option>)}</select></label><label>Country<select aria-label="Country" value={geo} onChange={e=>change(selected,e.target.value)}><option value="global">Global</option>{Object.entries(names).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label></div>
+  <div className="commodity-filter">
+   <label>Food product
+    <select aria-label="Commodity" value={selected} onChange={e=>change(e.target.value,geo)}>
+     <option value="all">All products</option>
+     {foods.withoutData.length===0
+       ? foods.withData.map(c=><option value={c.id} key={c.id}>{c.name}</option>)
+       : <><optgroup label={"With figures for "+country}>{foods.withData.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</optgroup>
+           <optgroup label={"No figures for "+country}>{foods.withoutData.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</optgroup></>}
+    </select>
+   </label>
+   <label>Country
+    <select aria-label="Country" value={geo} onChange={e=>change(selected,e.target.value)}>
+     <option value="global">Global</option>
+     {places.withoutData.length===0
+       ? places.withData.map(c=><option key={c.id} value={c.id}>{c.name}</option>)
+       : <><optgroup label={"With figures for "+foodName.toLowerCase()}>{places.withData.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>
+           <optgroup label={"No figures for "+foodName.toLowerCase()}>{places.withoutData.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</optgroup></>}
+    </select>
+   </label>
+   {(foods.note||places.note)&&<p className="picker-note">{[foods.note,places.note].filter(Boolean).join(" ")} The rest stay in the menu, grouped separately.</p>}
+  </div>
   <ViewStatus
     view={{commodity:selected, geo}}
-    names={{product:selected==="all"?"All products":(products[selected]?.name ?? selected), country}}
+    names={{product:foodName, country}}
   />
   </div>}
  {mode === "watch" && <div className="sections" role="group" aria-label="Threats">

@@ -14,6 +14,28 @@ export function ReaderGuide({route}:{route:Route}) {
   </section>;
 }
 
+/* Terms defined where the reader sets them, rather than on a page they would
+ * have to leave the view to reach. Kept closed so it costs returning readers
+ * nothing, and kept to the words this site actually uses in its own panels.
+ * Wording follows the definitions already given beside the figures; if one
+ * changes, change both. */
+const TERMS: [string,string][] = [
+ ["Buffer","A reserve, alternative or safety net that can absorb a disruption before households feel it: grain in store, a second supplier, or help paying for food."],
+ ["Shock","An event that interrupts supply — a failed harvest, an export restriction, a closed route. Whether it becomes a crisis depends on the buffers it meets."],
+ ["Benchmark price","An international reference price for a traded commodity. It is not what a household pays in a local market."],
+ ["Import share","Imports as a share of available supply (production + imports − exports). It can exceed 100% when a country sells food on to other buyers."],
+ ["Supplier concentration","The Herfindahl–Hirschman index, from 0 to 1. Higher values mean a few suppliers account for more of the recorded trade."],
+ ["Stock cover","Opening stocks divided by average monthly supply. An arithmetic estimate, not a count of reserves an official could release, and not calculated for fresh or animal foods."],
+ ["Lead time","The gap between a warning becoming public and the outcome it warned about. The historical replay measures this case by case."]
+];
+
+export function KeyTerms(){
+ return <details className="key-terms">
+  <summary>Key terms — what do buffer, stock cover, supplier concentration mean?</summary>
+  <dl>{TERMS.map(([term,meaning])=><div key={term}><dt>{term}</dt><dd>{meaning}</dd></div>)}</dl>
+ </details>;
+}
+
 export function IndicatorGuide(){return <section className="reader-explainer"><h2>What makes a country vulnerable?</h2><p>A country that buys much of its food abroad may still cope well if it has several suppliers or usable stocks. Choose a food and country, then read these measures together.</p><div className="reader-steps">{[
  ["Reliance on imports","Imports as a share of available supply (production + imports − exports). This can exceed 100% when food is sold on to other countries."],
  ["Reliance on a few suppliers","A measure from 0 to 1 (the Herfindahl–Hirschman index). Higher values mean a few suppliers account for more of the recorded trade."],

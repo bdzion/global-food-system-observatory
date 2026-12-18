@@ -21,7 +21,9 @@
   --measure: 76ch;
   --radius: 8px;
   --gap: 1.25rem;
-  --dock-clear: 110px;
+  /* Measured: the tallest sticky picker is 155px, when the coverage note is
+     shown at 1680px. Jump targets clear that, plus a little slack. */
+  --dock-clear: 170px;
   --serif: Georgia, "Times New Roman", serif;
   --gutter: clamp(1.1rem, 5.25vw, 5.25rem);
 }
@@ -400,6 +402,19 @@ button.rank-label{border:0;background:none;color:var(--accent);font:inherit;text
    for anyone who needs to check it, but it is not the wall a first-time
    reader meets. <details>/<summary> is natively keyboard-operable and
    announced by screen readers, so this needs no ARIA of its own. */
+/* The glossary sits directly above the pickers and starts closed, so it costs
+   a returning reader one line. Definitions run in a description list because
+   that is what they are, and it gives screen readers the term/meaning pairing. */
+.key-terms { border: 1px solid var(--line); border-radius: 8px; background: var(--card); margin: 0 0 .8rem; }
+.key-terms > summary { cursor: pointer; padding: .7rem 1rem; font-weight: 600; font-size: .95rem; }
+.key-terms > summary:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.key-terms dl { margin: 0; padding: 0 1rem 1rem; display: grid; gap: .6rem; max-width: none; }
+.key-terms dt { font-weight: 600; }
+.key-terms dd { margin: .1rem 0 0; color: var(--ink-faint); font-size: .95rem; }
+/* Says how many options carry figures for the other control's current value.
+   It sits inside .commodity-filter, which already spans its paragraphs. */
+.picker-note { font-size: .9rem; color: var(--ink-faint); }
+
 .method-detail { border-top: 1px solid var(--line); margin: 1.5rem 0; }
 .method-detail > summary {
   cursor: pointer;
